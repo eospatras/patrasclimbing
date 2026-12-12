@@ -41,6 +41,7 @@ docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d c
 ```shell
 cp templates/pandoc-markdown-css-theme/theme.css templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff docs/
 cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png docs/
+git rev-parse HEAD > docs/offline-version.txt
 ```
 
 Για δοκιμή του κουμπιού αποθήκευσης εκτός σύνδεσης, σερβίρουμε τον φάκελο μέσω `localhost`:

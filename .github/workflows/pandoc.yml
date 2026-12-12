@@ -42,6 +42,7 @@ jobs:
         cp templates/pandoc-markdown-css-theme/theme.css ./docs
         cp templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff ./docs
         cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png ./docs
+        git rev-parse HEAD > ./docs/offline-version.txt
         git add -f docs/*
         git commit -m "Add generated HTML page"
         git push https://${{ secrets.GITHUB_TOKEN }}@github.com/eospatras/patrasclimbing.git HEAD:main
