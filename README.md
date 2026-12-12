@@ -35,6 +35,21 @@
 ```shell
 docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d conf/html.yaml -N -f markdown-implicit_figures --toc
 ```
+
+Για να περιλαμβάνει η τοπική έκδοση το θέμα και τα αρχεία του PWA, αντιγράφουμε και τα παρακάτω στον φάκελο `docs`:
+
+```shell
+cp templates/pandoc-markdown-css-theme/theme.css templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff docs/
+cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png docs/
+```
+
+Για δοκιμή του κουμπιού αποθήκευσης εκτός σύνδεσης, σερβίρουμε τον φάκελο μέσω `localhost`:
+
+```shell
+python3 -m http.server 8000 --directory docs
+```
+
+Έπειτα ανοίγουμε το `http://localhost:8000`. Τα service workers δεν λειτουργούν όταν ανοίγουμε το αρχείο απευθείας από τον δίσκο.
 <!-- 
 Σε fish:
 

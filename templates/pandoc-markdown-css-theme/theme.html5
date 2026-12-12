@@ -4,6 +4,13 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc-markdown-css-theme" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <meta name="theme-color" content="#18364a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Αναρριχητικός Οδηγός Πάτρας" />
+  <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="512x512" href="favicon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
 $for(author-meta)$
   <meta name="author" content="$author-meta$" />
 $endfor$
@@ -75,6 +82,11 @@ $endif$
 </blockquote>
 </header>
 
+<div class="offline-actions" id="offline-actions">
+  <button type="button" id="offline-save-button">Αποθήκευση για χρήση εκτός σύνδεσης</button>
+  <span id="offline-save-status" role="status" aria-live="polite"></span>
+</div>
+
 $if(toc)$
 <nav id="$idprefix$TOC" role="doc-toc">
   $if(return-url)$
@@ -112,5 +124,61 @@ $endif$
 $for(include-after)$
 $include-after$
 $endfor$
+<script>
+const offlineButton = document.getElementById('offline-save-button');
+const offlineStatus = document.getElementById('offline-save-status');
+
+if (offlineButton && !('serviceWorker' in navigator)) {
+  offlineButton.disabled = true;
+  offlineStatus.textContent = 'Η αποθήκευση εκτός σύνδεσης δεν υποστηρίζεται σε αυτόν τον browser.';
+}
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('./service-worker.js').catch(function() {
+      offlineButton.disabled = true;
+      offlineStatus.textContent = 'Δεν ήταν δυνατή η ενεργοποίηση της αποθήκευσης εκτός σύνδεσης.';
+    });
+  });
+
+  offlineButton.addEventListener('click', async function() {
+    offlineButton.disabled = true;
+    offlineStatus.textContent = 'Αποθήκευση του οδηγού και των εικόνων…';
+
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      if (!registration.active) {
+        throw new Error('No active service worker.');
+      }
+
+      const result = await new Promise(function(resolve, reject) {
+        const channel = new MessageChannel();
+        const timeout = window.setTimeout(function() {
+          channel.port1.close();
+          reject(new Error('Offline save timed out.'));
+        }, 120000);
+
+        channel.port1.onmessage = function(event) {
+          window.clearTimeout(timeout);
+          channel.port1.close();
+          resolve(event.data);
+        };
+        registration.active.postMessage({ type: 'CACHE_OFFLINE' }, [channel.port2]);
+      });
+
+      if (!result.ok) {
+        throw new Error('Offline save failed.');
+      }
+
+      offlineButton.textContent = 'Ενημέρωση αποθηκευμένης έκδοσης';
+      offlineStatus.textContent = 'Αποθηκεύτηκαν ' + result.cachedFiles + ' αρχεία για χρήση εκτός σύνδεσης.';
+    } catch (_) {
+      offlineStatus.textContent = 'Δεν έγινε αποθήκευση. Έλεγξε τη σύνδεση και ξαναδοκίμασε.';
+    } finally {
+      offlineButton.disabled = false;
+    }
+  });
+}
+</script>
 </body>
 </html>
