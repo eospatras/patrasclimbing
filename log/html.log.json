@@ -212,6 +212,42 @@
     {
         "type": "LoadedResource",
         "verbosity": "INFO",
+        "for": "Μαγούλα-οδηγίες.jpg",
+        "from": "Κλεισούρα - Μαγούλα/Μαγούλα-οδηγίες.jpg"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
+        "for": "Μαγούλα-οδηγίες2.png",
+        "from": "Κλεισούρα - Μαγούλα/Μαγούλα-οδηγίες2.png"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
+        "for": "1.png",
+        "from": "Κλεισούρα - Μαγούλα/1.png"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
+        "for": "2.png",
+        "from": "Κλεισούρα - Μαγούλα/2.png"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
+        "for": "3.png",
+        "from": "Κλεισούρα - Μαγούλα/3.png"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
+        "for": "4.png",
+        "from": "Κλεισούρα - Μαγούλα/4.png"
+    },
+    {
+        "type": "LoadedResource",
+        "verbosity": "INFO",
         "for": "pandocplot6892190132012589721.svg",
         "from": "pandocplot6892190132012589721.svg"
     },
