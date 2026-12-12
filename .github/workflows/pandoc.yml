@@ -36,6 +36,7 @@ jobs:
         cp Αλεποχώρι-Σπαρτιά/*.jpg ./docs
         cp Καλόγρια/*.jpg ./docs
         cp Κλεισούρα/*.jpg ./docs
+        cp "Κλεισούρα - Μαγούλα"/*.jpg ./docs
         cp "Πόρτες (Νεραϊδότρυπα)"/*.jpg ./docs
         cp Χατζούρι/*.jpg ./docs
         cp templates/pandoc-markdown-css-theme/theme.css ./docs
