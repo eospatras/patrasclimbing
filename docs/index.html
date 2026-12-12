@@ -3666,7 +3666,7 @@ alt="(κάντε κλίκ για οδηγίες)" /></p>
 <p>Θα φτάσετε σε έναν <strong>κόκκινο πυροσβεστικό κρουνό</strong>. Εκεί
 ακολουθείστε το μονοπάτι, καλά σηματοδοτημένο με κούκους, και θα φτάσετε
 στο πεδίο σε 12’-15’.</p>
-<p><img src="Μαγούλα-οδηγίες2.png" title="fig:" /></p>
+<p><img src="Μαγούλα-οδηγίες2.jpg" title="fig:" /></p>
 <h2 data-number="4.3" id="διαδρομές"><span
 class="header-section-number">4.3</span> Διαδρομές</h2>
 <figure>
@@ -3685,8 +3685,8 @@ alt="Σκίτσο 1." /></p>
 <th>#</th>
 <th>Route</th>
 <th>Ανοίξαντας</th>
-<th>App length</th>
-<th>App grade</th>
+<th>Υψ.</th>
+<th>Βαθμός</th>
 </tr>
 </thead>
 <tbody>
@@ -3749,8 +3749,8 @@ alt="Σκίτσο 2." /></p>
 <th>#</th>
 <th>Route</th>
 <th>Ανοίξαντας</th>
-<th>App length</th>
-<th>App grade</th>
+<th>Υψ.</th>
+<th>Βαθμός</th>
 </tr>
 </thead>
 <tbody>
@@ -3827,8 +3827,8 @@ alt="Σκίτσο 3." /></p>
 <th>#</th>
 <th>Route</th>
 <th>Ανοίξαντας</th>
-<th>App length</th>
-<th>App grade</th>
+<th>Υψ.</th>
+<th>Βαθμός</th>
 </tr>
 </thead>
 <tbody>
@@ -3891,8 +3891,8 @@ alt="Σκίτσο 4." /></p>
 <th>#</th>
 <th>Route</th>
 <th>Ανοίξαντας</th>
-<th>App length</th>
-<th>App grade</th>
+<th>Υψ.</th>
+<th>Βαθμός</th>
 </tr>
 </thead>
 <tbody>
@@ -5076,8 +5076,55 @@ class="header-section-number">6.5.2</span> Το πεδίο</h3>
 })();
 </script>
 <script>
+const offlineActions = document.getElementById('offline-actions');
 const offlineButton = document.getElementById('offline-save-button');
 const offlineStatus = document.getElementById('offline-save-status');
+
+function sendOfflineMessage(worker, message) {
+  return new Promise(function(resolve, reject) {
+    const channel = new MessageChannel();
+    const timeout = window.setTimeout(function() {
+      channel.port1.close();
+      reject(new Error('Offline request timed out.'));
+    }, 120000);
+
+    channel.port1.onmessage = function(event) {
+      window.clearTimeout(timeout);
+      channel.port1.close();
+      resolve(event.data);
+    };
+    worker.postMessage(message, [channel.port2]);
+  });
+}
+
+function waitForActiveWorker(registration) {
+  const worker = registration.installing || registration.waiting;
+  if (!worker) {
+    return Promise.resolve(registration.active);
+  }
+  if (worker.state === 'activated') {
+    return Promise.resolve(worker);
+  }
+
+  return new Promise(function(resolve, reject) {
+    let settled = false;
+    function settle() {
+      if (settled) {
+        return;
+      }
+      if (worker.state === 'activated') {
+        settled = true;
+        resolve(worker);
+      } else if (worker.state === 'redundant') {
+        settled = true;
+        reject(new Error('The service worker update was replaced.'));
+      }
+    }
+
+    worker.addEventListener('statechange', settle);
+    settle();
+  });
+}
 
 if (offlineButton && !('serviceWorker' in navigator)) {
   offlineButton.disabled = true;
@@ -5086,10 +5133,29 @@ if (offlineButton && !('serviceWorker' in navigator)) {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./service-worker.js').catch(function() {
-      offlineButton.disabled = true;
-      offlineStatus.textContent = 'Δεν ήταν δυνατή η ενεργοποίηση της αποθήκευσης εκτός σύνδεσης.';
-    });
+    navigator.serviceWorker.register('./service-worker.js')
+      .then(function(registration) {
+        return navigator.serviceWorker.ready.then(function(readyRegistration) {
+          return waitForActiveWorker(readyRegistration || registration);
+        });
+      })
+      .then(function(worker) {
+        if (!worker) {
+          throw new Error('No active service worker.');
+        }
+        return sendOfflineMessage(worker, { type: 'CHECK_OFFLINE_VERSION' });
+      })
+      .then(function(state) {
+        offlineButton.dataset.updateAvailable = String(state.updateAvailable);
+        offlineButton.textContent = state.updateAvailable
+          ? 'Ενημέρωση αποθηκευμένης έκδοσης'
+          : 'Αποθήκευση για χρήση εκτός σύνδεσης';
+        offlineActions.hidden = state.saved && !state.updateAvailable;
+      })
+      .catch(function() {
+        offlineButton.disabled = true;
+        offlineStatus.textContent = 'Δεν ήταν δυνατή η ενεργοποίηση της αποθήκευσης εκτός σύνδεσης.';
+      });
   });
 
   offlineButton.addEventListener('click', async function() {
@@ -5098,31 +5164,22 @@ if ('serviceWorker' in navigator) {
 
     try {
       const registration = await navigator.serviceWorker.ready;
-      if (!registration.active) {
+      const worker = await waitForActiveWorker(registration);
+      if (!worker) {
         throw new Error('No active service worker.');
       }
 
-      const result = await new Promise(function(resolve, reject) {
-        const channel = new MessageChannel();
-        const timeout = window.setTimeout(function() {
-          channel.port1.close();
-          reject(new Error('Offline save timed out.'));
-        }, 120000);
-
-        channel.port1.onmessage = function(event) {
-          window.clearTimeout(timeout);
-          channel.port1.close();
-          resolve(event.data);
-        };
-        registration.active.postMessage({ type: 'CACHE_OFFLINE' }, [channel.port2]);
-      });
+      const updating = offlineButton.dataset.updateAvailable === 'true';
+      const result = await sendOfflineMessage(worker, { type: 'CACHE_OFFLINE' });
 
       if (!result.ok) {
         throw new Error('Offline save failed.');
       }
 
-      offlineButton.textContent = 'Ενημέρωση αποθηκευμένης έκδοσης';
-      offlineStatus.textContent = 'Αποθηκεύτηκαν ' + result.cachedFiles + ' αρχεία για χρήση εκτός σύνδεσης.';
+      offlineButton.hidden = true;
+      offlineStatus.textContent = updating
+        ? 'Η αποθηκευμένη έκδοση ενημερώθηκε.'
+        : 'Ο οδηγός και τα αρχεία του αποθηκεύτηκαν για χρήση εκτός σύνδεσης.';
     } catch (_) {
       offlineStatus.textContent = 'Δεν έγινε αποθήκευση. Έλεγξε τη σύνδεση και ξαναδοκίμασε.';
     } finally {
