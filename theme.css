@@ -1083,10 +1083,11 @@ table>caption code {
 
 .offline-actions {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
   gap: 0.6em;
   margin-bottom: var(--line-height);
+  text-align: center;
 }
 
 .offline-actions[hidden] {
@@ -1101,6 +1102,10 @@ table>caption code {
   color: var(--color-link);
   font: inherit;
   cursor: pointer;
+}
+
+.offline-actions button[hidden] {
+  display: none;
 }
 
 .offline-actions button:hover:not(:disabled) {
@@ -1118,8 +1123,10 @@ table>caption code {
 }
 
 .offline-actions span {
+  display: block;
   color: var(--color-text-secondary);
   font-size: 0.9em;
+  text-align: center;
 }
 
 .date.before-toc {
