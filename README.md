@@ -33,7 +33,7 @@
 Σε bash:
 
 ```shell
-docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d conf/html.yaml -N -f markdown-implicit_figures
+docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d conf/html.yaml -N -f markdown-implicit_figures --toc
 ```
 <!-- 
 Σε fish:
