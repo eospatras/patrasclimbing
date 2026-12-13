@@ -98,7 +98,7 @@ async function checkOfflineVersion() {
 
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
-    await cacheOfflineGuide();
+    await cacheOfflineGuide(true);
     await self.skipWaiting();
   })());
 });
@@ -107,26 +107,21 @@ self.addEventListener('message', (event) => {
   if (event.data?.type === 'CHECK_OFFLINE_VERSION') {
     event.waitUntil((async () => {
       try {
-        event.ports[0]?.postMessage(await checkOfflineVersion());
+        const state = await checkOfflineVersion();
+        if (!state.saved || state.updateAvailable) {
+          await cacheOfflineGuide(true);
+        }
+        event.ports[0]?.postMessage({
+          saved: true,
+          updateAvailable: false,
+          updated: state.updateAvailable,
+        });
       } catch (_) {
         event.ports[0]?.postMessage({ saved: false, updateAvailable: false });
       }
     })());
     return;
   }
-
-  if (event.data?.type !== 'CACHE_OFFLINE') {
-    return;
-  }
-
-  event.waitUntil((async () => {
-    try {
-      const cache = await cacheOfflineGuide(true);
-      event.ports[0]?.postMessage({ ok: true, cachedFiles: (await cache.keys()).length });
-    } catch (_) {
-      event.ports[0]?.postMessage({ ok: false });
-    }
-  })());
 });
 
 self.addEventListener('activate', (event) => {
