@@ -44,7 +44,7 @@ cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png doc
 git rev-parse HEAD > docs/offline-version.txt
 ```
 
-Για δοκιμή του κουμπιού αποθήκευσης εκτός σύνδεσης, σερβίρουμε τον φάκελο μέσω `localhost`:
+Για δοκιμή της αυτόματης αποθήκευσης εκτός σύνδεσης, σερβίρουμε τον φάκελο μέσω `localhost`:
 
 ```shell
 python3 -m http.server 8000 --directory docs
