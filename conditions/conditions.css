@@ -140,7 +140,7 @@
 
 /* The table at the top: one row per pinned field. */
 .forecast-overview { margin: 18px 0 26px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
-.forecast-overview-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; }
+.forecast-overview-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: flex-end; gap: 4px 12px; margin-bottom: 8px; }
 .forecast-overview-head a { font-size: .82rem; }
 .forecast-overview-table { display: grid; gap: 4px; }
 .forecast-row { display: grid; grid-template-columns: minmax(150px, 1fr) minmax(0, 2.4fr); align-items: center; gap: 4px 10px; padding: 3px 0; border-top: 1px solid var(--slate-5); }

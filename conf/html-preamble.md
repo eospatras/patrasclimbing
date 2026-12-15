@@ -1,8 +1,5 @@
 <link rel="stylesheet" href="conditions/conditions.css">
 
-::: forecast-overview
-:::
-
 <script src="conditions/forecast-data.js" defer></script>
 <script src="conditions/core.js" defer></script>
 <script src="conditions/guide.js" defer></script>
@@ -13,3 +10,8 @@
 Ο οδηγός είναι διαθέσιμος και [σε μορφή PDF](https://patrasclimbing.eospatras.gr/patras-climbing-guide.pdf).
 
 Αν εντοπίσετε παραλήψεις, σφάλματα, ή έχετε κάποια άλλη παρατήρηση, μπορείτε να ανοίξετε ένα νέο "[issue](https://github.com/eospatras/patrasclimbing/issues)".
+
+# Συνθήκες αναρρίχησης αυτή την εβδομάδα {#conditions-overview .unnumbered}
+
+::: forecast-overview
+:::

@@ -85,7 +85,9 @@
       .sort((a, b) => place(a) - place(b));
     const title = document.createElement('div');
     title.className = 'forecast-overview-head';
-    title.innerHTML = '<strong>Συνθήκες αναρρίχησης αυτή την εβδομάδα</strong><a href="' + new URL('index.html', base).href + '">Ρυθμίσεις και όλα τα πεδία →</a>';
+    // The section's title is a heading in the guide itself (conf/html-preamble.md),
+    // so that it shows in the table of contents.
+    title.innerHTML = '<a href="' + new URL('index.html', base).href + '">Ρυθμίσεις και όλα τα πεδία →</a>';
     // A maintainer testing a local field file (set on the full page) sees it here too.
     const localNote = C.readLocalFieldConditions()
       ? [message('Χρησιμοποιείται τοπικό αρχείο πεδίων από αυτόν τον browser, όχι το δημοσιευμένο.')] : [];
