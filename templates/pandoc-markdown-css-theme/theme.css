@@ -1920,23 +1920,47 @@ tr:hover .route-feedback,
   }
 }
 
-/* Guide logo: floats right of the title, smaller on phones. */
+/* Guide logo. On wide screens it sits above the contents on the left;
+   on narrower screens it floats right of the title, and on phones it
+   sits above the title. The width
+   1364px is the breakpoint where the contents move to the left column. */
 .site-logo {
   float: right;
-  width: 96px;
+  width: 144px;
   height: auto;
   margin: 0 0 8px 16px;
 }
 
+.toc-logo {
+  display: none;
+}
+
+@media screen and (min-width: 1364px) {
+  .site-logo {
+    display: none;
+  }
+
+  .toc-logo {
+    display: block;
+    width: 144px;
+    height: auto;
+    margin: 0 0 calc(var(--line-height) / 2);
+  }
+}
+
+/* On phones the title wraps badly around a floated logo: put it above. */
 @media (max-width: 620px) {
   .site-logo {
-    width: 60px;
-    margin-left: 10px;
+    float: none;
+    display: block;
+    width: 90px;
+    margin: 0 0 calc(var(--line-height) / 2);
   }
 }
 
 @media print {
-  .site-logo {
+  .site-logo,
+  .toc-logo {
     display: none;
   }
 }
