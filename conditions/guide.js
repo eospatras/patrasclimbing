@@ -5,10 +5,10 @@
 //                                                per pinned field, one cell per day;
 //   <div class="forecast" data-site="<id>"></div> the day cards of one field, in
 //                                                its section of the guide.
-// Every field starts pinned. A field is unpinned from its row at the top and
-// pinned again from its own section; the unpinned ids are kept in
-// localStorage, so a field added later to field-conditions.json shows up
-// pinned. Cards and cells link to the full page (conditions/index.html) for
+// The fields marked "pinned" in field-conditions.json (the main crags) start
+// pinned, the others not. A reader unpins a field from its row at the top and
+// pins any field from its own section; those choices are kept in localStorage
+// and win over the file, which still decides for every field not chosen. Cards and cells link to the full page (conditions/index.html) for
 // that field and day, where the details and the settings are. The settings
 // saved there (tolerances, orientation, drying speed) apply here too.
 (function () {
@@ -16,26 +16,43 @@
   const Cards = window.ClimbCards;
   if (!C) return;
   const base = new URL('.', document.currentScript.src);
-  const unpinnedKey = 'patras-climbing-unpinned-fields-v1';
+  const pinChoicesKey = 'patras-climbing-pinned-fields-v2';
   const shortRating = { excellent: 'Εξαιρετικές', good: 'Καλές', mixed: 'Μέτριες', poor: 'Κακές', wet: 'Βρεγμένα' };
 
   let sites = [];
   let settings;
   const sections = new Map(); // site id → its .forecast elements in the guide
 
-  function readUnpinned() {
+  // The reader's choices: field id → pinned (true) or not (false).
+  function readPinChoices() {
     try {
-      const stored = JSON.parse(localStorage.getItem(unpinnedKey));
-      return new Set(Array.isArray(stored) ? stored : []);
+      const stored = JSON.parse(localStorage.getItem(pinChoicesKey));
+      return new Map(Object.entries(stored && typeof stored === 'object' ? stored : {})
+        .filter(([, pinned]) => typeof pinned === 'boolean'));
     } catch (_) {
-      return new Set();
+      return new Map();
     }
   }
-  let unpinned = readUnpinned();
+  const pinChoices = readPinChoices();
 
-  function setPinned(id, pinned) {
-    if (pinned) unpinned.delete(id); else unpinned.add(id);
-    try { localStorage.setItem(unpinnedKey, JSON.stringify([...unpinned])); } catch (_) {}
+  function isPinned(id) {
+    if (pinChoices.has(id)) return pinChoices.get(id);
+    return Boolean(sites.find(site => site.id === id)?.pinned);
+  }
+
+  // A line pushpin, filled when pinned (see .forecast-pin in conditions.css).
+  const pinIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>';
+  let addListOpen = false;     // the "+ Προσθήκη πεδίου" list, kept open across redraws
+  let undo = null;             // { site, timer }: the field just unpinned at the top
+
+  // `undoable`: a field taken off the top, shown with "Αναίρεση" for 10 seconds.
+  function setPinned(id, pinned, undoable = false) {
+    if (undo) { clearTimeout(undo.timer); undo = null; }
+    if (undoable) {
+      undo = { site: sites.find(site => site.id === id), timer: setTimeout(() => { undo = null; document.querySelector('.forecast-undo')?.remove(); }, 10000) };
+    }
+    pinChoices.set(id, pinned);
+    try { localStorage.setItem(pinChoicesKey, JSON.stringify(Object.fromEntries(pinChoices))); } catch (_) {}
     renderOverview();
     sections.get(id)?.forEach(renderPinButton);
   }
@@ -75,7 +92,7 @@
     const guideOrder = [...sections.keys()];
     const place = site => (guideOrder.includes(site.id) ? guideOrder.indexOf(site.id) : Infinity);
     const pinned = sites
-      .filter(site => !unpinned.has(site.id) && C.isLocated(site, settings))
+      .filter(site => isPinned(site.id) && C.isLocated(site, settings))
       .sort((a, b) => place(a) - place(b));
     const title = document.createElement('div');
     title.className = 'forecast-overview-head';
@@ -85,14 +102,18 @@
     // A maintainer testing a local field file (set on the full page) sees it here too.
     const localNote = C.readLocalFieldConditions()
       ? [message('Χρησιμοποιείται τοπικό αρχείο πεδίων από αυτόν τον browser, όχι το δημοσιευμένο.')] : [];
+    const others = sites
+      .filter(site => !isPinned(site.id) && C.isLocated(site, settings))
+      .sort((a, b) => place(a) - place(b));
+    const foot = [undoNotice(), addList(others, !pinned.length)].filter(Boolean);
     if (!pinned.length) {
-      container.replaceChildren(title, ...localNote, message('Δεν υπάρχουν καρφιτσωμένα πεδία. Καρφίτσωσε ένα πεδίο από την ενότητά του στον οδηγό.'));
+      container.replaceChildren(title, ...localNote, message('Δεν υπάρχουν πεδία στην κορυφή. Προσθέστε όσα θέλετε από τη λίστα.'), ...foot);
       return;
     }
     const table = document.createElement('div');
     table.className = 'forecast-overview-table';
     table.setAttribute('role', 'table');
-    container.replaceChildren(title, ...localNote, table, legend());
+    container.replaceChildren(title, ...localNote, table, legend(), ...foot);
 
     let area = null;
     const rows = pinned.map(site => {
@@ -117,10 +138,10 @@
       const unpin = document.createElement('button');
       unpin.type = 'button';
       unpin.className = 'forecast-unpin';
-      unpin.title = 'Ξεκαρφίτσωμα από την κορυφή (καρφιτσώνεται ξανά από την ενότητα του πεδίου)';
-      unpin.setAttribute('aria-label', `Ξεκαρφίτσωμα: ${site.name}`);
-      unpin.textContent = '✕';
-      unpin.addEventListener('click', () => setPinned(site.id, false));
+      unpin.title = 'Αφαίρεση από την κορυφή';
+      unpin.setAttribute('aria-label', `Αφαίρεση από την κορυφή: ${site.name}`);
+      unpin.innerHTML = pinIcon;
+      unpin.addEventListener('click', () => setPinned(site.id, false, true));
       name.append(unpin);
       const days = document.createElement('div');
       days.className = 'forecast-row-days';
@@ -163,11 +184,62 @@
   }
 
   function legend() {
-    const items = Object.entries(shortRating).map(([key, label]) => `<span class="forecast-cell" data-rating="${key}" aria-hidden="true"></span>${label}`);
+    const items = Object.entries(shortRating).map(([key, label]) => `<span class="forecast-legend-item"><span class="forecast-cell" data-rating="${key}" aria-hidden="true"></span>${label}</span>`);
     const note = document.createElement('p');
     note.className = 'forecast-legend';
-    note.innerHTML = `${items.join(' ')} · Οι ώρες είναι το παράθυρο αναρρίχησης.`;
+    note.innerHTML = `${items.join(' ')}<span class="forecast-legend-note">Οι ώρες είναι το παράθυρο αναρρίχησης· — χωρίς παράθυρο. Πατήστε μια μέρα για λεπτομέρειες.</span>`;
     return note;
+  }
+
+  // After a field is taken off the top: a notice with a way back, for a few seconds.
+  function undoNotice() {
+    if (!undo) return null;
+    const { site } = undo;
+    const note = document.createElement('p');
+    note.className = 'forecast-undo';
+    note.setAttribute('role', 'status');
+    note.textContent = `Το «${site.name}» αφαιρέθηκε από την κορυφή. `;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = 'Αναίρεση';
+    button.addEventListener('click', () => setPinned(site.id, true));
+    note.append(button);
+    return note;
+  }
+
+  // The fields not at the top, by area, each with a button that adds it.
+  function addList(others, open) {
+    if (!others.length) return null;
+    const details = document.createElement('details');
+    details.className = 'forecast-add';
+    details.open = open || addListOpen;
+    details.addEventListener('toggle', () => { addListOpen = details.open; });
+    const summary = document.createElement('summary');
+    summary.textContent = `+ Προσθήκη πεδίου στην κορυφή (${others.length} ακόμη)`;
+    details.append(summary);
+    let area = null;
+    let list = null;
+    others.forEach(site => {
+      if (site.area !== area) {
+        area = site.area;
+        const heading = document.createElement('p');
+        heading.className = 'forecast-add-area';
+        heading.textContent = area;
+        list = document.createElement('div');
+        list.className = 'forecast-add-fields';
+        details.append(heading, list);
+      }
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'forecast-pin';
+      button.setAttribute('aria-pressed', 'false');
+      button.innerHTML = pinIcon;
+      button.append(site.name);
+      button.title = 'Να εμφανίζεται στον πίνακα στην κορυφή';
+      button.addEventListener('click', () => setPinned(site.id, true));
+      list.append(button);
+    });
+    return details;
   }
 
   // ---------- cards in each field's section ----------
@@ -175,11 +247,9 @@
   function renderPinButton(container) {
     const button = container.querySelector('.forecast-pin');
     if (!button) return;
-    const pinned = !unpinned.has(container.dataset.site);
+    const pinned = isPinned(container.dataset.site);
     button.setAttribute('aria-pressed', String(pinned));
-    // A line pushpin, filled when pinned (see .forecast-pin in conditions.css).
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>'
-      + (pinned ? 'Στην κορυφή' : 'Καρφίτσωμα στην κορυφή');
+    button.innerHTML = pinIcon + (pinned ? 'Στην κορυφή' : 'Καρφίτσωμα στην κορυφή');
     button.title = pinned ? 'Ξεκαρφίτσωμα από την κορυφή' : 'Να εμφανίζεται και στον πίνακα στην αρχή του οδηγού';
   }
 
@@ -190,7 +260,7 @@
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'forecast-pin';
-    pin.addEventListener('click', () => setPinned(site.id, unpinned.has(site.id)));
+    pin.addEventListener('click', () => setPinned(site.id, !isPinned(site.id)));
     const more = document.createElement('a');
     more.href = fullPageUrl(site);
     more.textContent = 'Λεπτομέρειες και ρυθμίσεις →';

@@ -1,5 +1,6 @@
 filters:
 - filters/routes.lua
+- filters/last-updated.lua
 - pandoc-xnos
 - pandoc-plot
 

@@ -178,7 +178,7 @@
             <span class="day-rating" data-tip="${tips.rating}">${evaluation.rating.label}</span>
             <span class="day-window" data-tip="${tips.window}">${climbWindow ? climbWindow.text : 'Χωρίς παράθυρο'}</span>
             <span class="day-summary"${note ? ` data-tip="${tips.note}"` : ''}>${note}</span>
-            <span class="day-temps"><span data-tip="${tips.feels}"><small>Αισθητή</small> ${number(dayFeelsHigh)}°</span><small data-tip="${tips.low}">${number(dayLow)}°</small></span>
+            <span class="day-temps"><span data-tip="${tips.feels}"><small>Αισθητή</small> ${number(dayFeelsHigh)}°</span><small data-tip="${tips.low}">ελάχ. ${number(dayLow)}°</small></span>
             <span class="day-rock" data-rock="${rock.tone}" data-tip="${tips.rock}">Βράχος: ${rock.text}</span>`;
         return { date, rating: evaluation.rating.key, climbWindow, evaluation, ariaLabel, html };
       }

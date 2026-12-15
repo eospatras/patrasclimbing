@@ -109,9 +109,9 @@
 .day-card[data-rating="poor"] .day-rating { color: var(--red-11); }
 .day-card[data-rating="wet"] .day-rating { color: var(--red-11); }
 .day-summary { display: block; min-height: 1.4em; overflow: hidden; color: var(--muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
-.day-temps { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-top: 5px; font-weight: 700; }
+.day-temps { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-top: 5px; font-weight: 700; }
 .day-temps small { color: var(--muted); font-size: .8rem; font-weight: 500; }
-.day-temps > span { white-space: nowrap; }
+.day-temps > span, .day-temps > small { white-space: nowrap; }
 .day-rock { display: block; margin-top: 5px; color: var(--green-11); font-size: .72rem; font-weight: 750; }
 .day-rock[data-rock="nearly-dry"] { color: var(--teal-11); }
 .day-rock[data-rock="drying"] { color: var(--amber-11); }
@@ -152,8 +152,17 @@
 .cc .forecast-area a:hover { color: var(--accent-text); }
 .forecast-row-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .84rem; font-weight: 650; line-height: 1.25; }
 .forecast-row-name a, .forecast-row-name > span { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
-.forecast-unpin { flex: 0 0 auto; width: 22px; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: none; color: var(--slate-9); font-size: .72rem; line-height: 1; cursor: pointer; }
-.forecast-unpin:hover, .forecast-unpin:focus-visible { border-color: var(--border); background: #fff; color: var(--red-11); }
+.forecast-unpin { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--accent-text); cursor: pointer; }
+.forecast-unpin svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.forecast-unpin svg path:first-child { fill: currentColor; }
+.forecast-unpin:hover, .forecast-unpin:focus-visible { border-color: var(--border); background: #fff; }
+/* Under the table: the undo notice and the list of fields to add. */
+.forecast-undo { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 10px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--slate-2); border: 1px solid var(--slate-6); font-size: .8rem; }
+.forecast-undo button { padding: 3px 10px; border: 1px solid var(--accent); border-radius: 6px; background: #fff; color: var(--accent-text); font: inherit; font-weight: 650; cursor: pointer; }
+.forecast-add { margin-top: 10px; border-top: 1px solid var(--slate-5); padding-top: 8px; }
+.forecast-add summary { width: fit-content; color: var(--accent-text); font-size: .82rem; font-weight: 650; cursor: pointer; }
+.forecast-add-area { margin: 10px 0 4px; color: var(--muted); font-size: .72rem; font-weight: 750; letter-spacing: .04em; text-transform: uppercase; }
+.forecast-add-fields { display: flex; flex-wrap: wrap; gap: 6px; }
 .forecast-row-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .forecast-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 36px; padding: 2px 1px; border-radius: 6px; color: var(--ink); font-size: .68rem; line-height: 1.15; text-align: center; text-decoration: none; font-variant-numeric: tabular-nums; }
 a.forecast-cell, a.forecast-cell:visited { color: var(--ink); text-decoration: none; }
@@ -171,6 +180,8 @@ a.forecast-cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; 
 .forecast-cell[data-rating="wet"] { background: var(--red-3); }
 .forecast-cell[data-rating="wet"] .forecast-cell-window { color: var(--red-11); }
 .forecast-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 8px 0 0; color: var(--muted); font-size: .72rem; }
+.forecast-legend-item { display: inline-flex; align-items: center; white-space: nowrap; }
+.forecast-legend-note { flex-basis: 100%; margin-top: 2px; }
 .forecast-legend .forecast-cell { display: inline-block; width: 12px; min-height: 12px; height: 12px; margin-left: 6px; padding: 0; border-radius: 3px; }
 @media (max-width: 640px) {
   .forecast-row { grid-template-columns: 1fr; }
