@@ -82,28 +82,6 @@
     .settings-panel { margin: 10px 0 14px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
     .settings-panel summary { font-weight: 750; cursor: pointer; }
     .settings-intro { margin: 7px 0 10px; color: var(--muted); font-size: .82rem; }
-    .settings-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px; align-items: start; }
-    /* Dial on the left, title, help and reset beside it: about as tall as the
-       intro and profiles next to it, so the panel top has no empty space. */
-    .aspect-tool { display: grid; grid-template-columns: 140px minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: 12px; row-gap: 4px; align-items: start; width: 360px; margin-top: 7px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
-    .aspect-tool .aspect-dial { grid-column: 1; grid-row: 1 / 4; }
-    .aspect-tool h3 { grid-column: 2; margin: 4px 0 0; color: var(--muted); font-size: .78rem; font-weight: 750; }
-    .aspect-tool .aspect-help { grid-column: 2; text-align: left; }
-    .aspect-tool .aspect-reset { grid-column: 2; justify-self: start; }
-    .aspect-dial { width: 140px; height: 140px; touch-action: none; cursor: grab; user-select: none; }
-    @media (max-width: 640px) { .settings-top { grid-template-columns: 1fr; } .aspect-tool { justify-self: stretch; width: auto; grid-template-columns: 120px minmax(0, 1fr); } .aspect-dial { width: 120px; height: 120px; } }
-    .aspect-dial.dragging { cursor: grabbing; }
-    .aspect-dial:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
-    .aspect-segment { fill: #fff; stroke: var(--slate-6); stroke-width: .7; transition: fill .1s; }
-    .aspect-segment.exposed { fill: var(--green-5); }
-    .aspect-segment.selected { fill: var(--green-9); }
-    .aspect-dial:not(.dragging) .aspect-segment:not(.selected):hover { fill: var(--blue-3); }
-    .aspect-inner { fill: #fff; stroke: var(--slate-6); stroke-width: .8; }
-    .aspect-cardinal { fill: var(--slate-11); font-size: 6px; font-weight: 800; pointer-events: none; }
-    .aspect-label { fill: var(--ink); font-size: 12px; font-weight: 800; pointer-events: none; }
-    .aspect-degrees { fill: var(--muted); font-size: 6px; pointer-events: none; }
-    .aspect-help { margin: 0; color: var(--muted); font-size: .7rem; }
-    .aspect-reset { padding: 3px 8px; border: 1px solid var(--border); border-radius: 7px; background: #fff; color: var(--accent-text); font-size: .72rem; cursor: pointer; }
     .profile-buttons { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0 12px; }
     .profile-buttons button { padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 650; cursor: pointer; }
     .profile-buttons button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: white; }
@@ -251,20 +229,20 @@
         </label>
       </div>
       <div class="location">
-        <div><button type="button" class="location-button" id="location-coordinates" aria-expanded="false" aria-controls="location-panel" title="Δείτε και αλλάξτε τη θέση και τον προσανατολισμό του πεδίου στον χάρτη"><span class="location-button-label">Θέση</span><span class="location-button-coords" id="location-coordinates-text">38.160135, 21.393467</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="location-own" id="location-own" hidden>δική σας θέση</span></div>
+        <div><button type="button" class="location-button" id="location-coordinates" aria-expanded="false" aria-controls="location-panel" title="Δείτε και αλλάξτε τη θέση και τον προσανατολισμό του πεδίου στον χάρτη"><span class="location-button-label">Θέση και όψη</span><span class="location-button-coords" id="location-coordinates-text">38.160135, 21.393467</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="location-own" id="location-own" hidden>δική σας θέση</span></div>
         <div id="location-aspect">Κατακόρυφη όψη · άνεμος και ηλιασμός προσαρμοσμένα στον προσανατολισμό</div>
         <div><a id="guide-section" href="../">Το πεδίο στον οδηγό</a></div>
       </div>
     </header>
 
-    <section class="location-panel" id="location-panel" aria-label="Θέση του πεδίου" hidden>
+    <section class="location-panel" id="location-panel" aria-label="Θέση και όψη του πεδίου" hidden>
       <div class="location-map" id="location-map-view"></div>
       <div class="location-controls">
         <p>Σύρετε την πινέζα πάνω στο πεδίο ή γράψτε τις συντεταγμένες (στους Χάρτες Google: δεξί κλικ στο σημείο, και το πρώτο στοιχείο του μενού τις αντιγράφει). Ο πράσινος τομέας είναι η όψη και το εύρος της: σύρετε τη λευκή λαβή για να στρέψετε την όψη και τις πράσινες στις άκρες για να ανοίξετε ή να κλείσετε το τόξο. Ο προσανατολισμός ισχύει μόλις αφήσετε τη λαβή, όπως στον δίσκο των ρυθμίσεων· η θέση με την «Αποθήκευση θέσης». Όλα αποθηκεύονται μόνο σε αυτόν τον browser.</p>
         <div class="location-row">
           <input id="location-input" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Συντεταγμένες του πεδίου: γεωγραφικό πλάτος, μήκος" placeholder="38.162313, 21.388792">
           <button type="button" class="primary" id="location-save" disabled>Αποθήκευση θέσης</button>
-          <button type="button" id="location-reset" hidden>Επαναφορά θέσης</button>
+          <button type="button" id="location-reset" hidden>Επαναφορά θέσης και όψης</button>
           <button type="button" id="location-close">Κλείσιμο</button>
           <a class="location-navigate" id="location-map" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.160135,21.393467" target="_blank" rel="noopener">Πλοήγηση με Google Maps ↗</a>
         </div>
@@ -286,30 +264,20 @@
         <button type="button" id="feedback-button">Πείτε μας πώς ήταν</button>
         <span class="feedback-thanks" id="feedback-thanks" role="status" hidden>Ευχαριστούμε! Η απάντησή σας καταγράφηκε.</span>
       </div>
-      <details class="forecast-help">
+      <details class="forecast-help" id="card-help">
         <summary>Τι δείχνουν οι κάρτες</summary>
         <p class="notice" id="forecast-note"></p>
       </details>
 
       <details class="settings-panel" id="recommendation-settings">
         <summary>Προσαρμογή ημερήσιας σύστασης</summary>
-        <div class="settings-top">
-        <div class="settings-top-main">
         <p class="settings-intro">Διαλέξτε ένα προφίλ ή αλλάξτε τις ρυθμίσεις ξεχωριστά. Η πρόγνωση και οι κάρτες ενημερώνονται αμέσως. Οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
         <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
           <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
           <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
           <button type="button" data-profile="flexible" aria-pressed="false">Ελαστικό</button>
         </div>
-        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Ο προσανατολισμός και η ταχύτητα στεγνώματος κάθε πεδίου δεν αλλάζουν με τα προφίλ· επανέρχονται μόνο με την «Επαναφορά προεπιλογών».</p>
-        </div>
-        <div class="aspect-tool">
-          <h3 id="aspect-tool-title">Προσανατολισμός πεδίου</h3>
-          <svg class="aspect-dial" id="aspect-dial" viewBox="0 0 100 100" role="slider" tabindex="0" aria-labelledby="aspect-tool-title" aria-valuemin="0" aria-valuemax="337.5"></svg>
-          <p class="aspect-help">Πατήστε έναν τομέα για να στρέψετε την όψη· σύρετε πάνω σε πολλούς για να ορίσετε το εύρος της (έως όλο τον κύκλο). Πληκτρολόγιο: βελάκια στρέφουν, Shift+βελάκια αλλάζουν το εύρος.</p>
-          <button type="button" class="aspect-reset" id="aspect-reset" hidden></button>
-        </div>
-        </div>
+        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Η θέση, ο προσανατολισμός (κουμπί «Θέση και όψη» στην κορυφή) και η ταχύτητα στεγνώματος κάθε πεδίου δεν αλλάζουν με τα προφίλ· επανέρχονται μόνο με την «Επαναφορά προεπιλογών».</p>
         <div class="settings-grid">
           <details class="setting-group" data-group="temperature" open>
             <summary><h3>Θερμοκρασία</h3></summary>
@@ -592,6 +560,7 @@
       const isLocated = site => siteIsLocated(site, recommendationSettings);
       // Whether the user has moved the field from the field file's position.
       const hasOwnLocation = site => site.latitude !== site.defaultLatitude || site.longitude !== site.defaultLongitude;
+      const hasOwnOrientation = site => site.aspect !== site.defaultAspect || site.exposureHalfAngle !== site.defaultExposureHalfAngle;
 
       function populateSitePicker() {
         const select = $('site-select');
@@ -639,7 +608,6 @@
       function selectSite(site) {
         activeSite = site;
         renderFieldDryingControl();
-        renderAspectTool();
         if (isLocated(site)) renderLocationPanel(); else openUnlocatedField();
         $('day-details').hidden = true;
         $('forecast-content').hidden = true;
@@ -904,7 +872,6 @@
             const requestChanged = activeSite.aspect !== activeSite.defaultAspect
               || activeSite.latitude !== activeSite.defaultLatitude || activeSite.longitude !== activeSite.defaultLongitude;
             applyFieldOverrides();
-            renderAspectTool();
             updateSiteHeader();
             locationMap.proposed = null;
             renderLocationPanel();
@@ -1036,7 +1003,7 @@
       // Redraws the panel for the active field (if it is open).
       function renderLocationPanel() {
         if ($('location-panel').hidden) return;
-        $('location-reset').hidden = !hasOwnLocation(activeSite);
+        $('location-reset').hidden = !hasOwnLocation(activeSite) && !hasOwnOrientation(activeSite);
         $('location-save').disabled = true;
         setLocationMessage('');
         // A position dragged but not yet saved stays while the face is turned.
@@ -1147,15 +1114,16 @@
           setLocationMessage(`Η θέση του πεδίου «${activeSite.name}» αποθηκεύτηκε.`);
         });
         $('location-reset').addEventListener('click', () => {
-          setSiteLocation({ latitude: activeSite.defaultLatitude, longitude: activeSite.defaultLongitude });
-          setLocationMessage('Το πεδίο επέστρεψε στη θέση του αρχείου πεδίων.');
+          setSiteLocation({ latitude: activeSite.defaultLatitude, longitude: activeSite.defaultLongitude,
+            aspect: activeSite.defaultAspect, exposureHalfAngle: activeSite.defaultExposureHalfAngle });
+          setLocationMessage('Το πεδίο επέστρεψε στη θέση και την όψη του αρχείου πεδίων.');
         });
       }
 
       // Settings file: everything set for the active field, kept as a file the
       // user can store and load again (or send to the guide's maintainers).
       //   field: the field as an entry of field-conditions.json, with the
-      //          orientation from the dial and the drying speed folded into
+      //          orientation from the map and the drying speed folded into
       //          dryingScale, so it can replace the field's line in that file;
       //   settings: the profile, every personal slider and the field's drying
       //          speed (%), as on the page.
@@ -1223,144 +1191,22 @@
       // Each field as the user has set it (core.js: fieldAsSet), written into
       // the field objects themselves, so the model, the forecast request (sun
       // on the face, position), its cache key and the card compasses all
-      // follow the dial and the map. Called after every change to them.
+      // follow the map. Called after every change to them.
       function applyFieldOverrides() {
         sites.forEach(site => Object.assign(site, fieldAsSet(site, recommendationSettings)));
       }
 
       function setSiteOrientation({ aspect, exposureHalfAngle }) {
         const aspectChanged = aspect !== activeSite.aspect;
-        if (!aspectChanged && exposureHalfAngle === activeSite.exposureHalfAngle) return renderAspectTool();
+        if (!aspectChanged && exposureHalfAngle === activeSite.exposureHalfAngle) return;
         setFieldSettings(recommendationSettings, activeSite, { aspect, exposureHalfAngle });
         applyFieldOverrides();
         saveRecommendationSettings();
-        renderAspectTool();
         updateSiteHeader();
         renderLocationPanel();
         // Sun on the face comes from the forecast request; the exposure range is
         // only used by the model.
         if (aspectChanged) loadForecast(); else renderForecastView();
-      }
-
-      const aspectSegment = 22.5;
-      const normalizeDegrees = degrees => ((degrees % 360) + 360) % 360;
-      // An arc of `count` whole segments starting at segment `first` (clockwise):
-      // its middle is the aspect, half its width the exposure range.
-      function orientationFromArc(first, count) {
-        return {
-          aspect: normalizeDegrees((first + (count - 1) / 2) * aspectSegment),
-          exposureHalfAngle: count * aspectSegment / 2
-        };
-      }
-
-      // Draws the dial: 16 outer segments; the exposure range in light green and
-      // the segment of the aspect itself in solid green; the inner circle names
-      // the aspect and the width. `orientation` is a preview while dragging.
-      function renderAspectTool(orientation = { aspect: activeSite.aspect, exposureHalfAngle: activeSite.exposureHalfAngle }) {
-        const { aspect, exposureHalfAngle } = orientation;
-        const dial = $('aspect-dial');
-        const inner = 27, ringIn = 29, ringOut = 47;
-        const point = (radius, degrees) => {
-          const { x, y } = compassPoint(radius, degrees);
-          return `${x.toFixed(2)} ${y.toFixed(2)}`;
-        };
-        const segment = (center, gap = 0.8) => {
-          const start = center - aspectSegment / 2 + gap, end = center + aspectSegment / 2 - gap;
-          return `M${point(ringOut, start)} A${ringOut} ${ringOut} 0 0 1 ${point(ringOut, end)} L${point(ringIn, end)} A${ringIn} ${ringIn} 0 0 0 ${point(ringIn, start)} Z`;
-        };
-        const angleBetween = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
-        const segments = Array.from({ length: 16 }, (_, index) => {
-          const center = index * aspectSegment;
-          const offset = angleBetween(center, aspect);
-          const state = offset <= aspectSegment / 2 ? ' selected' : offset <= exposureHalfAngle ? ' exposed' : '';
-          return `<path class="aspect-segment${state}" d="${segment(center)}"><title>${compassDirection(center)}</title></path>`;
-        }).join('');
-        const cardinals = [['Β', 0], ['Α', 90], ['Ν', 180], ['Δ', 270]].map(([label, degrees]) => {
-          const { x, y } = compassPoint(inner - 4.5, degrees);
-          return `<text class="aspect-cardinal" x="${x.toFixed(1)}" y="${(y + 2.2).toFixed(1)}" text-anchor="middle">${label}</text>`;
-        }).join('');
-        dial.innerHTML = `${segments}<circle class="aspect-inner" cx="50" cy="50" r="${inner}"/>${cardinals}`
-          + `<text class="aspect-label" x="50" y="50" text-anchor="middle">${compassDirection(aspect)}</text>`
-          + `<text class="aspect-degrees" x="50" y="58" text-anchor="middle">${shortNumber(aspect)}°</text>`
-          + `<text class="aspect-degrees" x="50" y="65" text-anchor="middle">εύρος ${shortNumber(exposureHalfAngle * 2)}°</text>`;
-        $('aspect-tool-title').textContent = `Προσανατολισμός · ${activeSite.name}`;
-        dial.setAttribute('aria-valuenow', String(aspect));
-        dial.setAttribute('aria-valuetext', `${compassDirection(aspect)}, ${shortNumber(aspect)} μοίρες, εύρος έκθεσης ${shortNumber(exposureHalfAngle * 2)} μοίρες`);
-        const reset = $('aspect-reset');
-        reset.hidden = activeSite.aspect === activeSite.defaultAspect && activeSite.exposureHalfAngle === activeSite.defaultExposureHalfAngle;
-        reset.textContent = `Επαναφορά: ${compassDirection(activeSite.defaultAspect)}, εύρος ${shortNumber(activeSite.defaultExposureHalfAngle * 2)}°`;
-        reset.title = `Αρχικός προσανατολισμός ${shortNumber(activeSite.defaultAspect)}°`;
-      }
-
-      // Dragging across the ring paints an arc of segments: its middle becomes
-      // the aspect and its width the exposure range (up to the full circle).
-      // A tap, or a drag that ends on the segment it began, only moves the
-      // aspect and keeps the current width. Keyboard: arrows turn, Shift+arrows
-      // widen or narrow by one segment.
-      function initializeAspectTool() {
-        const dial = $('aspect-dial');
-        let drag = null;
-        let preview = null;
-        let keyTimer = null;
-        const segmentAt = degrees => Math.round(normalizeDegrees(degrees) / aspectSegment) % 16;
-        const pointerAngle = event => {
-          const box = dial.getBoundingClientRect();
-          const dx = event.clientX - (box.left + box.width / 2);
-          const dy = event.clientY - (box.top + box.height / 2);
-          return { degrees: normalizeDegrees(Math.atan2(dx, -dy) * 180 / Math.PI), radius: Math.hypot(dx, dy) / box.width * 100 };
-        };
-        const keepWidth = aspect => ({ aspect, exposureHalfAngle: activeSite.exposureHalfAngle });
-        const dragOrientation = () => {
-          const steps = Math.round(drag.turned / aspectSegment);
-          if (steps === 0) return keepWidth(drag.start * aspectSegment);
-          const count = Math.min(16, Math.abs(steps) + 1);
-          return orientationFromArc(steps > 0 ? drag.start : drag.start - (count - 1), count);
-        };
-        const show = orientation => {
-          preview = orientation;
-          renderAspectTool(orientation);
-        };
-        dial.addEventListener('pointerdown', event => {
-          const { degrees, radius } = pointerAngle(event);
-          if (radius < 27) return; // the inner circle is a label, not a handle
-          event.preventDefault();
-          dial.setPointerCapture(event.pointerId);
-          dial.classList.add('dragging');
-          const start = segmentAt(degrees);
-          // The turn is measured from the start segment's centre, so a drag that
-          // stays inside it never counts as an arc.
-          drag = { start, last: start * aspectSegment, turned: 0 };
-          show(dragOrientation());
-        });
-        dial.addEventListener('pointermove', event => {
-          if (!drag) return;
-          const { degrees } = pointerAngle(event);
-          drag.turned += ((degrees - drag.last + 540) % 360) - 180;
-          drag.last = degrees;
-          show(dragOrientation());
-        });
-        const endDrag = commit => {
-          if (!drag) return;
-          drag = null;
-          dial.classList.remove('dragging');
-          const chosen = preview;
-          preview = null;
-          if (commit) setSiteOrientation(chosen); else renderAspectTool();
-        };
-        dial.addEventListener('pointerup', () => endDrag(true));
-        dial.addEventListener('pointercancel', () => endDrag(false));
-        dial.addEventListener('keydown', event => {
-          const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[event.key];
-          if (!step) return;
-          event.preventDefault();
-          const current = preview || { aspect: activeSite.aspect, exposureHalfAngle: activeSite.exposureHalfAngle };
-          show(event.shiftKey
-            ? { aspect: current.aspect, exposureHalfAngle: Math.max(aspectSegment / 2, Math.min(180, current.exposureHalfAngle + step * aspectSegment / 2)) }
-            : { aspect: normalizeDegrees(Math.round(current.aspect / aspectSegment + step) * aspectSegment), exposureHalfAngle: current.exposureHalfAngle });
-          clearTimeout(keyTimer);
-          keyTimer = setTimeout(() => { const chosen = preview; preview = null; setSiteOrientation(chosen); }, 600);
-        });
-        $('aspect-reset').addEventListener('click', () => setSiteOrientation({ aspect: activeSite.defaultAspect, exposureHalfAngle: activeSite.defaultExposureHalfAngle }));
       }
 
       // The drying-speed slider shows the active field's own value (each field
@@ -1663,6 +1509,18 @@
         selectedDate = keptDate;
         detailsExpanded = Boolean(keptDate) && detailsExpanded;
         renderForecastView();
+        openLinkedHelp();
+      }
+
+      // The guide links to "#card-help" ("Τι δείχνουν οι κάρτες;"): the help
+      // is inside the forecast, shown only once it has loaded, so it is opened
+      // and brought into view then, once.
+      let linkedHelpOpened = false;
+      function openLinkedHelp() {
+        if (linkedHelpOpened || location.hash !== '#card-help') return;
+        linkedHelpOpened = true;
+        $('card-help').open = true;
+        $('card-help').scrollIntoView({ block: 'start' });
       }
 
       // Shows the active field's saved forecast at once, if there is one, then
@@ -1777,8 +1635,6 @@
           detailsExpanded = true;
         }
         initializeRecommendationControls();
-        initializeAspectTool();
-        renderAspectTool();
         attachCardTips($('forecast-strip'));
         $('feedback-button').addEventListener('click', openFeedbackForm);
         initializeFieldFileEditor(fieldFile);

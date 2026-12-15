@@ -187,7 +187,7 @@
     const items = Object.entries(shortRating).map(([key, label]) => `<span class="forecast-legend-item"><span class="forecast-cell" data-rating="${key}" aria-hidden="true"></span>${label}</span>`);
     const note = document.createElement('p');
     note.className = 'forecast-legend';
-    note.innerHTML = `${items.join(' ')}<span class="forecast-legend-note">Οι ώρες είναι το παράθυρο αναρρίχησης· — χωρίς παράθυρο. Πατήστε μια μέρα για λεπτομέρειες.</span>`;
+    note.innerHTML = `${items.join(' ')}<span class="forecast-legend-note">Οι ώρες είναι το παράθυρο αναρρίχησης. Το «—» σημαίνει χωρίς παράθυρο. Πατήστε μια μέρα για λεπτομέρειες. <a href="${new URL('index.html#card-help', base).href}">Τι δείχνουν οι κάρτες;</a></span>`;
     return note;
   }
 
@@ -268,7 +268,10 @@
     const strip = document.createElement('div');
     strip.className = 'cc-strip';
     strip.append(message('Φόρτωση πρόγνωσης…'));
-    container.replaceChildren(head, strip);
+    const help = document.createElement('p');
+    help.className = 'forecast-help-link';
+    help.innerHTML = `<a href="${fullPageUrl(site)}#card-help">Τι δείχνουν οι κάρτες;</a>`;
+    container.replaceChildren(head, strip, help);
     renderPinButton(container);
     Cards.attachCardTips(strip);
     try {

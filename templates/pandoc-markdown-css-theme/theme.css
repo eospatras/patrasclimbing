@@ -1804,6 +1804,13 @@ tr:hover .route-feedback,
   opacity: 1;
 }
 
+/* On touch screens there is no hover to bring it out. */
+@media (hover: none) {
+  .route-feedback {
+    opacity: 1;
+  }
+}
+
 .route-feedback:hover,
 .sector-feedback button:hover {
   color: var(--color-link);
