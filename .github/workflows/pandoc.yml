@@ -1,33 +1,65 @@
 name: Pandoc
-on: push
-# tags-ignore:
-#   - 'not-release' 
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   convert_via_pandoc:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      pages_artifact_id: ${{ steps.pages_artifact.outputs.artifact_id }}
+    env:
+      FORECAST_FILE: .forecast-cache/forecasts.json
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ github.event.repository.default_branch }}
+        fetch-depth: 10
+    - name: Check whether the guide needs rebuilding
+      id: guide
+      run: |
+        if [[ -f docs/index.html && -s docs/offline-version.txt ]]; then
+          built_from=$(cat docs/offline-version.txt)
+          ignored=(':!docs')
+          if [[ ! -f conditions/index.html ]]; then
+            ignored+=(':!.github/workflows/pandoc.yml' ':!server/forecasts-cache.mjs'
+              ':!conditions/forecast-data.js' ':!conditions/field-conditions.json')
+          fi
+          if git diff --quiet "$built_from" HEAD -- . "${ignored[@]}"; then
+            echo "rebuild=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+        fi
+        echo "rebuild=true" >> "$GITHUB_OUTPUT"
     - name: Create pdf
-      id: create-pdf
+      if: steps.guide.outputs.rebuild == 'true'
       uses: docker://sintoris/texlive:routes
       with:
         args: >-
           --defaults=conf/pdf.yaml
           -N -f markdown-implicit_figures 
     - name: Create docs directory
-      # - name: Create docs directory
-      #   run: mkdir -p docs/
-
+      if: steps.guide.outputs.rebuild == 'true'
       run: mkdir -p docs
     - name: Create html
-      id: create-html
+      if: steps.guide.outputs.rebuild == 'true'
       uses: docker://sintoris/texlive:routes
       with:
         args: >-
           --defaults=conf/html.yaml -N -f markdown-implicit_figures --toc
 
     - name: Push to GitHub
+      if: steps.guide.outputs.rebuild == 'true'
       run: |
         git config --global user.name 'github-actions[bot]'
         git config --global user.email 'github-actions[bot]@users.noreply.github.com'
@@ -44,10 +76,62 @@ jobs:
         cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png ./docs
         git rev-parse HEAD > ./docs/offline-version.txt
         git add -f docs/*
-        git commit -m "Add generated HTML page"
-        git push https://${{ secrets.GITHUB_TOKEN }}@github.com/eospatras/patrasclimbing.git HEAD:main
-    - name: Deploy to GitHub Pages
-      uses: peaceiris/actions-gh-pages@v3
+        if ! git diff --cached --quiet; then
+          git commit -m "Add generated HTML page"
+          git push origin HEAD:main
+        fi
+    - name: Restore forecast snapshot
+      id: forecast
+      uses: actions/cache/restore@v6
       with:
-        github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs
+        path: ${{ env.FORECAST_FILE }}
+        key: forecasts-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: forecasts-v1-
+    - name: Refresh forecasts
+      id: refresh
+      timeout-minutes: 5
+      continue-on-error: ${{ github.event_name == 'push' }}
+      run: |
+        if [[ "$GITHUB_EVENT_NAME" != push || ! -s "$FORECAST_FILE" ]]; then
+          node server/forecasts-cache.mjs "$FORECAST_FILE"
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+        fi
+    - name: Save forecast snapshot
+      if: steps.refresh.outputs.updated == 'true'
+      uses: actions/cache/save@v6
+      with:
+        path: ${{ env.FORECAST_FILE }}
+        key: ${{ steps.forecast.outputs.cache-primary-key }}
+    - name: Add forecasts to the site
+      run: |
+        if [[ -s "$FORECAST_FILE" ]]; then
+          mkdir -p docs/conditions
+          cp "$FORECAST_FILE" docs/conditions/forecasts.json
+        fi
+    - name: Upload GitHub Pages artifact
+      id: pages_artifact
+      uses: actions/upload-pages-artifact@v3
+      with:
+        path: ./docs
+
+  deploy:
+    needs: convert_via_pandoc
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+    - name: Deploy to GitHub Pages
+      id: deployment
+      uses: actions/deploy-pages@v4
+    - name: Remove the temporary Pages artifact
+      if: needs.convert_via_pandoc.outputs.pages_artifact_id != ''
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        ARTIFACT_ID: ${{ needs.convert_via_pandoc.outputs.pages_artifact_id }}
+      run: gh api --method DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID"
