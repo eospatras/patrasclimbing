@@ -1,7 +1,6 @@
 # Διαδρομές: Κλεισούρα. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 kleisoura_kyrio:
-  widths: [1, 1, 1, 1, 1]
   routes:
     - {number: "1.", name: Interstellar, grade: 8a+, length: 33μ, opened_by: Θανόπουλος}
     - {number: 1x., name: Interstellar Overdrive, grade: 8b, length: 45μ, opened_by: Θανόπουλος}

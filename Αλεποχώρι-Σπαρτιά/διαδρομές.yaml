@@ -25,7 +25,6 @@ alepochori_alpeos:
     - {number: "12.", name: Πρεμιέρα, grade: 7a+, length: 25μ, opened_by: Ξ. Παλιός}
 
 alepochori_dytiko_kato:
-  widths: [3, 21, 6, 3, 19]
   routes:
     - {number: "1.", name: Οργόνη, grade: 7c, length: 20μ, opened_by: Θανόπουλος}
     - {number: "2.", name: The Final Papar, grade: 6b+, length: 20μ, opened_by: Θανόπουλος}
@@ -80,7 +79,6 @@ alepochori_dytiko_kato:
     - {number: "34.", name: Μέγας Αλέξανδρος, grade: "?", opened_by: Θανόπουλος}
 
 alepochori_dytiko_pano:
-  widths: [3, 25, 6, 3, 18]
   routes:
     - {number: "1.", name: Μαύρη μαγεία, grade: 7c, length: 20μ}
     - {number: "2.", name: Πίσσα και Πούπουλα, grade: 7b+, length: 30μ, opened_by: Θανόπουλος/Τορέλλι}
@@ -97,7 +95,6 @@ alepochori_dytiko_pano:
     - {number: "13.", name: Φλωμίς, grade: 7b, length: 25μ, opened_by: Τορέλλι}
 
 alepochori_anatoliko_dexia:
-  widths: [3, 29, 6, 3, 22]
   routes:
     - {number: "1.", name: Κοντή, grade: 7a+, length: 10μ, opened_by: Τορέλλι}
     - {number: "2.", name: Αγρια μέντα, grade: 7c, length: 20μ, opened_by: Τορέλλι}

@@ -9,7 +9,6 @@ is replaced by the table `kalogria_galazio_oneiro` of that YAML file.
 The YAML of a table:
 
     kalogria_galazio_oneiro:
-      widths: [1, 6, 1, 1, 2, 5]   # optional
       routes:
         - {number: "1.", name: Κουφάλα, grade: 7b+, length: 28μ, opened_by: Τορέλλι}
         - number: "5."
@@ -22,9 +21,8 @@ name, grade, length, opened_by, and notes only when a route or pitch of
 the table has notes. Every value is markdown text; opened_by may be a list
 of names, written "A - B" in the table. A number of digits only is written
 with a full stop ("12" → "12."). A pitch is a row with an empty number
-under its route. `widths` are relative column widths, in that order (like
-the dashes of a pipe table's separator line); leave them out to let pandoc
-choose.
+under its route. Column widths are the same for every table too (`widths`
+below), so all the tables of the guide line up.
 
 Values that YAML would read as something other than text (e.g. "12.",
 "5", "--") must be quoted. Runs before the other filters, for HTML and PDF.
@@ -45,6 +43,11 @@ without a readable grade ("?", "project") are left out. `scale="wide"` keeps
 
 local fields = { 'number', 'name', 'grade', 'length', 'opened_by', 'notes' }
 local headings = { '#', 'Όνομα', 'Βαθμός', 'Μήκος', 'Χαράκτης', 'Παρατηρήσεις' }
+-- Shares of the page width, in %, without and with the notes column.
+local widths = {
+  [5] = { 6, 38, 13, 10, 33 },
+  [6] = { 6, 26, 11, 9, 18, 30 },
+}
 local cache = {}
 
 local function load(src)
@@ -106,16 +109,8 @@ local function build(spec, name)
   local header = {}
   for i = 1, columns do header[i] = pandoc.Cell({ pandoc.Plain({ pandoc.Str(headings[i]) }) }) end
 
-  -- Relative widths, as the dashes of a pipe table's separator line:
-  -- each column gets its share of the total, exactly as pandoc computes it.
-  local colspecs, total = {}, 0
-  for i = 1, columns do
-    if spec.widths then total = total + tonumber(pandoc.utils.stringify(spec.widths[i])) end
-  end
-  for i = 1, columns do
-    local width = spec.widths and tonumber(pandoc.utils.stringify(spec.widths[i])) / total or nil
-    colspecs[i] = { pandoc.AlignDefault, width }
-  end
+  local colspecs = {}
+  for i = 1, columns do colspecs[i] = { pandoc.AlignDefault, widths[columns][i] / 100 } end
 
   local rows = {}
   for _, route in ipairs(spec.routes or {}) do

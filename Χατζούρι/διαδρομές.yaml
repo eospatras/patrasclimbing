@@ -1,7 +1,6 @@
 # Διαδρομές: Χατζούρι. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 chatzouri_kato_toixos_aristera:
-  widths: [1, 1, 1, 1, 1, 1]
   routes:
     - {number: "1.", name: Το κράξιμο, grade: 7b+, length: 30μ, opened_by: Τορέλλι}
     - {number: "2.", name: Ντιζελοκίνητος, grade: 7c, length: 30μ, opened_by: Τορέλλι}
@@ -34,7 +33,6 @@ chatzouri_kato_toixos_dexia:
     - {number: "13.", name: Αλεπού, grade: 7b+, length: 35μ, opened_by: Τορέλλι}
 
 chatzouri_spilia_1:
-  widths: [1, 1, 1, 1, 1]
   routes:
     - {number: "1.", name: Άκρα αριστερά, grade: 6c+, length: 15μ, opened_by: Θανόπουλος}
     - {number: "2.", name: Via veneto deluxe, grade: 7c+, length: 10μ}

@@ -1776,7 +1776,7 @@ a.current {
   table:has(> thead > tr > th:nth-child(5)) td:nth-child(3)::before,
   table:has(> tbody > tr > td:nth-child(5)) td:nth-child(3)::before { content: "Βαθμός"; }
   table:has(> thead > tr > th:nth-child(5)) td:nth-child(4)::before,
-  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(4)::before { content: "Ύψ."; }
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(4)::before { content: "Μήκος"; }
   table:has(> thead > tr > th:nth-child(5)) td:nth-child(5)::before,
   table:has(> tbody > tr > td:nth-child(5)) td:nth-child(5)::before { content: "Χαράκτης"; }
 }
@@ -1895,5 +1895,9 @@ a.current {
     font-size: .76rem;
     font-weight: 600;
     letter-spacing: .02em;
+  }
+  /* A card leaves out an empty field, label included. */
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(n+3):empty {
+    display: none;
   }
 }
