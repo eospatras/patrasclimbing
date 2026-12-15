@@ -75,7 +75,14 @@
   async function renderOverview() {
     const container = document.querySelector('.forecast-overview');
     if (!container) return;
-    const pinned = sites.filter(site => !unpinned.has(site.id) && (site.located !== false || settings.locationBySite[site.id]));
+    // In the guide's order: `sections` was filled in document order, so areas
+    // come as in the guide and fields as their sections do. A field with no
+    // section in the guide goes last.
+    const guideOrder = [...sections.keys()];
+    const place = site => (guideOrder.includes(site.id) ? guideOrder.indexOf(site.id) : Infinity);
+    const pinned = sites
+      .filter(site => !unpinned.has(site.id) && (site.located !== false || settings.locationBySite[site.id]))
+      .sort((a, b) => place(a) - place(b));
     const title = document.createElement('div');
     title.className = 'forecast-overview-head';
     title.innerHTML = '<strong>Συνθήκες αναρρίχησης αυτή την εβδομάδα</strong><a href="' + new URL('index.html', base).href + '">Ρυθμίσεις και όλα τα πεδία →</a>';
@@ -91,7 +98,18 @@
     table.setAttribute('role', 'table');
     container.replaceChildren(title, ...localNote, table, legend());
 
+    let area = null;
     const rows = pinned.map(site => {
+      // A heading row before each area's fields, linked to the area's chapter.
+      if (site.area !== area) {
+        area = site.area;
+        const heading = document.createElement('div');
+        heading.className = 'forecast-area';
+        heading.setAttribute('role', 'row');
+        const chapter = areaHeading(sections.get(site.id)?.[0]);
+        heading.innerHTML = `<span role="rowheader">${chapter ? `<a href="#${chapter.id}">${area}</a>` : area}</span>`;
+        table.append(heading);
+      }
       const row = document.createElement('div');
       row.className = 'forecast-row';
       row.setAttribute('role', 'row');
@@ -99,7 +117,7 @@
       name.className = 'forecast-row-name';
       name.setAttribute('role', 'rowheader');
       const target = sections.get(site.id)?.[0];
-      name.innerHTML = `${target ? `<a href="#${target.id}">` : '<span>'}<small>${site.area}</small> ${site.name}${target ? '</a>' : '</span>'}`;
+      name.innerHTML = `${target ? `<a href="#${target.id}">` : '<span>'}${site.name}${target ? '</a>' : '</span>'}`;
       const unpin = document.createElement('button');
       unpin.type = 'button';
       unpin.className = 'forecast-unpin';
@@ -140,6 +158,13 @@
     });
   }
 
+  // The area's chapter heading (h1) above a field's forecast in the guide.
+  function areaHeading(container) {
+    let element = container;
+    while (element && element.tagName !== 'H1') element = element.previousElementSibling;
+    return element?.id ? element : null;
+  }
+
   function legend() {
     const items = Object.entries(shortRating).map(([key, label]) => `<span class="forecast-cell" data-rating="${key}" aria-hidden="true"></span>${label}`);
     const note = document.createElement('p');
@@ -155,7 +180,9 @@
     if (!button) return;
     const pinned = !unpinned.has(container.dataset.site);
     button.setAttribute('aria-pressed', String(pinned));
-    button.textContent = pinned ? '📌 Στην κορυφή' : '📌 Καρφίτσωμα στην κορυφή';
+    // A line pushpin, filled when pinned (see .forecast-pin in conditions.css).
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>'
+      + (pinned ? 'Στην κορυφή' : 'Καρφίτσωμα στην κορυφή');
     button.title = pinned ? 'Ξεκαρφίτσωμα από την κορυφή' : 'Να εμφανίζεται και στον πίνακα στην αρχή του οδηγού';
   }
 

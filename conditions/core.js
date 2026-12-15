@@ -867,7 +867,7 @@
         const tips = cardTips({ site, date, description, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow });
         const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${evaluation.flags.length ? ', ' + evaluation.flags.map(flag => flag.label).join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rock.text}, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
         const html = `
-            <span class="day-name" data-tip="${tips.name}">${date === todayDateString() ? 'Σήμερα' : dayFormatter.format(dateAtNoon(date))} · ${shortDateFormatter.format(dateAtNoon(date))}</span>
+            <span class="day-name" data-tip="${tips.name}"><span class="day-weekday">${date === todayDateString() ? 'Σήμερα' : dayFormatter.format(dateAtNoon(date))}</span><span class="day-date">${shortDateFormatter.format(dateAtNoon(date))}</span></span>
             <span class="day-weather"><span class="day-icon" aria-hidden="true" data-tip="${tips.weather}">${icon}</span><span data-tip="${tips.compass}">${compassMarkup(wind.direction, wind.speed, site)}</span></span>
             <span class="day-rating" data-tip="${tips.rating}">${evaluation.rating.label}</span>
             <span class="day-window" data-tip="${tips.window}">${climbWindow ? climbWindow.text : 'Χωρίς παράθυρο'}</span>
