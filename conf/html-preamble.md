@@ -1,6 +1,8 @@
 <link rel="stylesheet" href="conditions/conditions.css">
 
 <script src="conditions/forecast-data.js" defer></script>
+<script src="conditions/model.js" defer></script>
+<script src="conditions/cards.js" defer></script>
 <script src="conditions/core.js" defer></script>
 <script src="conditions/guide.js" defer></script>
 

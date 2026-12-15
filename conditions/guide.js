@@ -13,6 +13,7 @@
 // saved there (tolerances, orientation, drying speed) apply here too.
 (function () {
   const C = window.ClimbConditions;
+  const Cards = window.ClimbCards;
   if (!C) return;
   const base = new URL('.', document.currentScript.src);
   const unpinnedKey = 'patras-climbing-unpinned-fields-v1';
@@ -47,18 +48,11 @@
   }
 
   // The site as the full page sees it: the user's orientation for it, if any.
-  // The field as the user set it on the full page: orientation and location.
-  function withOverrides(site) {
-    const orientation = settings.orientationBySite[site.id];
-    const location = settings.locationBySite[site.id];
-    return { ...site, ...(orientation || {}), ...(location || {}) };
-  }
-
   // Forecast and model for a site, with the days from today on.
   async function siteForecast(site) {
     const result = await C.getForecast(site);
     const model = C.createConditionsModel(result.forecast, site, structuredClone(settings));
-    const today = C.todayDateString();
+    const today = Cards.todayDateString();
     const indexes = result.forecast.daily.time.map((date, index) => ({ date, index })).filter(day => day.date >= today);
     return { ...result, model, indexes };
   }
@@ -81,7 +75,7 @@
     const guideOrder = [...sections.keys()];
     const place = site => (guideOrder.includes(site.id) ? guideOrder.indexOf(site.id) : Infinity);
     const pinned = sites
-      .filter(site => !unpinned.has(site.id) && (site.located !== false || settings.locationBySite[site.id]))
+      .filter(site => !unpinned.has(site.id) && C.isLocated(site, settings))
       .sort((a, b) => place(a) - place(b));
     const title = document.createElement('div');
     title.className = 'forecast-overview-head';
@@ -138,18 +132,19 @@
 
     rows.forEach(async ({ site, days }) => {
       try {
-        const { forecast, model, indexes, stale } = await siteForecast(withOverrides(site));
+        const shown = C.fieldAsSet(site, settings);
+        const { forecast, model, indexes, stale } = await siteForecast(shown);
         days.replaceChildren(...indexes.map(({ date, index }) => {
-          const card = C.dayCardMarkup(forecast, model, withOverrides(site), index);
+          const card = Cards.dayCardMarkup(forecast, model, shown, index);
           const cell = document.createElement('a');
           cell.className = 'forecast-cell';
           cell.href = fullPageUrl(site, date);
           cell.dataset.rating = card.rating;
           cell.setAttribute('role', 'cell');
-          const day = date === C.todayDateString() ? 'Σήμ.' : C.dayFormatter.format(C.dateAtNoon(date));
+          const day = date === Cards.todayDateString() ? 'Σήμ.' : Cards.dayFormatter.format(Cards.dateAtNoon(date));
           const hours = card.climbWindow ? card.climbWindow.text.replace(/:00/g, '') : '—';
           cell.innerHTML = `<span class="forecast-cell-day">${day}</span><span class="forecast-cell-window">${hours}</span>`;
-          cell.title = `${C.dateFormatter.format(C.dateAtNoon(date))}: ${card.evaluation.rating.label}${card.climbWindow ? ' ' + card.climbWindow.text : ''}${card.evaluation.flags.length ? ' · ' + card.evaluation.flags.map(flag => flag.label).join(', ') : ''}`;
+          cell.title = `${Cards.dateFormatter.format(Cards.dateAtNoon(date))}: ${card.evaluation.rating.label}${card.climbWindow ? ' ' + card.climbWindow.text : ''}${card.evaluation.flags.length ? ' · ' + card.evaluation.flags.map(flag => flag.label).join(', ') : ''}`;
           cell.setAttribute('aria-label', cell.title);
           return cell;
         }));
@@ -205,12 +200,12 @@
     strip.append(message('Φόρτωση πρόγνωσης…'));
     container.replaceChildren(head, strip);
     renderPinButton(container);
-    C.attachCardTips(strip);
+    Cards.attachCardTips(strip);
     try {
-      const shown = withOverrides(site);
+      const shown = C.fieldAsSet(site, settings);
       const { forecast, model, indexes, stale } = await siteForecast(shown);
       strip.replaceChildren(...indexes.map(({ date, index }) => {
-        const card = C.dayCardMarkup(forecast, model, shown, index);
+        const card = Cards.dayCardMarkup(forecast, model, shown, index);
         const link = document.createElement('a');
         link.className = 'day-card';
         link.href = fullPageUrl(site, date);

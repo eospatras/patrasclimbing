@@ -550,21 +550,24 @@
 
   <script src="../offline.js"></script>
   <script src="forecast-data.js"></script>
+  <script src="model.js"></script>
+  <script src="cards.js"></script>
   <script src="core.js"></script>
   <script>
     (function () {
       const {
-        attachCardTips, cacheDuration, cacheKeyForSite, cardTips, compassDirection, compassMarkup,
-        compassPoint, compassSector, createConditionsModel, dateAtNoon, dateFormatter, dayCardMarkup,
-        dayFlags, dayFormatter, dewMoistureCap, dewPerHour, dewSpreadC, fallbackVpdKpa,
-        clearLocalFieldConditions, fetchForecast, fieldConditionsText, fieldConditionsUrl, getForecast, hoursText, humidityFeelBands, humidityFeelLabel,
-        humidityScore, levelLimits, meaningfulRainDayMm, number, openMeteoAzimuth, parseFieldConditions,
-        readLocalFieldConditions, saveLocalFieldConditions,
-        ratings, ratingsByLevel, readForecastCache, readStoredRecommendationSettings, recommendationDefaults, recommendationProfiles,
-        recommendationStorageKey, rockLevelLimit, rockLine, rockMoistureThresholds, rockState, rockStateText,
-        rockStates, rockSunWarmingC, rockWettingPerMm, saturationVapourPressure, shortDateFormatter, shortNumber,
-        singleRainDayFactor, sunLimitTemperature, sunWarmthRangeC, sunWarmthStartC, timezone, todayDateString,
-        vapourDryingPerKpa, vapourPressureDeficit, weatherIconParts, weatherInfo, writeForecastCache
+        dayFlags, rockLine, rockStates, rockStateText, sunLimitTemperature
+      } = window.ClimbModel;
+      const {
+        attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, hoursText, number,
+        shortNumber, todayDateString, weatherInfo
+      } = window.ClimbCards;
+      const {
+        clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings,
+        fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated: siteIsLocated, matchingProfile,
+        parseFieldConditions, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults,
+        saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings, setFieldSettings,
+        timezone, withProfile, writeFieldSettings
       } = window.ClimbConditions;
       let sites = [];
 
@@ -588,13 +591,10 @@
       let detailsExpanded = false;
       let loadToken = 0;
 
-      function saveRecommendationSettings() {
-        try { localStorage.setItem(recommendationStorageKey, JSON.stringify({ ...recommendationSettings, profile: activeProfile })); } catch (_) {}
-      }
-
-      // A field is located once the field file says so (no `located: false`)
-      // or the user has set its position on the map.
-      const isLocated = site => site.located !== false || Boolean(recommendationSettings.locationBySite[site.id]);
+      const saveRecommendationSettings = () => storeRecommendationSettings(recommendationSettings, activeProfile);
+      const isLocated = site => siteIsLocated(site, recommendationSettings);
+      // Whether the user has moved the field from the field file's position.
+      const hasOwnLocation = site => site.latitude !== site.defaultLatitude || site.longitude !== site.defaultLongitude;
 
       function populateSitePicker() {
         const select = $('site-select');
@@ -624,7 +624,7 @@
         $('area-title').textContent = activeSite.area;
         $('field-title').textContent = `${activeSite.name} · πρόγνωση για σήμερα και τις επόμενες έξι ημέρες`;
         $('location-coordinates-text').textContent = `${latitude}, ${longitude}`;
-        $('location-own').hidden = !recommendationSettings.locationBySite[activeSite.id] && isLocated(activeSite);
+        $('location-own').hidden = !hasOwnLocation(activeSite) && isLocated(activeSite);
         $('location-own').textContent = isLocated(activeSite) ? 'δική σου θέση' : 'χωρίς θέση · κατά προσέγγιση';
         $('location-aspect').textContent = `${activeSite.kind ? activeSite.kind + ' · ' : ''}Όψη ${compassDirection(activeSite.aspect)} · άνεμος και ηλιασμός προσαρμοσμένα στον προσανατολισμό`;
         // Directions to the field's saved position (not to an unsaved pin).
@@ -798,22 +798,14 @@
         });
         renderLimitsTable(limits, text);
 
-        // Both rock markers come from the same model as the rating (rockMoistureSeries).
-        const rockThresholds = [rockMoistureThresholds.nearlyDry, rockMoistureThresholds.drying, rockMoistureThresholds.wet];
-        const rainExposure = activeSite.rainExposure;
-        const moisturePerRegionalMm = model.rockWettingScale() * rainExposure;
+        // Both rock markers come from the same model as the rating (rockReference).
+        const rock = model.rockReference();
         ['rock-limit-excellent', 'rock-limit-good', 'rock-limit-moderate'].forEach((id, index) => {
-          const mm = rockThresholds[index] / (moisturePerRegionalMm * singleRainDayFactor);
+          const mm = rock.rainMm[index];
           $(id).textContent = Number.isFinite(mm) ? `≥${shortNumber(mm)} mm` : '—';
         });
-        // Reference event: 10 mm over two days, then alternating 12 h of partial
-        // sun (300 W/m², 15°C, 65% humidity) and 12 h of night (10°C, 85%), 10 km/h wind.
-        const referenceRainPerDay = 5;
-        const secondDaySoak = referenceRainPerDay * rainExposure >= meaningfulRainDayMm ? 1 : singleRainDayFactor;
-        const startMoisture = referenceRainPerDay * moisturePerRegionalMm * (singleRainDayFactor + secondDaySoak);
-        const referenceRate = (model.hourlyRockDryingRate(300, saturationVapourPressure(15) * 0.35, 10) + model.hourlyRockDryingRate(0, saturationVapourPressure(10) * 0.15, 10)) / 2;
         ['dry-limit-excellent', 'dry-limit-good', 'dry-limit-moderate'].forEach((id, index) => {
-          const hours = startMoisture > rockThresholds[index] ? Math.log(startMoisture / rockThresholds[index]) / referenceRate : 0;
+          const hours = rock.dryingHours[index];
           $(id).textContent = hours > 0 ? `~${Math.round(hours)} ώρες` : 'αμέσως';
         });
 
@@ -826,8 +818,8 @@
 
 
         // "Τώρα:" sentences: the current setting in words, from the same values as the markers.
-        const rockMm = rockThresholds.map(threshold => shortNumber(threshold / (moisturePerRegionalMm * singleRainDayFactor)));
-        const dryHours = rockThresholds.map(threshold => startMoisture > threshold ? Math.round(Math.log(startMoisture / threshold) / referenceRate) : 0);
+        const rockMm = rock.rainMm.map(mm => shortNumber(mm));
+        const dryHours = rock.dryingHours.map(hours => hours > 0 ? Math.round(hours) : 0);
         const chanceWords = l => `${l.maxRainChanceInclusive ? 'έως' : 'κάτω από'} ${shortNumber(l.maxRainChance)}%`;
         const dryText = hours => hours > 0 ? `σε περίπου ${hoursText(hours)}` : 'αμέσως';
         const breeze10 = Math.round((1 - model.sunLoadWindFactor(10)) * 100);
@@ -903,21 +895,15 @@
         });
         const dryingInput = $('field-drying-speed');
         dryingInput.addEventListener('input', () => {
-          recommendationSettings.fieldDryingSpeedBySite[activeSite.id] = Number(dryingInput.value);
+          setFieldSettings(recommendationSettings, activeSite, { dryingSpeed: Number(dryingInput.value) });
           renderFieldDryingControl();
           saveRecommendationSettings();
           renderForecastView();
         });
         const applyProfile = (profileName, { resetFieldSettings = false } = {}) => {
-          const profile = recommendationProfiles[profileName];
-          const fieldDryingSpeedBySite = resetFieldSettings ? {} : recommendationSettings.fieldDryingSpeedBySite;
-          const orientationBySite = resetFieldSettings ? {} : recommendationSettings.orientationBySite;
-          const locationBySite = resetFieldSettings ? {} : recommendationSettings.locationBySite;
-          recommendationSettings = Object.fromEntries(Object.entries(recommendationDefaults).map(([key, value]) => [key, profile[key] ?? value]));
-          recommendationSettings.fieldDryingSpeedBySite = fieldDryingSpeedBySite;
-          recommendationSettings.orientationBySite = orientationBySite;
-          recommendationSettings.locationBySite = locationBySite;
+          recommendationSettings = withProfile(recommendationSettings, profileName);
           if (resetFieldSettings) {
+            clearFieldSettings(recommendationSettings);
             const requestChanged = activeSite.aspect !== activeSite.defaultAspect
               || activeSite.latitude !== activeSite.defaultLatitude || activeSite.longitude !== activeSite.defaultLongitude;
             applyFieldOverrides();
@@ -954,7 +940,7 @@
       // vendor/leaflet and loaded the first time the map opens), with the
       // face's sector drawn from the pin. Dragging the pin or typing
       // coordinates only proposes a position; "Αποθήκευση θέσης" makes it the
-      // field's (recommendationSettings.locationBySite) and fetches the
+      // field's (core.js: setFieldSettings) and fetches the
       // forecast for it.
       const locationMap = { leaflet: null, map: null, marker: null, sector: null, handles: null, proposed: null };
       const validLocation = (latitude, longitude) => Number.isFinite(latitude) && Number.isFinite(longitude)
@@ -1053,7 +1039,7 @@
       // Redraws the panel for the active field (if it is open).
       function renderLocationPanel() {
         if ($('location-panel').hidden) return;
-        $('location-reset').hidden = !recommendationSettings.locationBySite[activeSite.id];
+        $('location-reset').hidden = !hasOwnLocation(activeSite);
         $('location-save').disabled = true;
         setLocationMessage('');
         // A position dragged but not yet saved stays while the face is turned.
@@ -1137,13 +1123,8 @@
       }
 
       function setSiteLocation(location) {
-        if (location.latitude === activeSite.defaultLatitude && location.longitude === activeSite.defaultLongitude) {
-          delete recommendationSettings.locationBySite[activeSite.id];
-        } else {
-          recommendationSettings.locationBySite[activeSite.id] = location;
-        }
-        activeSite.latitude = location.latitude;
-        activeSite.longitude = location.longitude;
+        setFieldSettings(recommendationSettings, activeSite, location);
+        applyFieldOverrides();
         locationMap.proposed = null;
         saveRecommendationSettings();
         const option = $('site-select').querySelector(`option[value="${activeSite.id}"]`);
@@ -1191,9 +1172,8 @@
         const { defaultAspect, defaultExposureHalfAngle, defaultLatitude, defaultLongitude, ...merged } = activeSite;
         const { id, area, name, latitude, longitude, aspect, exposureHalfAngle } = merged;
         const field = { id, area, name, latitude, longitude, aspect, exposureHalfAngle, ...merged };
-        if (isLocated(activeSite)) delete field.located;
-        const dryingSpeed = currentModel().currentFieldDryingSpeed();
-        field.dryingScale = Number((activeSite.dryingScale * dryingSpeed / 100).toFixed(2));
+        writeFieldSettings(field, activeSite, recommendationSettings);
+        const dryingSpeed = fieldDryingSpeed(activeSite, recommendationSettings);
         const settings = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, recommendationSettings[key]]));
         const content = {
           kind: fieldSettingsKind,
@@ -1220,59 +1200,42 @@
         }
         const site = sites.find(item => item.id === content.field.id);
         if (!site) return fieldSettingsMessage(`Το πεδίο «${content.field.name || content.field.id}» του αρχείου δεν υπάρχει στη λίστα πεδίων.`, true);
-        const { aspect, exposureHalfAngle } = content.field;
-        if (Number.isFinite(aspect) && Number.isFinite(exposureHalfAngle)) {
-          if (aspect === site.defaultAspect && exposureHalfAngle === site.defaultExposureHalfAngle) delete recommendationSettings.orientationBySite[site.id];
-          else recommendationSettings.orientationBySite[site.id] = { aspect, exposureHalfAngle };
-        }
-        const { latitude, longitude } = content.field;
-        if (validLocation(latitude, longitude)) {
-          if (latitude === site.defaultLatitude && longitude === site.defaultLongitude) delete recommendationSettings.locationBySite[site.id];
-          else recommendationSettings.locationBySite[site.id] = { latitude, longitude };
-        }
-        if (Number.isFinite(content.settings.fieldDryingSpeed)) recommendationSettings.fieldDryingSpeedBySite[site.id] = content.settings.fieldDryingSpeed;
+        const { aspect, exposureHalfAngle, latitude, longitude } = content.field;
+        setFieldSettings(recommendationSettings, site, {
+          aspect, exposureHalfAngle, dryingSpeed: content.settings.fieldDryingSpeed,
+          ...(validLocation(latitude, longitude) ? { latitude, longitude } : {})
+        });
         Object.keys(recommendationDefaults).forEach(key => {
           if (Number.isFinite(content.settings[key])) recommendationSettings[key] = content.settings[key];
         });
         // The profile's name only if the loaded values are still that profile's.
-        const named = Object.entries(recommendationProfiles).find(([, values]) =>
-          Object.entries(values).every(([key, value]) => recommendationSettings[key] === value));
-        activeProfile = named ? named[0] : 'custom';
+        activeProfile = matchingProfile(recommendationSettings);
         saveRecommendationSettings();
+        reloadOnSite(site);
+      }
+
+      // Reloads the page open on `site`, so that every part of it starts again
+      // from what was just loaded (a settings file or a field file).
+      function reloadOnSite(site) {
         const url = new URL(location.href);
         url.searchParams.set('site', site.id);
         if (url.href === location.href) location.reload();
         else location.href = url.href;
       }
 
-      // Field orientation: each site starts from field-conditions.json (defaultAspect,
-      // defaultExposureHalfAngle); what is set on the dial is kept per site in
-      // recommendationSettings.orientationBySite and becomes site.aspect and
-      // site.exposureHalfAngle, so the model, the forecast request (sun on the
-      // face), its cache key and the card compasses all follow it.
-      // The same holds for the location (recommendationSettings.locationBySite,
-      // set on the map).
+      // Each field as the user has set it (core.js: fieldAsSet), written into
+      // the field objects themselves, so the model, the forecast request (sun
+      // on the face, position), its cache key and the card compasses all
+      // follow the dial and the map. Called after every change to them.
       function applyFieldOverrides() {
-        sites.forEach(site => {
-          const override = recommendationSettings.orientationBySite[site.id];
-          site.aspect = override ? override.aspect : site.defaultAspect;
-          site.exposureHalfAngle = override ? override.exposureHalfAngle : site.defaultExposureHalfAngle;
-          const location = recommendationSettings.locationBySite[site.id];
-          site.latitude = location ? location.latitude : site.defaultLatitude;
-          site.longitude = location ? location.longitude : site.defaultLongitude;
-        });
+        sites.forEach(site => Object.assign(site, fieldAsSet(site, recommendationSettings)));
       }
 
       function setSiteOrientation({ aspect, exposureHalfAngle }) {
         const aspectChanged = aspect !== activeSite.aspect;
         if (!aspectChanged && exposureHalfAngle === activeSite.exposureHalfAngle) return renderAspectTool();
-        if (aspect === activeSite.defaultAspect && exposureHalfAngle === activeSite.defaultExposureHalfAngle) {
-          delete recommendationSettings.orientationBySite[activeSite.id];
-        } else {
-          recommendationSettings.orientationBySite[activeSite.id] = { aspect, exposureHalfAngle };
-        }
-        activeSite.aspect = aspect;
-        activeSite.exposureHalfAngle = exposureHalfAngle;
+        setFieldSettings(recommendationSettings, activeSite, { aspect, exposureHalfAngle });
+        applyFieldOverrides();
         saveRecommendationSettings();
         renderAspectTool();
         updateSiteHeader();
@@ -1410,8 +1373,7 @@
         const output = $('field-drying-speed-value');
         const min = Number(input.min);
         const max = Number(input.max);
-        const value = Math.max(min, Math.min(max, currentModel().currentFieldDryingSpeed()));
-        recommendationSettings.fieldDryingSpeedBySite[activeSite.id] = value;
+        const value = Math.max(min, Math.min(max, fieldDryingSpeed(activeSite, recommendationSettings)));
         input.value = String(value);
         const outputText = sliderLabel('fieldDryingSpeed', value, 100, min, max);
         output.value = outputText;
@@ -1566,7 +1528,7 @@
       // people with different settings can be compared).
       function feedbackFields(dayIndex, evaluation) {
         const model = currentModel();
-        const defaults = createConditionsModel(forecast, activeSite, { ...structuredClone(recommendationDefaults), fieldDryingSpeedBySite: {}, orientationBySite: {} });
+        const defaults = createConditionsModel(forecast, activeSite, defaultRecommendationSettings());
         const defaultEvaluation = defaults.dayEvaluation(dayIndex);
         const windowText = (m, e) => m.windowTimes(e.windowRun, dayIndex)?.text || '';
         const wind = model.peakWindForDay(dayIndex);
@@ -1731,45 +1693,32 @@
         renderForecastView();
       }
 
+      // Shows the active field's saved forecast at once, if there is one, then
+      // a newer one if core.js (getForecast) downloads it. A load started for
+      // another field in the meantime wins.
       async function loadForecast() {
         const token = ++loadToken;
-        const site = activeSite;
-        const cacheKey = cacheKeyForSite(site);
-        const now = Date.now();
-        const cached = readForecastCache(cacheKey);
-        const hasCachedForecast = cached && cached.forecast && cached.forecast.daily && cached.forecast.hourly;
-        if (hasCachedForecast) {
-          const cacheIsStale = now - cached.fetchedAt >= cacheDuration;
-          try { showForecast(cached.forecast, cached.fetchedAt, cacheIsStale ? 'stale' : 'cache'); }
-          catch (_) { }
-        }
-        if (hasCachedForecast && now - cached.fetchedAt < cacheDuration) return;
-        if (cached && Number.isFinite(cached.lastAttemptAt) && now - cached.lastAttemptAt < cacheDuration) {
-          if (!hasCachedForecast) {
-            $('loading').hidden = true;
-            $('error').hidden = false;
-            $('error').textContent = 'Η προηγούμενη προσπάθεια δεν επέστρεψε πρόγνωση. Θα γίνει νέα προσπάθεια μετά τη λήξη του ωριαίου ορίου.';
-          }
-          return;
-        }
-
-        writeForecastCache(cacheKey, { ...(cached || {}), lastAttemptAt: now });
-        try {
-          const { forecast: freshForecast, fetchedAt } = await fetchForecast(site);
-          if (token !== loadToken) return;
-          writeForecastCache(cacheKey, { forecast: freshForecast, fetchedAt, lastAttemptAt: fetchedAt });
-          $('error').hidden = true;
-          showForecast(freshForecast, fetchedAt);
-        } catch (error) {
-          if (token !== loadToken) return;
+        const isCurrent = () => token === loadToken;
+        const showError = text => {
           $('loading').hidden = true;
-          if (hasCachedForecast) {
-            $('error').hidden = false;
-            $('error').textContent = `Δεν έγινε ανανέωση της πρόγνωσης. Εμφανίζονται αποθηκευμένα δεδομένα. ${error.message}`;
-            return;
-          }
           $('error').hidden = false;
-          $('error').textContent = `Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message} Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.`;
+          $('error').textContent = text;
+        };
+        try {
+          const result = await getForecast(activeSite, {
+            onSaved: saved => {
+              try { showForecast(saved.forecast, saved.fetchedAt, saved.stale ? 'stale' : 'cache'); } catch (_) { }
+            }
+          });
+          if (!isCurrent()) return;
+          if (result.downloaded) {
+            $('error').hidden = true;
+            showForecast(result.forecast, result.fetchedAt);
+          } else if (result.stale) {
+            showError(`Δεν έγινε ανανέωση της πρόγνωσης. Εμφανίζονται αποθηκευμένα δεδομένα. ${result.error.message}`);
+          }
+        } catch (error) {
+          if (isCurrent()) showError(`Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message} Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.`);
         }
       }
 
@@ -1789,33 +1738,14 @@
           ? `Χρησιμοποιείται τοπικό αρχείο (φορτώθηκε ${new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(local.savedAt))}). Ο οδηγός και αυτή η σελίδα δεν βλέπουν το αρχείο που είναι δημοσιευμένο.`
           : 'Χρησιμοποιείται το αρχείο του οδηγού.';
         $('field-file-reset').hidden = !local;
-        const reloadOnSite = () => {
-          const url = new URL(location.href);
-          url.searchParams.set('site', activeSite.id);
-          if (url.href === location.href) location.reload();
-          else location.href = url.href;
-        };
 
-        // The file in use, with each field's orientation from the dial and its
-        // drying speed folded into dryingScale (as in a field settings file).
+        // The file in use, with the user's own values for each field written in
+        // (as in a field settings file).
         $('field-file-download').addEventListener('click', () => {
           const configuration = JSON.parse(fieldFile.text);
-          const changed = [];
-          configuration.sites.forEach(entry => {
-            const site = sites.find(item => item.id === entry.id);
-            const orientation = recommendationSettings.orientationBySite[entry.id];
-            const location = recommendationSettings.locationBySite[entry.id];
-            if (location) {
-              Object.assign(entry, location);
-              delete entry.located;
-            }
-            const dryingSpeed = recommendationSettings.fieldDryingSpeedBySite[entry.id];
-            if (orientation) Object.assign(entry, orientation);
-            if (Number.isFinite(dryingSpeed) && dryingSpeed !== 100) {
-              entry.dryingScale = Number((site.dryingScale * dryingSpeed / 100).toFixed(2));
-            }
-            if (orientation || location || (Number.isFinite(dryingSpeed) && dryingSpeed !== 100)) changed.push(entry.name);
-          });
+          const changed = configuration.sites
+            .filter(entry => writeFieldSettings(entry, sites.find(item => item.id === entry.id), recommendationSettings))
+            .map(entry => entry.name);
           const link = document.createElement('a');
           link.href = URL.createObjectURL(new Blob([`${JSON.stringify(configuration, null, 2)}\n`], { type: 'application/json' }));
           link.download = 'field-conditions.json';
@@ -1841,16 +1771,14 @@
           // orientations and drying speeds set here are dropped, or a file
           // downloaded from this page (which already holds them) would apply
           // the drying speeds twice.
-          recommendationSettings.orientationBySite = {};
-          recommendationSettings.locationBySite = {};
-          recommendationSettings.fieldDryingSpeedBySite = {};
+          clearFieldSettings(recommendationSettings);
           saveRecommendationSettings();
-          reloadOnSite();
+          reloadOnSite(activeSite);
         });
 
         $('field-file-reset').addEventListener('click', () => {
           clearLocalFieldConditions();
-          reloadOnSite();
+          reloadOnSite(activeSite);
         });
       }
 

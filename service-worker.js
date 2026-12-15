@@ -42,6 +42,8 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     new URL('conditions/', BASE_URL).href,
     new URL('conditions/index.html', BASE_URL).href,
     new URL('conditions/forecast-data.js', BASE_URL).href,
+    new URL('conditions/model.js', BASE_URL).href,
+    new URL('conditions/cards.js', BASE_URL).href,
     new URL('conditions/core.js', BASE_URL).href,
     new URL('conditions/guide.js', BASE_URL).href,
     new URL('conditions/conditions.css', BASE_URL).href,

@@ -81,7 +81,7 @@ jobs:
         # browser never pairs a new page with an older cached copy of them
         # (GitHub Pages lets browsers keep files for 10 minutes).
         version=$(git rev-parse --short HEAD)
-        sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?]*(core|forecast-data|guide|offline)\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
+        sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?:]*\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
         git add -f docs/*
         if ! git diff --cached --quiet; then
           git commit -m "Add generated HTML page"
