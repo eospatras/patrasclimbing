@@ -1,7 +1,6 @@
 # Διαδρομές: Καλόγρια. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 kalogria_meg_toixos:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Ρωγμή, grade: VIII, length: 28μ, opened_by: Τορέλλι, notes: Χαρακτηριστική σχισμή χεριού. Στα δεξιά της υπάρχει σχοινί περασμένο σε σταλακτιτικό διαμπερές}
@@ -67,7 +66,6 @@ kalogria_meg_toixos:
         - {name: 2η σχοινιά, grade: VIII-, opened_by: Τορέλλι}
 
 kalogria_kentriko:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Συμπόσιο, grade: VI+, length: 60μ, opened_by: "Θεοδωρόπουλος, Mπουγιούκος"}
@@ -92,7 +90,6 @@ kalogria_kentriko:
     - {number: "8.", name: Άραξε, grade: VI+, length: 60μ, opened_by: "Αλιγιάννης, Δήμου"}
 
 kalogria_galazio_oneiro:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Κουφάλα, grade: 7b+, length: 28μ, opened_by: Τορέλλι}
@@ -114,7 +111,6 @@ kalogria_galazio_oneiro:
     - {number: "15.", name: Μπαομπάπ, grade: 6a+, length: 20μ, opened_by: Τορέλλι, notes: "5 ασφ., κλειστό ρελέ"}
 
 kalogria_panagia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Άνευ όρων, grade: 7b+, length: 23μ, opened_by: Τορέλλι, notes: "7 πλακέτες,  rebolting '24"}
@@ -140,7 +136,6 @@ kalogria_panagia:
     - {number: "13.", name: Ύαινα, grade: 6c+/7a, length: 17μ, opened_by: Θανόπουλος, notes: "6 ασφάλειες, rebolting '24"}
 
 kalogria_spilia_ton_teraton:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Μέδουσα, grade: 7b/+, length: 22μ, opened_by: Τορέλλι, notes: rebolting '26}
@@ -155,10 +150,9 @@ kalogria_spilia_ton_teraton:
     - {number: "10.", name: Εχίδνα, grade: 7c+, length: 25μ, opened_by: Τορέλλι}
     - {number: "11.", name: Πειραματόζωο, grade: 6b, length: 25μ, opened_by: Τορέλλι}
     - {number: "12.", name: Κουασιμόδος, grade: VI-, length: 25μ, opened_by: Θανόπουλος}
-    - {number: "13.", name: Φακίρης, grade: VIII-, length: Τορέλλι - Θανόπουλος, opened_by: Χαρακτηρισική σχισμή σε γκρίζο ασβεστόλιθο δεξιά}
+    - {number: "13.", name: Φακίρης, grade: VIII-, opened_by: Τορέλλι - Θανόπουλος, notes: Χαρακτηρισική σχισμή σε γκρίζο ασβεστόλιθο δεξιά}
 
 kalogria_sxoleio:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   routes:
     - {number: "1.", name: Μητορελλίσιμη, grade: 6a, opened_by: Φραγκούλιας}
     - {number: "2.", name: Χωματήλα, grade: 6a+, opened_by: Φραγκούλιας}
@@ -180,7 +174,6 @@ kalogria_sxoleio:
     - {number: "18.", name: Νίνιος, grade: V, length: 25μ, opened_by: "Μπρούτζος, Νίνιος, Λάφη"}
 
 kalogria_ourliaxto_1:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   routes:
     - {number: "1.", name: Kόψη, grade: 6c, opened_by: "Καρύμπαλης, Γερόλυμος"}
     - {number: "2.", name: Yψηλάντης, grade: 6b, opened_by: Φραγκούλιας}
@@ -194,7 +187,6 @@ kalogria_ourliaxto_1:
     - {number: "10.", name: Άτροπος, grade: 7a, length: 30μ, opened_by: Σωτηρόπουλος}
 
 kalogria_ourliaxto_2:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "11.", name: Ουρλιαχτό, grade: 7c, length: 20μ, opened_by: Τορέλλι, notes: Ανανεωμένη}
@@ -210,7 +202,6 @@ kalogria_ourliaxto_2:
     - {number: "18.", name: Piazza Espresso, grade: VIII+, length: 20μ, opened_by: Τορέλλι}
 
 kalogria_spadones:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   widths: [1, 6, 1, 1, 2, 5]
   routes:
     - {number: "1.", name: Καβαλημένο Καλάμι, grade: VII-, length: 30μ, opened_by: "Θανόπουλος, Βομβορίδης"}
@@ -241,7 +232,6 @@ kalogria_spadones:
     - {number: "10.", name: Ο προφήτης, grade: 6a, length: 25μ, opened_by: Καρυμπαλής/Καγιαυτάκης}
 
 kalogria_austriakon:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
   routes:
     - {number: "1.", name: Χωρίς Όνομα, grade: 5a+, opened_by: Καρύμπαλης}
     - {number: "2.", name: Χωρίς Όνομα, grade: 5a, opened_by: Καρύμπαλης}

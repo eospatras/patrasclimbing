@@ -1,7 +1,6 @@
 # Διαδρομές: Πόρτες (Νεραϊδότρυπα). Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 portes_pano_aristera:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Φάρος, grade: VI+, length: 40μ, opened_by: Καγιαυτάκης (trad)}
     - {number: "2.", name: Κέρβερος, grade: 5b, length: 20μ, opened_by: Καγιαυτάκης}
@@ -12,7 +11,6 @@ portes_pano_aristera:
     - {number: "7.", name: Βαρύσνικοφ, grade: VI+, length: 35μ, opened_by: Καγιαυτάκης (trad)}
 
 portes_aristera_trad:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - number: "1."
       name: Kαρυοθραύστης
@@ -60,7 +58,6 @@ portes_aristera_trad:
         - {name: 3η σχοινιά, grade: VI-, length: "?", opened_by: Τορέλλι}
 
 portes_aristera:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Μελλοθάνατοι, grade: 7b+, length: 15μ, opened_by: Τορέλλι}
     - {number: "2.", name: Ζόμπι, grade: "7b(?)", length: 15μ, opened_by: Τορέλλι}
@@ -69,7 +66,6 @@ portes_aristera:
     - {number: "5.", name: Χτικιό, grade: ημιτελής, opened_by: Θανόπουλος}
 
 portes_dexia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Enter the Dragon, grade: 7c, length: 30μ, opened_by: Θανόπουλος}
     - {number: 2α., name: "Μικρός Άδης (?)", grade: 7c+, length: 25μ, opened_by: Τορέλλι}

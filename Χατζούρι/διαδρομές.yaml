@@ -1,25 +1,23 @@
 # Διαδρομές: Χατζούρι. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 chatzouri_kato_toixos_aristera:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης, Παρατηρήσεις]
   widths: [1, 1, 1, 1, 1, 1]
   routes:
-    - {number: "1.", name: Το κράξιμο, grade: 7b+, length: 30m, opened_by: Τορέλλι}
-    - {number: "2.", name: Ντιζελοκίνητος, grade: 7c, length: 30m, opened_by: Τορέλλι}
-    - {number: "3.", name: Βρωμοχορτο, grade: 7b, length: 35m, opened_by: Τορέλλι}
-    - {number: "4.", name: Ladybird spider, grade: 7c+, length: 35m, opened_by: Τορέλλι}
-    - {number: "5.", name: Εκκρεμότητα, grade: 7c, length: 35m, opened_by: Τορέλλι, notes: "Λείπει το ρελέ [(#3)](https://github.com/eospatras/patrasclimbing/issues/3)"}
-    - {number: "6.", name: Τα νύχια του καγιάκ, grade: 7a, length: 35m, opened_by: Τορέλλι}
-    - {number: "7.", name: Νωνταρίνος, grade: 6b+, length: 35m, opened_by: Καρύμπαλης}
-    - {number: "8.", name: Εγκέλαδος, grade: 6c, length: 35m, opened_by: Σωτηρόπουλος}
-    - {number: "9.", name: Φραγκουλέιτορ, grade: 6b+, length: 35m, opened_by: Καρύμπαλης}
-    - {number: "10.", name: Ταρίφας, grade: 6a+, length: 35m, opened_by: Καρύμπαλης}
-    - {number: "11.", name: Νήμα της στάθμης, grade: 6a, length: 35m, opened_by: Καρύμπαλης}
-    - {number: "12.", name: Προβοσκίδα, grade: 6b, length: 35m}
-    - {number: "13.", name: Βυσματίας, grade: 7a, length: 35m, opened_by: Τορέλλι}
+    - {number: "1.", name: Το κράξιμο, grade: 7b+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Ντιζελοκίνητος, grade: 7c, length: 30μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Βρωμοχορτο, grade: 7b, length: 35μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Ladybird spider, grade: 7c+, length: 35μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Εκκρεμότητα, grade: 7c, length: 35μ, opened_by: Τορέλλι, notes: "Λείπει το ρελέ [(#3)](https://github.com/eospatras/patrasclimbing/issues/3)"}
+    - {number: "6.", name: Τα νύχια του καγιάκ, grade: 7a, length: 35μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Νωνταρίνος, grade: 6b+, length: 35μ, opened_by: Καρύμπαλης}
+    - {number: "8.", name: Εγκέλαδος, grade: 6c, length: 35μ, opened_by: Σωτηρόπουλος}
+    - {number: "9.", name: Φραγκουλέιτορ, grade: 6b+, length: 35μ, opened_by: Καρύμπαλης}
+    - {number: "10.", name: Ταρίφας, grade: 6a+, length: 35μ, opened_by: Καρύμπαλης}
+    - {number: "11.", name: Νήμα της στάθμης, grade: 6a, length: 35μ, opened_by: Καρύμπαλης}
+    - {number: "12.", name: Προβοσκίδα, grade: 6b, length: 35μ}
+    - {number: "13.", name: Βυσματίας, grade: 7a, length: 35μ, opened_by: Τορέλλι}
 
 chatzouri_kato_toixos_dexia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Τρεις μάγοι, grade: V/V+/VI, length: 80μ, opened_by: Πιλάλης/Σωτηράκης}
     - {number: "2.", name: Flash of a blade, grade: 7b+/7c, length: 45μ, opened_by: Θανόπουλος}
@@ -36,62 +34,59 @@ chatzouri_kato_toixos_dexia:
     - {number: "13.", name: Αλεπού, grade: 7b+, length: 35μ, opened_by: Τορέλλι}
 
 chatzouri_spilia_1:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   widths: [1, 1, 1, 1, 1]
   routes:
-    - {number: "1.", name: Άκρα αριστερά, grade: 6c+, length: 15m, opened_by: Θανόπουλος}
-    - {number: "2.", name: Via veneto deluxe, grade: 7c+, length: 10m}
-    - {number: "3.", name: Καταραμένο φίδι, grade: 7a+, length: 15m, opened_by: Τορέλλι}
-    - {number: "4.", name: Σαλαμάνδρα, grade: 7b+, length: 15m, opened_by: Θανόπουλος}
-    - {number: "5.", name: Jihad, grade: 8a+, length: 12m, opened_by: Ποταμούσης}
-    - {number: "6.", name: Yπερχατζουριακός, grade: 8c, length: 30m, opened_by: Θανόπουλος}
-    - {number: "7.", name: Black Sabbath, grade: 8a+, length: 12m, opened_by: Θανόπουλος}
-    - {number: "8.", name: Συκοφάντης, grade: 7c+, length: 20m, opened_by: Τορέλλι}
-    - {number: "9.", name: Συκοφάντης και gentleman, grade: 8a+, length: 10m, opened_by: Θανόπουλος}
-    - {number: "10.", name: Tarzan, grade: 7b+, length: 20m, opened_by: Θανόπουλος}
-    - {number: "11.", name: Tarzan and the spider people, grade: 7c, length: 20m}
-    - {number: "12.", name: Parallactica, grade: 8b+, length: 26m, opened_by: Θανόπουλος}
-    - {number: "13.", name: Battlestar Galactica, grade: 8b+, length: 22m, opened_by: Θανόπουλος}
-    - {number: "14.", name: Galactica, grade: 8b, length: 20m, opened_by: Θανόπουλος}
-    - {number: "15.", name: Courva Perspectiva, grade: 8b+, length: 20m, opened_by: Ποταμούσης/Τορέλλι}
-    - {number: "16.", name: Θεία δίκη, grade: 8b+, length: 17m, opened_by: Τορέλλι}
+    - {number: "1.", name: Άκρα αριστερά, grade: 6c+, length: 15μ, opened_by: Θανόπουλος}
+    - {number: "2.", name: Via veneto deluxe, grade: 7c+, length: 10μ}
+    - {number: "3.", name: Καταραμένο φίδι, grade: 7a+, length: 15μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Σαλαμάνδρα, grade: 7b+, length: 15μ, opened_by: Θανόπουλος}
+    - {number: "5.", name: Jihad, grade: 8a+, length: 12μ, opened_by: Ποταμούσης}
+    - {number: "6.", name: Yπερχατζουριακός, grade: 8c, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "7.", name: Black Sabbath, grade: 8a+, length: 12μ, opened_by: Θανόπουλος}
+    - {number: "8.", name: Συκοφάντης, grade: 7c+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Συκοφάντης και gentleman, grade: 8a+, length: 10μ, opened_by: Θανόπουλος}
+    - {number: "10.", name: Tarzan, grade: 7b+, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "11.", name: Tarzan and the spider people, grade: 7c, length: 20μ}
+    - {number: "12.", name: Parallactica, grade: 8b+, length: 26μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Battlestar Galactica, grade: 8b+, length: 22μ, opened_by: Θανόπουλος}
+    - {number: "14.", name: Galactica, grade: 8b, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "15.", name: Courva Perspectiva, grade: 8b+, length: 20μ, opened_by: Ποταμούσης/Τορέλλι}
+    - {number: "16.", name: Θεία δίκη, grade: 8b+, length: 17μ, opened_by: Τορέλλι}
     - {number: "17.", name: Θεία κάταδίκη, grade: "(8b+/8c?)"}
     - {number: "18.", name: Θεία Όλγα, grade: prj, opened_by: Τορέλλι}
-    - {number: "19.", name: Θεία τιμωρία, grade: 8b+, length: 15m, opened_by: Θανόπουλος}
-    - {number: "20.", name: Mr. Techno, grade: 8a, length: 15m, opened_by: Θανόπουλος}
-    - {number: "21.", name: Mr. Forte, grade: 8a+, length: 18m, opened_by: Τορέλλι}
-    - {number: "22.", name: Madame Dobrovos, grade: 8b, length: 20m, opened_by: Θανόπουλος}
+    - {number: "19.", name: Θεία τιμωρία, grade: 8b+, length: 15μ, opened_by: Θανόπουλος}
+    - {number: "20.", name: Mr. Techno, grade: 8a, length: 15μ, opened_by: Θανόπουλος}
+    - {number: "21.", name: Mr. Forte, grade: 8a+, length: 18μ, opened_by: Τορέλλι}
+    - {number: "22.", name: Madame Dobrovos, grade: 8b, length: 20μ, opened_by: Θανόπουλος}
     - {number: "23.", name: Mr. Forty, grade: 8a+, opened_by: Θανόπουλος}
-    - {number: "24.", name: Πτερανόδους, grade: "8c?", length: 16m, opened_by: Θανόπουλος}
-    - {number: "25.", name: Super string, grade: (8c/+), length: 25m, opened_by: Θανόπουλος}
-    - {number: "26.", name: Βεντούζας, grade: "(8c?)", length: 17m, opened_by: Τορέλλι}
+    - {number: "24.", name: Πτερανόδους, grade: "8c?", length: 16μ, opened_by: Θανόπουλος}
+    - {number: "25.", name: Super string, grade: (8c/+), length: 25μ, opened_by: Θανόπουλος}
+    - {number: "26.", name: Βεντούζας, grade: "(8c?)", length: 17μ, opened_by: Τορέλλι}
     - {number: "27.", name: Χατζουριος ίππος, grade: 7c+, opened_by: Θανόπουλος}
     - {number: "28.", name: Κώνειο, grade: 8b+, opened_by: Θανόπουλος}
-    - {number: "29.", name: Αυτοκόλλητος, grade: 8a+, length: 18m, opened_by: Τορέλλι}
-    - {number: "30.", name: Σιδερενια φτέρνα, grade: 8a, length: 15m, opened_by: Τορέλλι}
+    - {number: "29.", name: Αυτοκόλλητος, grade: 8a+, length: 18μ, opened_by: Τορέλλι}
+    - {number: "30.", name: Σιδερενια φτέρνα, grade: 8a, length: 15μ, opened_by: Τορέλλι}
     - {number: "31.", name: Σκυλομπίχτης, grade: 8a, opened_by: Θανόπουλος}
-    - {number: "32.", name: Σκυλοπνίκτης, grade: 7b+, length: 17m, opened_by: Θανόπουλος}
-    - {number: "33.", name: Missing blink, grade: 7b+, length: 20m, opened_by: Θανόπουλος}
-    - {number: "34.", name: Missing link, grade: 7c, length: 25m, opened_by: Θανόπουλος}
-    - {number: "35.", name: Νεράιδα, grade: 7b+/7c, length: 18m, opened_by: Τορέλλι}
-    - {number: "36.", name: Baise moi, grade: 7c+, length: 15m, opened_by: Θανόπουλος}
+    - {number: "32.", name: Σκυλοπνίκτης, grade: 7b+, length: 17μ, opened_by: Θανόπουλος}
+    - {number: "33.", name: Missing blink, grade: 7b+, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "34.", name: Missing link, grade: 7c, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "35.", name: Νεράιδα, grade: 7b+/7c, length: 18μ, opened_by: Τορέλλι}
+    - {number: "36.", name: Baise moi, grade: 7c+, length: 15μ, opened_by: Θανόπουλος}
 
 chatzouri_spilia_2:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Έκφυλη τσαρίνα, grade: 6b+, length: 16μ, opened_by: Θανόπουλος}
 
 chatzouri_mikri_spilia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
-    - {number: "1.", name: Κουφέτο, grade: 6c, length: A. Lehne}
-    - {number: "2.", name: Χατζούριος Κύβος, grade: 6b+, length: Χ. Σιντόρης}
-    - {number: "3.", name: Ανθρωποπούλι, grade: 6c+, length: Σ. Παπαδόπουλος}
-    - {number: "4.", name: Νεκρομάντης, grade: 7a, length: Σ. Παπαδόπουλος}
-    - {number: "6.", name: Αυτοψία, grade: 7b, length: Σ. Παπαδόπουλος/Χ. Σιντόρης}
-    - {number: "7.", name: Ιερέας των Κελτών, grade: 7a+, length: Σ. Παπαδόπουλος}
-    - {number: "8.", name: Αταραξία, grade: 7a+, length: A. Lehne}
-    - {number: "9.", name: Κάθαρση, grade: 7c, length: Σ. Παπαδόπουλος}
-    - {number: "10.", name: Κάθαρση (ext. αριστερά), grade: 7b+, length: A. Lehne}
-    - {number: "11.", name: Πνεύμα Αντιλογίας, grade: 7b+, length: Σ. Παπαδόπουλος}
-    - {number: "12.", name: Φύρδην Μίγδην, grade: 7b, length: Σ. Παπαδόπουλος}
+    - {number: "1.", name: Κουφέτο, grade: 6c, opened_by: A. Lehne}
+    - {number: "2.", name: Χατζούριος Κύβος, grade: 6b+, opened_by: Χ. Σιντόρης}
+    - {number: "3.", name: Ανθρωποπούλι, grade: 6c+, opened_by: Σ. Παπαδόπουλος}
+    - {number: "4.", name: Νεκρομάντης, grade: 7a, opened_by: Σ. Παπαδόπουλος}
+    - {number: "6.", name: Αυτοψία, grade: 7b, opened_by: Σ. Παπαδόπουλος/Χ. Σιντόρης}
+    - {number: "7.", name: Ιερέας των Κελτών, grade: 7a+, opened_by: Σ. Παπαδόπουλος}
+    - {number: "8.", name: Αταραξία, grade: 7a+, opened_by: A. Lehne}
+    - {number: "9.", name: Κάθαρση, grade: 7c, opened_by: Σ. Παπαδόπουλος}
+    - {number: "10.", name: Κάθαρση (ext. αριστερά), grade: 7b+, opened_by: A. Lehne}
+    - {number: "11.", name: Πνεύμα Αντιλογίας, grade: 7b+, opened_by: Σ. Παπαδόπουλος}
+    - {number: "12.", name: Φύρδην Μίγδην, grade: 7b, opened_by: Σ. Παπαδόπουλος}

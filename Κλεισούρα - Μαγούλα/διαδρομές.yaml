@@ -1,42 +1,38 @@
 # Διαδρομές: Κλεισούρα - Μαγούλα. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 magoula_1:
-  columns: ["#", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
-    - {number: "1", name: Black ship, grade: 6a+, length: 35m, opened_by: "?"}
-    - {number: "2", name: "Squize it or not?", grade: 6b+, length: 35m, opened_by: Γραφανάκης (2026)}
-    - {number: "3", name: Crack therapy, grade: 6c, length: 35m, opened_by: Γραφανάκης (2026)}
-    - {number: "4", name: Biceps party, grade: 7b, length: 35m, opened_by: Γραφανάκης (2026)}
-    - {number: "5", name: Smooth operator (be smooth), grade: 7a+, length: 35m, opened_by: Γραφανάκης (2026)}
-    - {number: "6", name: Grandmas garden, grade: 8a, length: 30m, opened_by: Λάππας (2026)}
-    - {number: "7", name: Project (lappas), grade: 8c, length: 45m, opened_by: Raphael (2026)}
+    - {number: "1", name: Black ship, grade: 6a+, length: 35μ, opened_by: "?"}
+    - {number: "2", name: "Squize it or not?", grade: 6b+, length: 35μ, opened_by: Γραφανάκης (2026)}
+    - {number: "3", name: Crack therapy, grade: 6c, length: 35μ, opened_by: Γραφανάκης (2026)}
+    - {number: "4", name: Biceps party, grade: 7b, length: 35μ, opened_by: Γραφανάκης (2026)}
+    - {number: "5", name: Smooth operator (be smooth), grade: 7a+, length: 35μ, opened_by: Γραφανάκης (2026)}
+    - {number: "6", name: Grandmas garden, grade: 8a, length: 30μ, opened_by: Λάππας (2026)}
+    - {number: "7", name: Project (lappas), grade: 8c, length: 45μ, opened_by: Raphael (2026)}
 
 magoula_2:
-  columns: ["#", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
-    - {number: "8", name: Be happy, grade: 7b, length: 25m, opened_by: Γραφανάκης (2026)}
-    - {number: "9", name: Dont worry, grade: 7b, length: 25m, opened_by: Λάππας (2026)}
-    - {number: "10", name: "Route #19", grade: 7b, length: 45m, opened_by: Raphael (2026)}
-    - {number: "11", name: Tufantastic, grade: 7c, length: 45m, opened_by: Γραφανάκης (2026)}
-    - {number: "12", name: Monofthalmos, grade: 8a, length: 45m, opened_by: Γραφανάκης (2026)}
-    - {number: "13", name: "Route #16", grade: 8b, length: 30m, opened_by: Raphael (2026)}
-    - {number: "14", name: "Route #15", grade: 6b, length: 20m, opened_by: Raphael (2026)}
-    - {number: "15", name: Waterproof, grade: 6a, length: 20m, opened_by: Γραφανάκης (2025)}
-    - {number: "16", name: Waterproof extension, grade: "?", length: 30m, opened_by: Raphael (2026)}
+    - {number: "8", name: Be happy, grade: 7b, length: 25μ, opened_by: Γραφανάκης (2026)}
+    - {number: "9", name: Dont worry, grade: 7b, length: 25μ, opened_by: Λάππας (2026)}
+    - {number: "10", name: "Route #19", grade: 7b, length: 45μ, opened_by: Raphael (2026)}
+    - {number: "11", name: Tufantastic, grade: 7c, length: 45μ, opened_by: Γραφανάκης (2026)}
+    - {number: "12", name: Monofthalmos, grade: 8a, length: 45μ, opened_by: Γραφανάκης (2026)}
+    - {number: "13", name: "Route #16", grade: 8b, length: 30μ, opened_by: Raphael (2026)}
+    - {number: "14", name: "Route #15", grade: 6b, length: 20μ, opened_by: Raphael (2026)}
+    - {number: "15", name: Waterproof, grade: 6a, length: 20μ, opened_by: Γραφανάκης (2025)}
+    - {number: "16", name: Waterproof extension, grade: "?", length: 30μ, opened_by: Raphael (2026)}
 
 magoula_3:
-  columns: ["#", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
-    - {number: "17", name: Amnesia, grade: 6b, length: 20m, opened_by: "?"}
-    - {number: "18", name: Without protection, grade: 6b, length: 25m, opened_by: Οικονόμου (2025)}
-    - {number: "19", name: RAPH, grade: 6c, length: 25m, opened_by: Raphael (2026)}
-    - {number: "20", name: Riders on the storm, grade: 7a, length: 30m, opened_by: Γραφανάκης (2025)}
-    - {number: "21", name: Positive mind, grade: 7a, length: 30m, opened_by: "?"}
-    - {number: "22", name: Sunny days, grade: 6a+, length: 25m, opened_by: Γραφανάκης (2025)}
-    - {number: "23", name: Godfather, grade: 6a+, length: 25m, opened_by: Οικονόμου (2025)}
+    - {number: "17", name: Amnesia, grade: 6b, length: 20μ, opened_by: "?"}
+    - {number: "18", name: Without protection, grade: 6b, length: 25μ, opened_by: Οικονόμου (2025)}
+    - {number: "19", name: RAPH, grade: 6c, length: 25μ, opened_by: Raphael (2026)}
+    - {number: "20", name: Riders on the storm, grade: 7a, length: 30μ, opened_by: Γραφανάκης (2025)}
+    - {number: "21", name: Positive mind, grade: 7a, length: 30μ, opened_by: "?"}
+    - {number: "22", name: Sunny days, grade: 6a+, length: 25μ, opened_by: Γραφανάκης (2025)}
+    - {number: "23", name: Godfather, grade: 6a+, length: 25μ, opened_by: Οικονόμου (2025)}
 
 magoula_4:
-  columns: ["#", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
-    - {number: "24", name: Kindergarden, grade: "5", length: 17m, opened_by: Οικονόμου (2025)}
-    - {number: "25", name: Playground, grade: 5+, length: 15m, opened_by: Οικονόμου (2025)}
+    - {number: "24", name: Kindergarden, grade: "5", length: 17μ, opened_by: Οικονόμου (2025)}
+    - {number: "25", name: Playground, grade: 5+, length: 15μ, opened_by: Οικονόμου (2025)}

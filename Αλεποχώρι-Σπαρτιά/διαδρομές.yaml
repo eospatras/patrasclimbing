@@ -1,7 +1,6 @@
 # Διαδρομές: Αλεποχώρι-Σπαρτιά. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 alepochori_spilia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   routes:
     - {number: "1.", name: Η χειρότερη, grade: 7a+, length: 30μ, opened_by: Ποταμούσης}
     - {number: "2.", name: Βασιλιάς της σκόνης, grade: 6c/6c+, length: 30μ, opened_by: Τορέλλι}
@@ -11,7 +10,6 @@ alepochori_spilia:
     - {number: "6.", name: Ψόφιο αρνί, grade: 8a+, length: 25μ, opened_by: Τορέλλι}
 
 alepochori_alpeos:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   routes:
     - {number: "1.", name: Πρίσμα, grade: 6a, length: 20μ, opened_by: Τορέλλι}
     - {number: "2.", name: Εσπρεσίλακας, grade: 6a+, length: 20μ, opened_by: Τορέλλι}
@@ -27,7 +25,6 @@ alepochori_alpeos:
     - {number: "12.", name: Πρεμιέρα, grade: 7a+, length: 25μ, opened_by: Ξ. Παλιός}
 
 alepochori_dytiko_kato:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   widths: [3, 21, 6, 3, 19]
   routes:
     - {number: "1.", name: Οργόνη, grade: 7c, length: 20μ, opened_by: Θανόπουλος}
@@ -83,7 +80,6 @@ alepochori_dytiko_kato:
     - {number: "34.", name: Μέγας Αλέξανδρος, grade: "?", opened_by: Θανόπουλος}
 
 alepochori_dytiko_pano:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   widths: [3, 25, 6, 3, 18]
   routes:
     - {number: "1.", name: Μαύρη μαγεία, grade: 7c, length: 20μ}
@@ -101,7 +97,6 @@ alepochori_dytiko_pano:
     - {number: "13.", name: Φλωμίς, grade: 7b, length: 25μ, opened_by: Τορέλλι}
 
 alepochori_anatoliko_dexia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   widths: [3, 29, 6, 3, 22]
   routes:
     - {number: "1.", name: Κοντή, grade: 7a+, length: 10μ, opened_by: Τορέλλι}
@@ -131,7 +126,6 @@ alepochori_anatoliko_dexia:
     - {number: "25.", name: Ο ψηλέας με το ακούρευτο μαλί, grade: 6b+, length: 30μ, opened_by: Τορέλλι}
 
 alepochori_anatoliko_aristera:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   routes:
     - {number: "1.", name: Νεκροθάφτης, grade: 7a+, length: 25μ, opened_by: Τορέλλι}
     - {number: "2.", name: Μαγκούφης, grade: 6a+, length: 20μ, opened_by: Τορέλλι}
@@ -148,7 +142,6 @@ alepochori_anatoliko_aristera:
     - {number: "13.", name: Σχισμή του κισσού, grade: 6a, length: 25μ}
 
 spartia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
   routes:
     - {number: "1.", name: "?"}
     - {number: "2.", name: Μικρός σκορπιός, grade: 6c+}

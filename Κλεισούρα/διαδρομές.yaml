@@ -1,7 +1,6 @@
 # Διαδρομές: Κλεισούρα. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
 
 kleisoura_kyrio:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   widths: [1, 1, 1, 1, 1]
   routes:
     - {number: "1.", name: Interstellar, grade: 8a+, length: 33μ, opened_by: Θανόπουλος}
@@ -32,7 +31,7 @@ kleisoura_kyrio:
     - {number: 14xx., name: (to be continued), grade: ++}
     - {number: "15.", name: Φαλακροdeamon, grade: 8b+, length: 35μ, opened_by: Θανόπουλος}
     - {number: "16.", name: Yellow submarine, grade: 7b, length: 17μ, opened_by: Θανόπουλος}
-    - {number: 16x., name: Ride the black snake, grade: 8b, length: +15m, opened_by: Θανόπουλος}
+    - {number: 16x., name: Ride the black snake, grade: 8b, length: +15μ, opened_by: Θανόπουλος}
     - {number: "17.", name: Και ο zoro ζορίζεται, grade: 7b+, length: 17μ, opened_by: Λάππας}
     - {number: 17x., name: "?", grade: "?", length: +15μ, opened_by: Λάππας}
     - {number: "18.", name: Πιτς φυτίλι, grade: 7c, length: 25μ, opened_by: Λάππας}
@@ -61,10 +60,9 @@ kleisoura_kyrio:
     - {number: "34.", name: Αιματορουφήχτρα, grade: 8b, length: 27μ, opened_by: Τορέλλι}
     - {number: "35.", name: Τον έλεγαν Τανάλια, grade: "(8c/+?)", length: 28μ, opened_by: Θανόπουλος}
     - {number: "36.", name: "Αιμόπτυση(?)", grade: "(8b?)", length: 26μ, opened_by: Τορέλλι}
-    - {number: "37.", name: "?", grade: "8a?", length: 20m, opened_by: Τορέλλι}
+    - {number: "37.", name: "?", grade: "8a?", length: 20μ, opened_by: Τορέλλι}
 
 kleisoura_austriakon:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: "?", grade: 7a+, length: 35μ}
     - {number: "2.", name: "?", grade: "8b(?)", length: 35μ}
@@ -73,7 +71,6 @@ kleisoura_austriakon:
     - {number: "5.", name: "?"}
 
 kleisoura_aetofolia:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Σχισμή, grade: VII+, opened_by: Τορέλλι}
     - {number: "2.", name: Κάθοδος, grade: 7c, opened_by: Τορέλλι}
@@ -81,6 +78,5 @@ kleisoura_aetofolia:
     - {number: "4.", name: (…), grade: 7c+, opened_by: Τορέλλι}
 
 kleisoura_monaxikos_kavalaris:
-  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
   routes:
     - {number: "1.", name: Μοναχικός καβαλάρης, grade: "7c(?)", opened_by: Θανόπουλος}

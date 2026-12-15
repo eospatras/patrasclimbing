@@ -9,7 +9,6 @@ is replaced by the table `kalogria_galazio_oneiro` of that YAML file.
 The YAML of a table:
 
     kalogria_galazio_oneiro:
-      columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
       widths: [1, 6, 1, 1, 2, 5]   # optional
       routes:
         - {number: "1.", name: Κουφάλα, grade: 7b+, length: 28μ, opened_by: Τορέλλι}
@@ -18,12 +17,14 @@ The YAML of a table:
           pitches:
             - {name: 1η σχοινιά, grade: 7a, length: 35μ, opened_by: Τορέλλι}
 
-Columns are filled in this order: number, name, grade, length, opened_by,
-notes (only as many as `columns` has). Every value is markdown text;
-opened_by may be a list of names, written "A - B" in the table. A pitch is
-a row with an empty number under its route. `widths` are relative column
-widths (like the dashes of a pipe table's separator line); leave them out to
-let pandoc choose.
+Every table has the same columns, headed as in `headings` below: number,
+name, grade, length, opened_by, and notes only when a route or pitch of
+the table has notes. Every value is markdown text; opened_by may be a list
+of names, written "A - B" in the table. A number of digits only is written
+with a full stop ("12" → "12."). A pitch is a row with an empty number
+under its route. `widths` are relative column widths, in that order (like
+the dashes of a pipe table's separator line); leave them out to let pandoc
+choose.
 
 Values that YAML would read as something other than text (e.g. "12.",
 "5", "--") must be quoted. Runs before the other filters, for HTML and PDF.
@@ -43,6 +44,7 @@ without a readable grade ("?", "project") are left out. `scale="wide"` keeps
 ]]
 
 local fields = { 'number', 'name', 'grade', 'length', 'opened_by', 'notes' }
+local headings = { '#', 'Όνομα', 'Βαθμός', 'Μήκος', 'Χαράκτης', 'Παρατηρήσεις' }
 local cache = {}
 
 local function load(src)
@@ -78,15 +80,31 @@ end
 
 local function row(entry, columns)
   local cells = {}
-  for i = 1, columns do cells[i] = cell(entry[fields[i]]) end
+  for i = 1, columns do
+    local value = entry[fields[i]]
+    if fields[i] == 'number' and value and pandoc.utils.stringify(value):match('^%d+$') then
+      value = pandoc.Inlines({ pandoc.Str(pandoc.utils.stringify(value) .. '.') })
+    end
+    cells[i] = cell(value)
+  end
   return pandoc.Row(cells)
+end
+
+local function has_notes(spec)
+  for _, route in ipairs(spec.routes or {}) do
+    if route.notes then return true end
+    for _, pitch in ipairs(route.pitches or {}) do
+      if pitch.notes then return true end
+    end
+  end
+  return false
 end
 
 local function build(spec, name)
   if not spec then error('routes.lua: no table ' .. name) end
-  local columns = #spec.columns
+  local columns = has_notes(spec) and #fields or #fields - 1
   local header = {}
-  for i, title in ipairs(spec.columns) do header[i] = cell(title) end
+  for i = 1, columns do header[i] = pandoc.Cell({ pandoc.Plain({ pandoc.Str(headings[i]) }) }) end
 
   -- Relative widths, as the dashes of a pipe table's separator line:
   -- each column gets its share of the total, exactly as pandoc computes it.
