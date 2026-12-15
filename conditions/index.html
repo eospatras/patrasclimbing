@@ -36,7 +36,9 @@
     }
     button { font: inherit; }
     .page { width: min(1120px, 100%); margin: 0 auto; padding: 28px 24px 56px; }
-    .site-link { margin: 0 0 10px; font-size: .9rem; }
+    .site-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: .9rem; }
+    .site-logo { display: block; width: 72px; height: auto; flex: none; }
+    @media (max-width: 620px) { .site-logo { width: 52px; } }
     .site-link a { color: var(--accent-text); text-decoration: none; }
     .site-link a:hover { text-decoration: underline; }
     .offline-status { margin: 0 0 14px; color: var(--muted); font-size: .9rem; text-align: center; }
@@ -217,7 +219,7 @@
 </head>
 <body>
   <main class="page">
-    <p class="site-link"><a href="../">← Πάτρα - Αναρριχητικός Οδηγός</a></p>
+    <p class="site-link"><a href="../">← Πάτρα - Αναρριχητικός Οδηγός</a><a href="../" aria-hidden="true" tabindex="-1"><img class="site-logo" src="../icon-192.png" width="72" height="72" alt=""></a></p>
     <p class="offline-status" id="offline-status" role="status" aria-live="polite" hidden></p>
     <header class="intro">
       <div>

@@ -164,6 +164,7 @@ $endfor$
 })();
 </script>
 <header>
+<img class="site-logo" src="icon-192.png" width="96" height="96" alt="Αναρριχητικός οδηγός · ΕΟΣ Πατρών 1928">
 <h1 class="title">$title$</h1>
 <blockquote class="metadata">
 $if(subtitle)$

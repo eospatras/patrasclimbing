@@ -123,29 +123,9 @@ https://jez.io/pandoc-markdown-css-theme/
 
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background-color: #161313;
 
-    --color-text: #f7f5f2;
-    --color-text-secondary: #9d9b99;
-    --color-link: #2994ff;
-    --color-sidenote: #b4b2af;
-
-    --highlight-red: #660000;
-    --highlight-yellow: #7f6000;
-    --highlight-green: #274e13;
-    --highlight-blue: #1c4587;
-    --highlight-purple: #351c75;
-
-    --color-inline-code: #f7f5f2;
-    --color-inline-code-bg: #242121;
-
-    --color-border: #393635;
-    --color-border-heavy: #524f4d;
-
-    --color-table-heading: #242121;
-  }
+:root {
+  color-scheme: light;
 }
 
 *,
@@ -199,15 +179,6 @@ body {
   display: none;
 }
 
-@media (prefers-color-scheme: dark) {
-  .only-light-mode {
-    display: none;
-  }
-
-  .only-dark-mode {
-    display: inherit;
-  }
-}
 
 /* }}} */
 /* ----- Side notes and margin notes ----------------------------------- {{{ */
@@ -1945,6 +1916,27 @@ tr:hover .route-feedback,
   }
   /* A card leaves out an empty field, label included. */
   table:has(> tbody > tr > td:nth-child(5)) td:nth-child(n+3):empty {
+    display: none;
+  }
+}
+
+/* Guide logo: floats right of the title, smaller on phones. */
+.site-logo {
+  float: right;
+  width: 96px;
+  height: auto;
+  margin: 0 0 8px 16px;
+}
+
+@media (max-width: 620px) {
+  .site-logo {
+    width: 60px;
+    margin-left: 10px;
+  }
+}
+
+@media print {
+  .site-logo {
     display: none;
   }
 }
