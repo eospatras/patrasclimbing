@@ -233,5 +233,6 @@ $for(include-after)$
 $include-after$
 $endfor$
 <script src="offline.js"></script>
+<script src="feedback.js"></script>
 </body>
 </html>

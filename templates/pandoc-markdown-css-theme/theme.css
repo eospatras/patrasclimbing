@@ -1781,6 +1781,46 @@ a.current {
   table:has(> tbody > tr > td:nth-child(5)) td:nth-child(5)::before { content: "Χαράκτης"; }
 }
 
+/* Comment buttons on route tables, added by feedback.js. */
+.route-feedback,
+.sector-feedback button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.route-feedback {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 2px;
+  opacity: .55;
+}
+
+tr:hover .route-feedback,
+.route-feedback:focus-visible {
+  opacity: 1;
+}
+
+.route-feedback:hover,
+.sector-feedback button:hover {
+  color: var(--color-link);
+}
+
+.sector-feedback {
+  margin-top: -.5rem;
+  font-size: .85rem;
+  text-align: right;
+}
+
+.sector-feedback button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 #current-section {
   display: none;
 }

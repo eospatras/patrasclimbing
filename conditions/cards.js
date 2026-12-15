@@ -99,7 +99,7 @@
         const otherFlags = evaluation.flags.slice(evaluation.wet ? 0 : 1).map(flag => flag.label);
         const feel = evaluation.humidityFeel;
         const tips = {
-          name: `${dateFormatter.format(dateAtNoon(date))}. Πάτα την κάρτα για τις λεπτομέρειες της ημέρας.`,
+          name: `${dateFormatter.format(dateAtNoon(date))}. Πατήστε την κάρτα για τις λεπτομέρειες της ημέρας.`,
           weather: `Καιρός ημέρας στην περιοχή: ${description}.`,
           compass: `Άνεμος στο πεδίο: έως ${number(wind.speed)} km/h από ${windLabel}. Ο πράσινος τομέας είναι η όψη (${compassDirection(site.aspect)}, ±${shortNumber(site.exposureHalfAngle)}°)· το τόξο δείχνει από πού φυσά, και το χρώμα του την ένταση. Αν το τόξο πέφτει πάνω στον τομέα, ο άνεμος φυσά προς την όψη.`,
           rating: evaluation.wet

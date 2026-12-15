@@ -24,6 +24,9 @@ with a full stop ("12" → "12."). A pitch is a row with an empty number
 under its route. Column widths are the same for every table too (`widths`
 below), so all the tables of the guide line up.
 
+In HTML, the table carries its name as data-routes and pitch rows the class
+"pitch", for feedback.js.
+
 Values that YAML would read as something other than text (e.g. "12.",
 "5", "--") must be quoted. Runs before the other filters, for HTML and PDF.
 
@@ -81,7 +84,7 @@ local function cell(value)
   return pandoc.Cell({ pandoc.Plain(content) })
 end
 
-local function row(entry, columns)
+local function row(entry, columns, classes)
   local cells = {}
   for i = 1, columns do
     local value = entry[fields[i]]
@@ -90,7 +93,7 @@ local function row(entry, columns)
     end
     cells[i] = cell(value)
   end
-  return pandoc.Row(cells)
+  return pandoc.Row(cells, pandoc.Attr('', classes or {}))
 end
 
 local function has_notes(spec)
@@ -116,7 +119,7 @@ local function build(spec, name)
   for _, route in ipairs(spec.routes or {}) do
     rows[#rows + 1] = row(route, columns)
     for _, pitch in ipairs(route.pitches or {}) do
-      rows[#rows + 1] = row(pitch, columns)
+      rows[#rows + 1] = row(pitch, columns, { 'pitch' })
     end
   end
 
@@ -125,7 +128,9 @@ local function build(spec, name)
     colspecs,
     pandoc.TableHead({ pandoc.Row(header) }),
     { { attr = pandoc.Attr(), body = rows, head = {}, row_head_columns = 0 } },
-    pandoc.TableFoot()
+    pandoc.TableFoot(),
+    -- Names the table for feedback.js, which adds comment buttons in HTML.
+    pandoc.Attr('', {}, { { 'data-routes', name } })
   )
 end
 

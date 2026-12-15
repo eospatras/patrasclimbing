@@ -251,7 +251,7 @@
         </label>
       </div>
       <div class="location">
-        <div><button type="button" class="location-button" id="location-coordinates" aria-expanded="false" aria-controls="location-panel" title="Δες και άλλαξε τη θέση και τον προσανατολισμό του πεδίου στον χάρτη"><span class="location-button-label">Θέση</span><span class="location-button-coords" id="location-coordinates-text">38.160135, 21.393467</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="location-own" id="location-own" hidden>δική σου θέση</span></div>
+        <div><button type="button" class="location-button" id="location-coordinates" aria-expanded="false" aria-controls="location-panel" title="Δείτε και αλλάξτε τη θέση και τον προσανατολισμό του πεδίου στον χάρτη"><span class="location-button-label">Θέση</span><span class="location-button-coords" id="location-coordinates-text">38.160135, 21.393467</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="location-own" id="location-own" hidden>δική σας θέση</span></div>
         <div id="location-aspect">Κατακόρυφη όψη · άνεμος και ηλιασμός προσαρμοσμένα στον προσανατολισμό</div>
         <div><a id="guide-section" href="../">Το πεδίο στον οδηγό</a></div>
       </div>
@@ -260,7 +260,7 @@
     <section class="location-panel" id="location-panel" aria-label="Θέση του πεδίου" hidden>
       <div class="location-map" id="location-map-view"></div>
       <div class="location-controls">
-        <p>Σύρε την πινέζα πάνω στο πεδίο ή γράψε τις συντεταγμένες (στους Χάρτες Google: δεξί κλικ στο σημείο, και το πρώτο στοιχείο του μενού τις αντιγράφει). Ο πράσινος τομέας είναι η όψη και το εύρος της: σύρε τη λευκή λαβή για να στρέψεις την όψη και τις πράσινες στις άκρες για να ανοίξεις ή να κλείσεις το τόξο. Ο προσανατολισμός ισχύει μόλις αφήσεις τη λαβή, όπως στον δίσκο των ρυθμίσεων· η θέση με την «Αποθήκευση θέσης». Όλα αποθηκεύονται μόνο σε αυτόν τον browser.</p>
+        <p>Σύρετε την πινέζα πάνω στο πεδίο ή γράψτε τις συντεταγμένες (στους Χάρτες Google: δεξί κλικ στο σημείο, και το πρώτο στοιχείο του μενού τις αντιγράφει). Ο πράσινος τομέας είναι η όψη και το εύρος της: σύρετε τη λευκή λαβή για να στρέψετε την όψη και τις πράσινες στις άκρες για να ανοίξετε ή να κλείσετε το τόξο. Ο προσανατολισμός ισχύει μόλις αφήσετε τη λαβή, όπως στον δίσκο των ρυθμίσεων· η θέση με την «Αποθήκευση θέσης». Όλα αποθηκεύονται μόνο σε αυτόν τον browser.</p>
         <div class="location-row">
           <input id="location-input" inputmode="decimal" autocomplete="off" spellcheck="false" aria-label="Συντεταγμένες του πεδίου: γεωγραφικό πλάτος, μήκος" placeholder="38.162313, 21.388792">
           <button type="button" class="primary" id="location-save" disabled>Αποθήκευση θέσης</button>
@@ -283,8 +283,8 @@
       <div class="forecast-strip" id="forecast-strip" role="group" aria-label="Επιλογή ημέρας"></div>
       <div class="feedback-prompt" id="feedback-prompt" hidden>
         <span id="feedback-question"></span>
-        <button type="button" id="feedback-button">Πες μας πώς ήταν</button>
-        <span class="feedback-thanks" id="feedback-thanks" role="status" hidden>Ευχαριστούμε! Η απάντησή σου καταγράφηκε.</span>
+        <button type="button" id="feedback-button">Πείτε μας πώς ήταν</button>
+        <span class="feedback-thanks" id="feedback-thanks" role="status" hidden>Ευχαριστούμε! Η απάντησή σας καταγράφηκε.</span>
       </div>
       <details class="forecast-help">
         <summary>Τι δείχνουν οι κάρτες</summary>
@@ -295,7 +295,7 @@
         <summary>Προσαρμογή ημερήσιας σύστασης</summary>
         <div class="settings-top">
         <div class="settings-top-main">
-        <p class="settings-intro">Διάλεξε ένα προφίλ ή άλλαξε τις ρυθμίσεις ξεχωριστά. Η πρόγνωση και οι κάρτες ενημερώνονται αμέσως. Οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
+        <p class="settings-intro">Διαλέξτε ένα προφίλ ή αλλάξτε τις ρυθμίσεις ξεχωριστά. Η πρόγνωση και οι κάρτες ενημερώνονται αμέσως. Οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
         <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
           <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
           <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
@@ -306,7 +306,7 @@
         <div class="aspect-tool">
           <h3 id="aspect-tool-title">Προσανατολισμός πεδίου</h3>
           <svg class="aspect-dial" id="aspect-dial" viewBox="0 0 100 100" role="slider" tabindex="0" aria-labelledby="aspect-tool-title" aria-valuemin="0" aria-valuemax="337.5"></svg>
-          <p class="aspect-help">Πάτα έναν τομέα για να στρέψεις την όψη· σύρε πάνω σε πολλούς για να ορίσεις το εύρος της (έως όλο τον κύκλο). Πληκτρολόγιο: βελάκια στρέφουν, Shift+βελάκια αλλάζουν το εύρος.</p>
+          <p class="aspect-help">Πατήστε έναν τομέα για να στρέψετε την όψη· σύρετε πάνω σε πολλούς για να ορίσετε το εύρος της (έως όλο τον κύκλο). Πληκτρολόγιο: βελάκια στρέφουν, Shift+βελάκια αλλάζουν το εύρος.</p>
           <button type="button" class="aspect-reset" id="aspect-reset" hidden></button>
         </div>
         </div>
@@ -323,7 +323,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="sun-limit-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="sun-sensitivity-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σε ζεσταίνει ο ήλιος στην όψη. Κάθε ώρα με ήλιο στην όψη και ζέστη κρίνεται χωριστά· αν είναι πολύ ζεστή για ένα επίπεδο, δεν μπαίνει στο παράθυρό του. <strong>Σημεία:</strong> θερμοκρασία αέρα από την οποία μια ώρα με πλήρη ήλιο στην όψη και άπνοια είναι πολύ ζεστή· με αέρα ή λιγότερο ήλιο τα όρια ανεβαίνουν.</span>
+                <span class="setting-help">Πόσο σας ζεσταίνει ο ήλιος στην όψη. Κάθε ώρα με ήλιο στην όψη και ζέστη κρίνεται χωριστά· αν είναι πολύ ζεστή για ένα επίπεδο, δεν μπαίνει στο παράθυρό του. <strong>Σημεία:</strong> θερμοκρασία αέρα από την οποία μια ώρα με πλήρη ήλιο στην όψη και άπνοια είναι πολύ ζεστή· με αέρα ή λιγότερο ήλιο τα όρια ανεβαίνουν.</span>
               </div>
               <div class="setting-control">
                 <label for="min-feels">Ανοχή στο κρύο <output id="min-feels-value" for="min-feels">Κανονική</output></label>
@@ -334,7 +334,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές ≥ <strong id="min-feels-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="min-feels-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο κρύο δέχεσαι για να σκαρφαλώσεις. Μετακινεί μαζί τα κατώτερα όρια όλων των επιπέδων· η ένδειξη «Κρύο» στις κάρτες δεν αλλάζει.</span>
+                <span class="setting-help">Πόσο κρύο δέχεστε για να σκαρφαλώσετε. Μετακινεί μαζί τα κατώτερα όρια όλων των επιπέδων· η ένδειξη «Κρύο» στις κάρτες δεν αλλάζει.</span>
               </div>
               <div class="setting-control">
                 <label for="max-feels">Ανοχή στη ζέστη <output id="max-feels-value" for="max-feels">Κανονική</output></label>
@@ -345,7 +345,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές ≤ <strong id="max-feels-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="max-feels-now" aria-live="polite"></p>
-                <span class="setting-help">Πόση ζέστη δέχεσαι. Μετακινεί μαζί τα ανώτερα όρια όλων των επιπέδων.</span>
+                <span class="setting-help">Πόση ζέστη δέχεστε. Μετακινεί μαζί τα ανώτερα όρια όλων των επιπέδων.</span>
               </div>
               <div class="setting-control">
                 <label for="min-window">Ελάχιστο παράθυρο συνθηκών <output id="min-window-value" for="min-window">Κανονικό</output></label>
@@ -356,7 +356,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="window-hours-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="min-window-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσες συνεχόμενες κατάλληλες ώρες χρειάζεσαι για να αξίζει η μέρα. Τις κοντές μέρες του χειμώνα το μέγιστο μικραίνει, ώστε να χωράει στο φως της ημέρας.</span>
+                <span class="setting-help">Πόσες συνεχόμενες κατάλληλες ώρες χρειάζεστε για να αξίζει η μέρα. Τις κοντές μέρες του χειμώνα το μέγιστο μικραίνει, ώστε να χωράει στο φως της ημέρας.</span>
               </div>
             </div>
           </details>
@@ -372,7 +372,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="rain-limit-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="rain-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο ρίσκο βροχής δέχεσαι στις ώρες αναρρίχησης. <strong>Σημεία:</strong> μέγιστη πιθανότητα βροχής / μέγιστη βροχή ανά ώρα στο πεδίο.</span>
+                <span class="setting-help">Πόσο ρίσκο βροχής δέχεστε στις ώρες αναρρίχησης. <strong>Σημεία:</strong> μέγιστη πιθανότητα βροχής / μέγιστη βροχή ανά ώρα στο πεδίο.</span>
               </div>
               <div class="setting-control">
                 <label for="rock-sensitivity">Ευαισθησία βράχου στη βροχή <output id="rock-sensitivity-value" for="rock-sensitivity">Κανονική</output></label>
@@ -409,7 +409,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="humidity-limit-good"></strong></span>
                 </div>
                 <p class="setting-now" id="humidity-sensitivity-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σε ενοχλεί η υγρασία στο πιάσιμο. Ο δείκτης αίσθησης υγρασίας (0–100) εκτιμά πόσο υγρά «πιάνει» ο βράχος· κρίνεται ώρα προς ώρα, όπως ο άνεμος και η θερμοκρασία. Ώρες με υγρή αίσθηση δεν μετρούν για Εξαιρετικές, και πολύ υγρές ούτε για Καλές. Η γραμμή «Βράχος» της κάρτας γράφει «ξηρή αίσθηση» ή «υγρή αίσθηση» όταν ισχύει. Σημεία: ο δείκτης κάτω από τον οποίο μετρά μια ώρα σε κάθε επίπεδο.</span>
+                <span class="setting-help">Πόσο σας ενοχλεί η υγρασία στο πιάσιμο. Ο δείκτης αίσθησης υγρασίας (0–100) εκτιμά πόσο υγρά «πιάνει» ο βράχος· κρίνεται ώρα προς ώρα, όπως ο άνεμος και η θερμοκρασία. Ώρες με υγρή αίσθηση δεν μετρούν για Εξαιρετικές, και πολύ υγρές ούτε για Καλές. Η γραμμή «Βράχος» της κάρτας γράφει «ξηρή αίσθηση» ή «υγρή αίσθηση» όταν ισχύει. Σημεία: ο δείκτης κάτω από τον οποίο μετρά μια ώρα σε κάθε επίπεδο.</span>
               </div>
             </div>
           </details>
@@ -425,7 +425,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="wind-limit-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="wind-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σταθερό άνεμο δέχεσαι στο πεδίο.</span>
+                <span class="setting-help">Πόσο σταθερό άνεμο δέχεστε στο πεδίο.</span>
               </div>
               <div class="setting-control">
                 <label for="gust-tolerance">Ανοχή στις ριπές <output id="gust-tolerance-value" for="gust-tolerance">Κανονική</output></label>
@@ -436,7 +436,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="gust-limit-excellent"></strong></span>
                 </div>
                 <p class="setting-now" id="gust-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο δυνατές ριπές δέχεσαι στο πεδίο.</span>
+                <span class="setting-help">Πόσο δυνατές ριπές δέχεστε στο πεδίο.</span>
               </div>
               <div class="setting-control">
                 <label for="wind-breeze-benefit">Δροσιά από ελαφρύ άνεμο <output id="wind-breeze-benefit-value" for="wind-breeze-benefit">Κανονική</output></label>
@@ -447,7 +447,7 @@
                   <span class="threshold-marker" style="--marker-color:var(--blue-11)">15 km/h <strong id="breeze-effect-15">−86%</strong></span>
                 </div>
                 <p class="setting-now" id="wind-breeze-benefit-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σε δροσίζει ένα αεράκι όταν ο ήλιος καίει. Αλλάζει μόνο την ηλιακή επιβάρυνση, όχι τα όρια ανέμου. <strong>Σημεία:</strong> μείωση της ηλιακής επιβάρυνσης με αυτόν τον άνεμο στο πεδίο, σε σχέση με την άπνοια.</span>
+                <span class="setting-help">Πόσο σας δροσίζει ένα αεράκι όταν ο ήλιος καίει. Αλλάζει μόνο την ηλιακή επιβάρυνση, όχι τα όρια ανέμου. <strong>Σημεία:</strong> μείωση της ηλιακής επιβάρυνσης με αυτόν τον άνεμο στο πεδίο, σε σχέση με την άπνοια.</span>
               </div>
             </div>
           </details>
@@ -536,7 +536,7 @@
       </div>
       <details class="settings-panel field-file" id="field-file">
         <summary>Αρχείο πεδίων (για όσους συντηρούν τον οδηγό)</summary>
-        <p class="settings-intro">Η <strong>λήψη</strong> δίνει το αρχείο πεδίων που χρησιμοποιεί η σελίδα, μαζί με τις θέσεις, τους προσανατολισμούς και τις ταχύτητες στεγνώματος που έχεις ορίσει. Για να ισχύσει για όλους, βάλε το στη θέση του <code>conditions/field-conditions.json</code> του οδηγού. Η <strong>φόρτωση</strong> εφαρμόζει ένα τέτοιο αρχείο μόνο σε αυτόν τον browser, για δοκιμή, μέχρι να κάνεις επαναφορά στο αρχείο του οδηγού.</p>
+        <p class="settings-intro">Η <strong>λήψη</strong> δίνει το αρχείο πεδίων που χρησιμοποιεί η σελίδα, μαζί με τις θέσεις, τους προσανατολισμούς και τις ταχύτητες στεγνώματος που έχετε ορίσει. Για να ισχύσει για όλους, βάλτε το στη θέση του <code>conditions/field-conditions.json</code> του οδηγού. Η <strong>φόρτωση</strong> εφαρμόζει ένα τέτοιο αρχείο μόνο σε αυτόν τον browser, για δοκιμή, μέχρι να κάνετε επαναφορά στο αρχείο του οδηγού.</p>
         <p class="field-file-status" id="field-file-status" role="status"></p>
         <div class="field-file-actions">
           <button type="button" id="field-file-download">Λήψη αρχείου πεδίων</button>
@@ -549,6 +549,7 @@
   </main>
 
   <script src="../offline.js"></script>
+  <script src="../feedback.js"></script>
   <script src="forecast-data.js"></script>
   <script src="model.js"></script>
   <script src="cards.js"></script>
@@ -580,14 +581,10 @@
       let forecastFetchedAt = null;
       let selectedDate;
 
-      // Feedback on today's forecast, collected with a Tally form opened as a
-      // popup over the page (https://tally.so/widgets/embed.js, loaded only when
-      // someone asks for it). The forecast travels in the form's hidden fields,
-      // named as in feedbackFields below, so it cannot be edited. If the widget
-      // cannot load, the form opens in a new tab with the same fields in the URL.
-      // Empty: no prompt is shown.
-      const feedbackFormId = 'xVdbPr';
-      const tallyWidgetUrl = 'https://tally.so/widgets/embed.js';
+      // Feedback on today's forecast, with a Tally form opened by feedback.js.
+      // The forecast travels in the form's hidden fields, named as in
+      // feedbackFields below. Empty: no prompt is shown.
+      const feedbackFormId = 'gbAj8l';
       let detailsExpanded = false;
       let loadToken = 0;
 
@@ -625,7 +622,7 @@
         $('field-title').textContent = `${activeSite.name} · πρόγνωση για σήμερα και τις επόμενες έξι ημέρες`;
         $('location-coordinates-text').textContent = `${latitude}, ${longitude}`;
         $('location-own').hidden = !hasOwnLocation(activeSite) && isLocated(activeSite);
-        $('location-own').textContent = isLocated(activeSite) ? 'δική σου θέση' : 'χωρίς θέση · κατά προσέγγιση';
+        $('location-own').textContent = isLocated(activeSite) ? 'δική σας θέση' : 'χωρίς θέση · κατά προσέγγιση';
         $('location-aspect').textContent = `${activeSite.kind ? activeSite.kind + ' · ' : ''}Όψη ${compassDirection(activeSite.aspect)} · άνεμος και ηλιασμός προσαρμοσμένα στον προσανατολισμό`;
         // Directions to the field's saved position (not to an unsaved pin).
         $('location-map').href = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
@@ -1053,7 +1050,7 @@
         renderLocationPanel();
         let L;
         try { L = await loadLeaflet(); }
-        catch (error) { return setLocationMessage(`${error.message} Μπορείς ακόμη να γράψεις τις συντεταγμένες.`, true); }
+        catch (error) { return setLocationMessage(`${error.message} Μπορείτε ακόμη να γράψετε τις συντεταγμένες.`, true); }
         if (!locationMap.map) {
           const map = L.map('location-map-view', { zoomControl: true });
           const satellite = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
@@ -1102,7 +1099,7 @@
           marker.on('dragend', () => {
             const position = marker.getLatLng();
             proposeLocation({ latitude: Number(position.lat.toFixed(6)), longitude: Number(position.lng.toFixed(6)) });
-            setLocationMessage('Πάτα «Αποθήκευση θέσης» για να ισχύσει.');
+            setLocationMessage('Πατήστε «Αποθήκευση θέσης» για να ισχύσει.');
           });
           map.setView([activeSite.latitude, activeSite.longitude], 17);
           Object.assign(locationMap, { map, marker, sector, handles });
@@ -1114,7 +1111,7 @@
       // A field without a position: open the map on its placeholder and say so.
       async function openUnlocatedField() {
         await openLocationPanel();
-        setLocationMessage('Η θέση και η όψη αυτού του πεδίου δεν έχουν προσδιοριστεί: η πινέζα είναι σε πρόχειρο σημείο της περιοχής. Σύρε την πάνω στο πεδίο και πάτα «Αποθήκευση θέσης»· στρέψε το τόξο με τις λαβές. Μέχρι τότε η πρόγνωση είναι για το πρόχειρο σημείο.');
+        setLocationMessage('Η θέση και η όψη αυτού του πεδίου δεν έχουν προσδιοριστεί: η πινέζα είναι σε πρόχειρο σημείο της περιοχής. Σύρετέ την πάνω στο πεδίο και πατήστε «Αποθήκευση θέσης»· στρέψτε το τόξο με τις λαβές. Μέχρι τότε η πρόγνωση είναι για το πρόχειρο σημείο.');
       }
 
       function closeLocationPanel() {
@@ -1139,13 +1136,13 @@
         $('location-close').addEventListener('click', closeLocationPanel);
         $('location-input').addEventListener('change', () => {
           const location = parseLocation($('location-input').value);
-          if (!location) return setLocationMessage('Γράψε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
+          if (!location) return setLocationMessage('Γράψτε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
           proposeLocation(location, { moveMap: true });
-          setLocationMessage('Πάτα «Αποθήκευση θέσης» για να ισχύσει.');
+          setLocationMessage('Πατήστε «Αποθήκευση θέσης» για να ισχύσει.');
         });
         $('location-save').addEventListener('click', () => {
           const location = parseLocation($('location-input').value) || locationMap.proposed;
-          if (!location) return setLocationMessage('Γράψε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
+          if (!location) return setLocationMessage('Γράψτε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
           setSiteLocation(location);
           setLocationMessage(`Η θέση του πεδίου «${activeSite.name}» αποθηκεύτηκε.`);
         });
@@ -1554,20 +1551,6 @@
         };
       }
 
-      let tallyWidget = null;
-      function loadTallyWidget() {
-        if (window.Tally) return Promise.resolve(window.Tally);
-        tallyWidget ??= new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = tallyWidgetUrl;
-          script.async = true;
-          script.onload = () => window.Tally ? resolve(window.Tally) : reject(new Error('Tally widget missing'));
-          script.onerror = () => { tallyWidget = null; reject(new Error('Tally widget failed to load')); };
-          document.head.append(script);
-        });
-        return tallyWidget;
-      }
-
       // The prompt under the cards, for today only (that is what people can
       // compare with what they found at the crag).
       function renderFeedbackPrompt() {
@@ -1575,27 +1558,16 @@
         const show = Boolean(feedbackFormId) && todayIndex >= 0;
         $('feedback-prompt').hidden = !show;
         if (!show) return;
-        $('feedback-question').textContent = `Ήσουν σήμερα στο «${activeSite.name}»; Πώς ήταν οι συνθήκες σε σχέση με την πρόγνωση;`;
+        $('feedback-question').textContent = `Ήσασταν σήμερα στο «${activeSite.name}»; Πώς ήταν οι συνθήκες σε σχέση με την πρόγνωση;`;
       }
 
-      async function openFeedbackForm() {
+      function openFeedbackForm() {
         const todayIndex = forecast.daily.time.indexOf(todayDateString());
         if (todayIndex < 0) return;
         const fields = feedbackFields(todayIndex, currentModel().dayEvaluation(todayIndex));
-        try {
-          const tally = await loadTallyWidget();
-          tally.openPopup(feedbackFormId, {
-            layout: 'modal',
-            width: 560,
-            hiddenFields: fields,
-            autoClose: 2500,
-            onSubmit: () => { $('feedback-thanks').hidden = false; }
-          });
-        } catch (_) {
-          const url = new URL(`https://tally.so/r/${feedbackFormId}`);
-          Object.entries(fields).forEach(([name, value]) => url.searchParams.set(name, value));
-          window.open(url.toString(), '_blank', 'noopener');
-        }
+        window.GuideFeedback.open(feedbackFormId, fields, {
+          onSubmit: () => { $('feedback-thanks').hidden = false; }
+        });
       }
 
       function renderDayDetails(date) {
@@ -1718,7 +1690,7 @@
             showError(`Δεν έγινε ανανέωση της πρόγνωσης. Εμφανίζονται αποθηκευμένα δεδομένα. ${result.error.message}`);
           }
         } catch (error) {
-          if (isCurrent()) showError(`Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message} Δοκίμασε ξανά με σύνδεση στο διαδίκτυο.`);
+          if (isCurrent()) showError(`Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message} Δοκιμάστε ξανά με σύνδεση στο διαδίκτυο.`);
         }
       }
 
@@ -1752,7 +1724,7 @@
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
           say(changed.length
-            ? `Το αρχείο κατέβηκε, με τις δικές σου τιμές για: ${changed.join(', ')}.`
+            ? `Το αρχείο κατέβηκε, με τις δικές σας τιμές για: ${changed.join(', ')}.`
             : 'Το αρχείο κατέβηκε, χωρίς αλλαγές από εσένα.');
         });
 
