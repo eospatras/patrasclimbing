@@ -3,7 +3,10 @@ THEME:
 https://jez.io/pandoc-markdown-css-theme/ 
 
 */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400&family=Source+Sans+3:wght@500&display=swap');
+/* Noto Sans with its bold weights too: strong text and the climbing conditions
+   cards use them. The same address as conditions/index.html, so the browser
+   downloads the fonts once for both pages. */
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&family=Source+Sans+3:wght@500..700&display=swap');
 
 @font-face {
   font-family: 'Monaspace Neon';
@@ -1109,6 +1112,13 @@ nav#TOC input {
   display: none;
 }
 
+/* Link to the climbing conditions page, above the contents so it stays
+   visible when the contents are folded (small screens) or scrolled. */
+nav#TOC .toc-conditions {
+  display: block;
+  margin-bottom: calc(var(--line-height) / 2);
+}
+
 nav#TOC label {
   color: var(--color-link);
   cursor: pointer;
@@ -1574,11 +1584,6 @@ img {
   display: flex;
 }
 
-.meteoblue {
-  display: flex;
-  flex-direction: column;
-}
-
 
 a.current {
   /* Your styles here */
@@ -1670,4 +1675,276 @@ a.current {
   position: absolute;
   top: -12px;
   width: 24px;
+}
+
+/* Show route lists with five or more columns as cards on narrow screens. */
+@media (max-width: 620px) {
+  table:has(> thead > tr > th:nth-child(5)),
+  table:has(> tbody > tr > td:nth-child(5)) {
+    display: block;
+    width: 100%;
+    border: 0;
+    background: transparent;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) thead,
+  table:has(> tbody > tr > td:nth-child(5)) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) tbody,
+  table:has(> tbody > tr > td:nth-child(5)) tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) tr,
+  table:has(> tbody > tr > td:nth-child(5)) tr {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    padding: 14px;
+    border: 1px solid var(--color-table-border, #d7dce0);
+    border-radius: 10px;
+    background: var(--color-table-heading, #f3f3fb);
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td,
+  table:has(> tbody > tr > td:nth-child(5)) td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:first-child,
+  table:has(> tbody > tr > td:nth-child(5)) td:first-child {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    color: var(--color-text-secondary, #637282);
+    font-size: .85rem;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(2),
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(2) {
+    grid-column: 1 / -1;
+    padding-right: 36px;
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(3),
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(3) {
+    grid-column: span 1;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(4),
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(4) {
+    grid-column: span 1;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(5),
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(5) {
+    grid-column: 1 / -1;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(3)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(3)::before,
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(4)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(4)::before,
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(5)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(5)::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-text-secondary, #637282);
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(3)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(3)::before { content: "Βαθμός"; }
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(4)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(4)::before { content: "Μήκος"; }
+  table:has(> thead > tr > th:nth-child(5)) td:nth-child(5)::before,
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(5)::before { content: "Χαράκτης"; }
+}
+
+/* Comment buttons on route tables, added by feedback.js. */
+.route-feedback,
+.sector-feedback button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.route-feedback {
+  display: inline-flex;
+  vertical-align: -2px;
+  margin-left: 2px;
+  opacity: .55;
+}
+
+tr:hover .route-feedback,
+.route-feedback:focus-visible {
+  opacity: 1;
+}
+
+/* On touch screens there is no hover to bring it out. */
+@media (hover: none) {
+  .route-feedback {
+    opacity: 1;
+  }
+}
+
+.route-feedback:hover,
+.sector-feedback button:hover {
+  color: var(--color-link);
+}
+
+.sector-feedback {
+  margin-top: -.5rem;
+  font-size: .85rem;
+  text-align: right;
+}
+
+.sector-feedback button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+#current-section {
+  display: none;
+}
+
+@media screen and (max-width: 800px) {
+  nav#TOC > ul {
+    display: block;
+  }
+
+  nav#TOC > label,
+  nav#TOC > input {
+    display: none;
+  }
+
+  #current-section {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 60px;
+    margin: 0 calc(-1 * var(--line-height)) -60px;
+    padding: 6px var(--line-height);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--background-color);
+    color: var(--color-text);
+    opacity: 0;
+    visibility: hidden;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+  }
+
+  #current-section.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  #current-section button {
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--background-color);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 21px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .sticky-heading-labels {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  #current-area,
+  #current-sector {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #current-area {
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  #current-sector {
+    font-family: var(--font-family-heading);
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  nav#TOC.is-open {
+    position: fixed;
+    z-index: 19;
+    top: 60px;
+    right: 0;
+    left: 0;
+    max-height: calc(100vh - 60px);
+    max-height: calc(100dvh - 60px);
+    margin: 0;
+    padding: 16px var(--line-height) 24px;
+    overflow-y: auto;
+    border: 0;
+    background: var(--background-color);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 18%);
+  }
+
+  main h1,
+  main h2 {
+    scroll-margin-top: 52px;
+  }
+}
+
+@media (max-width: 620px) {
+  table:has(> thead > tr > th:nth-child(6)) td:nth-child(6),
+  table:has(> tbody > tr > td:nth-child(6)) td:nth-child(6) {
+    grid-column: 1 / -1;
+  }
+
+  table:has(> thead > tr > th:nth-child(6)) td:nth-child(6)::before,
+  table:has(> tbody > tr > td:nth-child(6)) td:nth-child(6)::before {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--color-text-secondary, #637282);
+    content: "Παρατηρήσεις";
+    font-size: .76rem;
+    font-weight: 600;
+    letter-spacing: .02em;
+  }
+  /* A card leaves out an empty field, label included. */
+  table:has(> tbody > tr > td:nth-child(5)) td:nth-child(n+3):empty {
+    display: none;
+  }
 }

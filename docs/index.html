@@ -8,39 +8,146 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Αναρριχητικός Οδηγός Πάτρας" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="canonical" href="https://patrasclimbing.eospatras.gr/" />
   <meta name="author" content="ΕΟΣ Πατρών και φίλοι" />
   <meta name="keywords" content="Climbing, Patras, Greece, Climbing
 guide" />
+  <meta name="description" content="Ο αναρριχητικός οδηγός του ΕΟΣ
+Πατρών με πεδία στην Αχαΐα, πληροφορίες πρόσβασης και συνθηκών, και
+διαδρομές με βαθμούς, ύψη και στοιχεία χαραχτών." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="el_GR" />
+  <meta property="og:site_name" content="Αναρριχητικός Οδηγός Πάτρας" />
+  <meta property="og:title" content="Πάτρα - Αναρριχητικός Οδηγός" />
+  <meta property="og:url" content="https://patrasclimbing.eospatras.gr/" />
+  <meta property="og:description" content="Ο αναρριχητικός οδηγός του
+ΕΟΣ Πατρών με πεδία στην Αχαΐα, πληροφορίες πρόσβασης και συνθηκών, και
+διαδρομές με βαθμούς, ύψη και στοιχεία χαραχτών." />
+  <meta name="twitter:description" content="Ο αναρριχητικός οδηγός του
+ΕΟΣ Πατρών με πεδία στην Αχαΐα, πληροφορίες πρόσβασης και συνθηκών, και
+διαδρομές με βαθμούς, ύψη και στοιχεία χαραχτών." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Πάτρα - Αναρριχητικός Οδηγός" />
+  <meta property="og:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
+  <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
   <title>Πάτρα - Αναρριχητικός Οδηγός</title>
-  <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="theme.css?v=937637a" />
   
 </head>
 <body>
 <script>
-window.addEventListener('scroll', function() {
-  var hash;
-  var sections = document.querySelectorAll('[data-number]');
-  for (var i = 0; i < sections.length; i++) {
-    var section = sections[i];
-    if (section.getBoundingClientRect().top < window.innerHeight / 2) {
-      hash = '#' + section.id;
+(function() {
+  function initializeSectionIndicator() {
+    var currentSection = document.getElementById('current-section');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main h2[data-number]'));
+    var areas = Array.prototype.slice.call(document.querySelectorAll('main h1[data-number]'));
+    var areaLabel = document.getElementById('current-area');
+    var sectionLabel = document.getElementById('current-sector');
+    var toc = document.querySelector('nav[role="doc-toc"]');
+    var tocButton = document.getElementById('sticky-toc-button');
+    var homeButton = document.getElementById('sticky-home-button');
+    var links = document.querySelectorAll('nav#TOC a');
+
+    if (!currentSection || !sections.length) {
+      return;
     }
-  }
-  if (hash) {
-    var links = document.querySelectorAll('a');
-    for (var i = 0; i < links.length; i++) {
-      var link = links[i];
-      if (link.getAttribute('href') === hash) {
-        link.classList.add('current');
-      } else {
-        link.classList.remove('current');
+
+    function updateCurrentSection() {
+      var activeSection = sections[0];
+      var threshold = 72;
+
+      sections.forEach(function(section) {
+        if (section.getBoundingClientRect().top <= threshold) {
+          activeSection = section;
+        }
+      });
+
+      function headingText(element) {
+        var heading = element.cloneNode(true);
+        var number = heading.querySelector('.header-section-number');
+        if (number) {
+          number.remove();
+        }
+        return heading.textContent.trim();
       }
+
+      var activeArea = areas[0];
+      areas.forEach(function(area) {
+        if (area.compareDocumentPosition(activeSection) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          activeArea = area;
+        }
+      });
+      areaLabel.textContent = activeArea ? headingText(activeArea) : '';
+      sectionLabel.textContent = headingText(activeSection);
+      currentSection.classList.toggle('is-visible', currentSection.getBoundingClientRect().top <= 0);
+
+      links.forEach(function(link) {
+        var isCurrent = link.getAttribute('href') === '#' + activeSection.id;
+        link.classList.toggle('current', isCurrent);
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
     }
+
+    window.addEventListener('scroll', updateCurrentSection, { passive: true });
+    window.addEventListener('resize', updateCurrentSection);
+
+    function setTocOpen(isOpen) {
+      if (!toc || !tocButton) {
+        return;
+      }
+      toc.classList.toggle('is-open', isOpen);
+      tocButton.setAttribute('aria-expanded', String(isOpen));
+      tocButton.setAttribute('aria-label', isOpen ? 'Κλείσιμο περιεχομένων' : 'Άνοιγμα περιεχομένων');
+      tocButton.textContent = isOpen ? '×' : '☰';
+    }
+
+    if (tocButton && toc) {
+      tocButton.addEventListener('click', function() {
+        setTocOpen(!toc.classList.contains('is-open'));
+      });
+    }
+    if (homeButton) {
+      homeButton.addEventListener('click', function() {
+        setTocOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (toc) {
+      toc.addEventListener('click', function(event) {
+        if (event.target.closest('a')) {
+          setTocOpen(false);
+        }
+      });
+    }
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        setTocOpen(false);
+      }
+    });
+    document.addEventListener('click', function(event) {
+      if (toc && toc.classList.contains('is-open') && !toc.contains(event.target) && !currentSection.contains(event.target)) {
+        setTocOpen(false);
+      }
+    });
+
+    updateCurrentSection();
   }
-});
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeSectionIndicator);
+  } else {
+    initializeSectionIndicator();
+  }
+})();
 </script>
 <header>
 <h1 class="title">Πάτρα - Αναρριχητικός Οδηγός</h1>
@@ -54,9 +161,13 @@ window.addEventListener('scroll', function() {
 <p class="offline-status" id="offline-status" role="status" aria-live="polite" hidden></p>
 
 <nav id="TOC" role="doc-toc">
-    <strong>Περιεχόμενα</strong><label for="contents">⊕</label>
+    <a class="toc-conditions" href="conditions/">Συνθήκες αναρρίχησης: πρόγνωση για κάθε πεδίο →</a>
+  <strong>Περιεχόμενα</strong><label for="contents">⊕</label>
   <input type="checkbox" id="contents">
   <ul>
+  <li><a href="#conditions-overview"
+  id="toc-conditions-overview">Συνθήκες αναρρίχησης αυτή την
+  εβδομάδα</a></li>
   <li><a href="#αλεποχώρι---σπαρτιά" id="toc-αλεποχώρι---σπαρτιά"><span
   class="toc-section-number">1</span> Αλεποχώρι - Σπαρτιά</a>
   <ul>
@@ -217,16 +328,37 @@ window.addEventListener('scroll', function() {
 </nav>
 
 <main>
+<div id="current-section" aria-live="polite" aria-atomic="true">
+  <button type="button" id="sticky-home-button" aria-label="Μετάβαση στην αρχή" title="Μετάβαση στην αρχή">⌂</button>
+  <button type="button" id="sticky-toc-button" aria-label="Άνοιγμα περιεχομένων" aria-expanded="false" aria-controls="TOC" title="Περιεχόμενα">☰</button>
+  <span class="sticky-heading-labels">
+    <span id="current-area"></span>
+    <span id="current-sector"></span>
+  </span>
+</div>
+<p><link rel="stylesheet" href="conditions/conditions.css?v=937637a"></p>
+<script src="conditions/forecast-data.js?v=937637a" defer></script>
+<script src="conditions/model.js?v=937637a" defer></script>
+<script src="conditions/cards.js?v=937637a" defer></script>
+<script src="conditions/core.js?v=937637a" defer></script>
+<script src="conditions/guide.js?v=937637a" defer></script>
 <p><a
 href="https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.el">Άδεια
-χρήσης CC BY_NC-SA 4.0</a>
+χρήσης CC BY_NC-SA 4.0</a><br />
+<span class="last-updated">Τελευταία ενημέρωση: 15 Δεκεμβρίου
+2026</span>
 <!-- [![CC BY_NC-SA 4.0 / Αναφορά Δημιουργού - Μη Εμπορική Χρήση - Παρόμοια Διανομή 4.0 Διεθνές](https://mirrors.creativecommons.org/presskit/buttons/88x31/png/by-nc-sa.png 'CC BY_NC-SA 4.0 - Αναφορά Δημιουργού - Μη Εμπορική Χρήση - Παρόμοια Διανομή 4.0 Διεθνές')](https://creativecommons.org/licenses/by-nc-sa/4.0/) --></p>
 <p>Ο οδηγός είναι διαθέσιμος και <a
 href="https://patrasclimbing.eospatras.gr/patras-climbing-guide.pdf">σε
 μορφή PDF</a>.</p>
 <p>Αν εντοπίσετε παραλήψεις, σφάλματα, ή έχετε κάποια άλλη παρατήρηση,
-μπορείτε να ανοίξετε ένα νέο “<a
-href="https://github.com/eospatras/patrasclimbing/issues">issue</a>”.</p>
+πατήστε το εικονίδιο σχολίου δίπλα στο όνομα κάθε διαδρομής ή τον
+σύνδεσμο «Σχόλιο ή διόρθωση» κάτω από κάθε πίνακα διαδρομών.</p>
+<h1 class="unnumbered" id="conditions-overview">Συνθήκες αναρρίχησης
+αυτή την εβδομάδα</h1>
+<div class="forecast-overview">
+
+</div>
 <h1 data-number="1" id="αλεποχώρι---σπαρτιά"><span
 class="header-section-number">1</span> Αλεποχώρι - Σπαρτιά</h1>
 <h2 data-number="1.1" id="περιγραφή"><span
@@ -250,8 +382,8 @@ class="header-section-number">1.1</span> Περιγραφή</h2>
 Αριστερά</a></li>
 <li><a href="#sec:spartia">Σπαρτιά</a></li>
 </ol>
-<figure label="lstpreprocess">
-<img src="pandocplot3145710587614924961.svg"
+<figure>
+<img src="pandocplot2853560025669593268.svg"
 alt="Αλεποχώρι. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Αλεποχώρι. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -281,14 +413,6 @@ class="header-section-number">1.1.2</span> Συνθήκες</h3>
 Οκτώβριο ως τον Απρίλιο, ειδικά τις ηλιόλουστες μέρες του χειμώνα. Τα
 ανατολικά ζωνάρια αντίστοιχα είναι φιλόξενα από την άνοιξη ως το
 φθινόπωρο.</p>
-<div class="meteoblue">
-<iframe src="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/widget/daily/%ce%a4%cf%83%ce%bf%cf%8d%ce%ba%ce%b1_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_252431?geoloc=fixed&amp;days=4&amp;tempunit=CELSIUS&amp;windunit=KILOMETER_PER_HOUR&amp;precipunit=MILLIMETER&amp;coloured=coloured&amp;pictoicon=0&amp;pictoicon=1&amp;maxtemperature=0&amp;maxtemperature=1&amp;mintemperature=0&amp;mintemperature=1&amp;windspeed=0&amp;windspeed=1&amp;windgust=0&amp;winddirection=0&amp;winddirection=1&amp;uv=0&amp;humidity=0&amp;humidity=1&amp;precipitation=0&amp;precipitation=1&amp;precipitationprobability=0&amp;precipitationprobability=1&amp;spot=0&amp;pressure=0&amp;layout=light" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 216px; height: 320px">
-</iframe>
-<div>
-<!-- DO NOT REMOVE THIS LINK -->
-<a href="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/%CE%B5%CE%B2%CE%B4%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1/%ce%a4%cf%83%ce%bf%cf%8d%ce%ba%ce%b1_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_252431?utm_source=weather_widget&utm_medium=linkus&utm_content=daily&utm_campaign=Weather%2BWidget" target="_blank" rel="noopener">meteoblue</a>
-</div>
-</div>
 </div>
 <h2 data-number="1.2" id="sec:alepochori_spilia"><span
 class="header-section-number">1.2</span> Σπηλιά</h2>
@@ -299,14 +423,24 @@ href="@sec:alepochori_dytiko_kato">κάτω</a> και <a
 href="@sec:alepochori_dytiko_pano">πάνω</a>. Ανάλογα με την εποχή οι
 ντόπιοι κτηνοτρόφοι χρησιμοποιούν τη σπηλιά για να αποθηκεύσουν
 χορτάρι.</p>
-<table>
+<div class="forecast" data-site="alepochori-cave">
+
+</div>
+<table data-routes="alepochori_spilia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -355,7 +489,7 @@ href="@sec:alepochori_dytiko_pano">πάνω</a>. Ανάλογα με την επ
 </tbody>
 </table>
 <figure>
-<img src="pandocplot12482402927193576115.svg"
+<img src="pandocplot7027985662577095636.svg"
 alt="Αλεποχώρι - Σπηλιά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Αλεποχώρι - Σπηλιά. Αθροιστικό γράφημα
 όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -364,14 +498,24 @@ alt="Αλεποχώρι - Σπηλιά. Αθροιστικό γράφημα όλ
 class="header-section-number">1.3</span> Αλπεός</h2>
 <p>Απέναντι από τη σπηλιά, περνώντας το ποτάμι βρίσκονται οι
 αναρριχητικές διαδρομές του Αλπεού.</p>
-<table>
+<div class="forecast" data-site="alepochori-alpeos">
+
+</div>
+<table data-routes="alepochori_alpeos">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -462,7 +606,7 @@ class="header-section-number">1.3</span> Αλπεός</h2>
 </tbody>
 </table>
 <figure>
-<img src="pandocplot7276651016992312734.svg"
+<img src="pandocplot17528334450386824636.svg"
 alt="Αλπεός. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Αλπεός. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -481,21 +625,24 @@ class="header-section-number">1.4</span> Δυτικό ζωνάρι - Κάτω</h
 <p>Δυστυχώς τον τελευταίο καιρό κάποιος βοσκός έχει φράξει την πρόσβαση
 στη σπηλιά.</p>
 </div>
-<table>
+<div class="forecast" data-site="alepochori-west">
+
+</div>
+<table data-routes="alepochori_dytiko_kato">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 40%" />
-<col style="width: 11%" />
-<col style="width: 5%" />
-<col style="width: 36%" />
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -716,14 +863,14 @@ class="header-section-number">1.4</span> Δυτικό ζωνάρι - Κάτω</h
 <td>40μ</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>6a+</td>
 <td></td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6c</td>
@@ -737,14 +884,14 @@ class="header-section-number">1.4</span> Δυτικό ζωνάρι - Κάτω</h
 <td>35μ</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>6a</td>
 <td></td>
 <td>Θανόπουλος</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7a</td>
@@ -758,21 +905,21 @@ class="header-section-number">1.4</span> Δυτικό ζωνάρι - Κάτω</h
 <td>60μ</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>6a+</td>
 <td></td>
 <td>Θανόπουλος</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6b</td>
 <td></td>
 <td>Θανόπουλος</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>3η σχοινιά</td>
 <td>6c</td>
@@ -796,7 +943,7 @@ class="header-section-number">1.4</span> Δυτικό ζωνάρι - Κάτω</h
 </tbody>
 </table>
 <figure>
-<img src="pandocplot15799597094538478126.svg"
+<img src="pandocplot3598145931559083971.svg"
 alt="Δυτικό ζωνάρι - Κάτω. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Δυτικό ζωνάρι - Κάτω. Αθροιστικό γράφημα
 όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -807,21 +954,24 @@ class="header-section-number">1.5</span> Δυτικό ζωνάρι - Πάνω</h
 δέκα λεπτά πιο πάνω από το κάτω ζωνάρι.</p>
 <p><img src="Αλεποχώρι-Δυτικό_ζωνάρι_πάνω.jpg" title="fig:"
 style="width:100.0%" alt="Δυτικό ζωνάρι - Πάνω." /></p>
-<table>
+<div class="forecast" data-site="alepochori-west">
+
+</div>
+<table data-routes="alepochori_dytiko_pano">
 <colgroup>
-<col style="width: 5%" />
-<col style="width: 45%" />
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
 <col style="width: 10%" />
-<col style="width: 5%" />
-<col style="width: 32%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -919,7 +1069,7 @@ style="width:100.0%" alt="Δυτικό ζωνάρι - Πάνω." /></p>
 </tbody>
 </table>
 <figure>
-<img src="pandocplot3063434925390231523.svg"
+<img src="pandocplot13900178722692129132.svg"
 alt="Δυτικό ζωνάρι - Πάνω. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Δυτικό ζωνάρι - Πάνω. Αθροιστικό γράφημα
 όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -940,21 +1090,24 @@ class="header-section-number">1.6</span> Ανατολικό ζωνάρι - Δε�
 είναι εμφανές ανάμεσα στους κατσικόδρομους, καθώς έχει πρόσφατα
 σημειωθεί με κόκκινη μπογιά. Περπατάμε χωρίς να κερδίζουμε ιδιαίτερο
 ύψος και μετά από 3-4 λεπτά βρισκόμαστε στο πεδίο.</p>
-<table style="width:100%;">
+<div class="forecast" data-site="alepochori-east">
+
+</div>
+<table data-routes="alepochori_anatoliko_dexia">
 <colgroup>
-<col style="width: 4%" />
-<col style="width: 46%" />
-<col style="width: 9%" />
-<col style="width: 4%" />
-<col style="width: 34%" />
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -1136,7 +1289,7 @@ class="header-section-number">1.6</span> Ανατολικό ζωνάρι - Δε�
 </tbody>
 </table>
 <figure>
-<img src="pandocplot17629581737275297524.svg"
+<img src="pandocplot5067853573902731503.svg"
 alt="Ανατολικό ζωνάρι - Δεξιά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Ανατολικό ζωνάρι - Δεξιά. Αθροιστικό
 γράφημα όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -1151,14 +1304,24 @@ class="header-section-number">1.7</span> Ανατολικό ζωνάρι -
 περισσότερες σε πολύ καλή κατάσταση. Σκαρφαλώνεται πολύ πιο σπάνια από
 ό,τι το δεξί ζωνάρι. Για να φτάσουμε στις διαδρομές συνεχίζουμε το
 περπάτημα από το δεξί ζωνάρι.</p>
-<table>
+<div class="forecast" data-site="alepochori-east">
+
+</div>
+<table data-routes="alepochori_anatoliko_aristera">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -1256,7 +1419,7 @@ class="header-section-number">1.7</span> Ανατολικό ζωνάρι -
 </tbody>
 </table>
 <figure>
-<img src="pandocplot13391201009440879570.svg"
+<img src="pandocplot6297164563615690939.svg"
 alt="Ανατολικό ζωνάρι - Αριστερά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Ανατολικό ζωνάρι - Αριστερά. Αθροιστικό
 γράφημα όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -1266,14 +1429,24 @@ class="header-section-number">1.8</span> Σπαρτιά</h2>
 <p>Η μικρή σπηλιά αμέσως μετά τη Σπαρτιά έχει μερικές εντυπωσιακές
 διαδρομές. Η σπηλιά βρίσκεται ακριβώς στην έξοδο του χωριού, στα
 αριστερά όπως ερχόμαστε από το Αλεποχώρι.</p>
-<table>
+<div class="forecast" data-site="spartia-cave">
+
+</div>
+<table data-routes="spartia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -1357,7 +1530,7 @@ class="header-section-number">1.8</span> Σπαρτιά</h2>
 </tbody>
 </table>
 <figure>
-<img src="pandocplot15878170671745446606.svg"
+<img src="pandocplot16543937976716440600.svg"
 alt="Σπαρτιά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Σπαρτιά. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -1404,8 +1577,8 @@ alt="Πανόραμα πεδίων στην Καλογριά." /></p>
 «Σπάδωνες»</a></li>
 <li><a href="#sec:kalogria_austriakon">Αυστριακών</a></li>
 </ol>
-<figure label="lstpreprocess">
-<img src="pandocplot3332473116345129825.svg"
+<figure>
+<img src="pandocplot3430466699690777361.svg"
 alt="Καλόγρια. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Καλόγρια. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -1428,36 +1601,31 @@ class="header-section-number">2.3</span> Συνθήκες</h2>
 αναρρίχηση είναι το χειμώνα, από τα τέλη Οκτωβρίου μέχρι τον Μάρτιο. Το
 καλοκαίρι μόνο στον τομέα «Παναγία» έχει σκιά, μετά τις 16:00, αλλά η
 ζέστη είναι απαγορευτική.</p>
-<div class="meteoblue">
-<iframe src="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/widget/daily/%ce%86%cf%81%ce%b1%ce%be%ce%bf%cf%82_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_264694?geoloc=fixed&amp;days=4&amp;tempunit=CELSIUS&amp;windunit=KILOMETER_PER_HOUR&amp;precipunit=MILLIMETER&amp;coloured=coloured&amp;pictoicon=0&amp;pictoicon=1&amp;maxtemperature=0&amp;maxtemperature=1&amp;mintemperature=0&amp;mintemperature=1&amp;windspeed=0&amp;windspeed=1&amp;windgust=0&amp;winddirection=0&amp;winddirection=1&amp;uv=0&amp;humidity=0&amp;humidity=1&amp;precipitation=0&amp;precipitation=1&amp;precipitationprobability=0&amp;precipitationprobability=1&amp;spot=0&amp;pressure=0&amp;layout=light" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 216px; height: 320px">
-</iframe>
-<div>
-<!-- DO NOT REMOVE THIS LINK -->
-<a href="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/%CE%B5%CE%B2%CE%B4%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1/%ce%86%cf%81%ce%b1%ce%be%ce%bf%cf%82_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_264694?utm_source=weather_widget&utm_medium=linkus&utm_content=daily&utm_campaign=Weather%2BWidget" target="_blank" rel="noopener">meteoblue</a>
-</div>
-</div>
 </div>
 <h2 data-number="2.4" id="sec:kalogria_meg_toixos"><span
 class="header-section-number">2.4</span> Στροφιλιά - Μεγάλος Τοίχος</h2>
 <p><img src="Καλόγρια-Μεγάλος-Τοίχος.jpg"
 alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανεωθεί οι ασφάλειες από το
 Θανάση Σωτηρόπουλο στις sport διαδρομές με χημικά βύσματα 316L.</p>
-<table>
+<div class="forecast" data-site="kalogria-big-wall">
+
+</div>
+<table data-routes="kalogria_meg_toixos">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -1479,7 +1647,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>VII+</td>
@@ -1487,7 +1655,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VII+</td>
@@ -1503,7 +1671,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>VI-</td>
@@ -1511,7 +1679,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VI+</td>
@@ -1535,7 +1703,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>7a</td>
@@ -1543,7 +1711,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>Τορέλλι</td>
 <td>Προσοχή στην προσέγγιση της 2ης ασφάλειας</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7c+</td>
@@ -1567,7 +1735,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>7b</td>
@@ -1575,7 +1743,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7c</td>
@@ -1591,7 +1759,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>rebolted</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>6a</td>
@@ -1599,7 +1767,7 @@ alt="Στροφιλιά - Μεγάλος Τοίχος." /> Έχουν ανανε
 <td>Θανόπουλος</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7b+</td>
@@ -1624,7 +1792,7 @@ rebolted</td>
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>VI-</td>
@@ -1632,7 +1800,7 @@ rebolted</td>
 <td>Θανόπουλος</td>
 <td>Εχουν μπει πλακέτες μετά το άνοιγμα, δεν έχει ανανεωθεί.</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VII+</td>
@@ -1664,7 +1832,7 @@ rebolted</td>
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>7b+</td>
@@ -1672,7 +1840,7 @@ rebolted</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7b</td>
@@ -1688,7 +1856,7 @@ rebolted</td>
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>VI-</td>
@@ -1696,7 +1864,7 @@ rebolted</td>
 <td>Μπουγιουκλού, Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VI</td>
@@ -1712,7 +1880,7 @@ rebolted</td>
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>VI-</td>
@@ -1720,7 +1888,7 @@ rebolted</td>
 <td>Καραβέλας, Χατζηγεωργίου</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VI</td>
@@ -1736,7 +1904,7 @@ rebolted</td>
 <td></td>
 <td>Ξεκινάει δίπλα σε χαρακτηριστικό πεσμένο βράχο</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>V</td>
@@ -1744,7 +1912,7 @@ rebolted</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII-</td>
@@ -1754,30 +1922,33 @@ rebolted</td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot16527515934273968159.svg"
+<figure>
+<img src="pandocplot123489841621002854.svg"
 alt="Στροφιλιά - Μεγάλος Τοίχος. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Στροφιλιά - Μεγάλος Τοίχος. Αθροιστικό
 γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
 </figure>
 <h2 data-number="2.5" id="sec:kalogria_kentriko"><span
 class="header-section-number">2.5</span> Στροφιλιά - Κεντρικό</h2>
-<table>
+<div class="forecast" data-site="kalogria-central">
+
+</div>
+<table data-routes="kalogria_kentriko">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -1798,7 +1969,7 @@ class="header-section-number">2.5</span> Στροφιλιά - Κεντρικό</
 <td>(ασφ. 0/3)</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>V</td>
@@ -1806,7 +1977,7 @@ class="header-section-number">2.5</span> Στροφιλιά - Κεντρικό</
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII-</td>
@@ -1822,7 +1993,7 @@ class="header-section-number">2.5</span> Στροφιλιά - Κεντρικό</
 <td>(ασφ. 0/3)</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>V+</td>
@@ -1830,7 +2001,7 @@ class="header-section-number">2.5</span> Στροφιλιά - Κεντρικό</
 <td>Τορέλλι, Θανόπουλος</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VII+</td>
@@ -1885,22 +2056,25 @@ class="header-section-number">2.6</span> Στροφιλιά - «Γαλάζιο
 Όνειρο»</h2>
 <p><img src="Καλόγρια-Γαλάζιο-Όνειρο.jpg" title="fig:"
 style="width:100.0%" alt="Στροφιλιά - «Γαλάζιο Όνειρο»" /></p>
-<table>
+<div class="forecast" data-site="kalogria-galazio">
+
+</div>
+<table data-routes="kalogria_galazio_oneiro">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -2047,8 +2221,8 @@ style="width:100.0%" alt="Στροφιλιά - «Γαλάζιο Όνειρο»" 
 <p>Ακριβώς αριστερά και δεξιά από το Κοράλλι υπάρχουν δύο σχετικά νέες
 σπορ διαδρομές. Από τις υπόλοιπες, όλες τους έχουν ανανεωθεί με χημικά ή
 12mm Τιτανίου εκτός από την “Κουφάλα”.</p>
-<figure label="lstpreprocess">
-<img src="pandocplot17907093328566755562.svg"
+<figure>
+<img src="pandocplot1062737313992489755.svg"
 alt="Στροφιλιά - «Γαλάζιο Όνειρο». Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Στροφιλιά - «Γαλάζιο Όνειρο». Αθροιστικό
 γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
@@ -2060,22 +2234,25 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 κάποιες κάπως νεώτερες όπως “Χορός των Νεκρών” και “Ιερά Εξέταση”. Η
 ποιότητα του βράχου κάτω από τη στέγη δεν είναι παντού εξαιρετική, όπως
 σε άλλους τομείς της Καλογριάς, οπότε θέλει μια κάποια προσοχή.</p>
-<table>
+<div class="forecast" data-site="kalogria-panagia">
+
+</div>
+<table data-routes="kalogria_panagia">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -2112,7 +2289,7 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>7c+/8a</td>
@@ -2120,7 +2297,7 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 <td>Τορέλλι - Θανόπουλος</td>
 <td>rebolting ’24</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7c/+</td>
@@ -2152,7 +2329,7 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>6a</td>
@@ -2160,7 +2337,7 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 <td>Τορέλλι</td>
 <td>3 ασφάλειες, rebolting ’22</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>7c+</td>
@@ -2220,8 +2397,8 @@ alt="Παναγιά." /> Σχεδόν όλες οι διαδρομές έχου�
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot8063197634586820287.svg"
+<figure>
+<img src="pandocplot15115850531522438436.svg"
 alt="Παναγιά. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Παναγιά. Αθροιστικό γράφημα των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -2231,22 +2408,25 @@ class="header-section-number">2.8</span> Σπηλιά των Τεράτων</h2>
 <p><img src="Καλόγρια-Σπηλιά-των-Τεράτων.jpg" style="width:100.0%"
 alt="Σπηλιά των τεράτων." /> Στο πεδίο αυτό δεν έχουν ανανεωθεί τα
 βύσματα. Οι διαδρομές έχουν ανοιχτεί γύρω στο 1996.</p>
-<table>
+<div class="forecast" data-site="kalogria-monsters">
+
+</div>
+<table data-routes="kalogria_spilia_ton_teraton">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -2351,14 +2531,14 @@ alt="Σπηλιά των τεράτων." /> Στο πεδίο αυτό δεν �
 <td>13.</td>
 <td>Φακίρης</td>
 <td>VIII-</td>
+<td></td>
 <td>Τορέλλι - Θανόπουλος</td>
 <td>Χαρακτηρισική σχισμή σε γκρίζο ασβεστόλιθο δεξιά</td>
-<td></td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot9055423068207406007.svg"
+<figure>
+<img src="pandocplot12570653080971319200.svg"
 alt="Σπηλιά των τεράτων. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Σπηλιά των τεράτων. Αθροιστικό γράφημα
 των διαθέσιμων βαθμολογιών.</figcaption>
@@ -2367,15 +2547,24 @@ alt="Σπηλιά των τεράτων. Αθροιστικό γράφημα τ�
 class="header-section-number">2.9</span> Σχολείο (εκπαιδευτικά)</h2>
 <p><img src="Καλόγρια-Σχολείο-2.jpg" title="fig:" style="width:100.0%"
 alt="Σχολείο (εκπαιδευτικά)." /></p>
-<table>
+<div class="forecast" data-site="kalogria-school">
+
+</div>
+<table data-routes="kalogria_sxoleio">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
-<th>Παρατηρήσεις</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -2385,7 +2574,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a</td>
 <td></td>
 <td>Φραγκούλιας</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>2.</td>
@@ -2393,7 +2581,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a+</td>
 <td></td>
 <td>Φραγκούλιας</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>3.</td>
@@ -2401,7 +2588,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>V</td>
 <td>30μ</td>
 <td>Κελέκης, Καράβελας</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>4.</td>
@@ -2409,7 +2595,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>IV+</td>
 <td>30μ</td>
 <td>Μπρούτζος, Bagatella, Κελέκης</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>5.</td>
@@ -2417,7 +2602,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>V</td>
 <td>30μ</td>
 <td>Καράβελας, Πουλημένος</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>6.</td>
@@ -2425,7 +2609,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>IV+</td>
 <td>30μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>7.</td>
@@ -2433,7 +2616,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a</td>
 <td></td>
 <td>Φραγκούλιας</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>8.</td>
@@ -2441,7 +2623,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>5c</td>
 <td>25μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>9.</td>
@@ -2449,7 +2630,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a+</td>
 <td>25μ</td>
 <td>Ορφανουδάκης</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>10.</td>
@@ -2457,7 +2637,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6b</td>
 <td>25μ</td>
 <td>Τασίκας</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>11.</td>
@@ -2465,7 +2644,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a</td>
 <td>25μ</td>
 <td>Ορφανουδάκης</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>12.</td>
@@ -2473,7 +2651,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>6a</td>
 <td>25μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>13.</td>
@@ -2481,7 +2658,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>5b</td>
 <td>20μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>14.</td>
@@ -2489,7 +2665,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>5a</td>
 <td>20μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>15.</td>
@@ -2497,7 +2672,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>4c</td>
 <td>20μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>16.</td>
@@ -2505,7 +2679,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>4c</td>
 <td>20μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>17.</td>
@@ -2513,7 +2686,6 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>5a</td>
 <td>20μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>18.</td>
@@ -2521,12 +2693,11 @@ alt="Σχολείο (εκπαιδευτικά)." /></p>
 <td>V</td>
 <td>25μ</td>
 <td>Μπρούτζος, Νίνιος, Λάφη</td>
-<td></td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot10708120693445262832.svg"
+<figure>
+<img src="pandocplot12442385720449366570.svg"
 alt="Σχολείο (εκπαιδευτικά). Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Σχολείο (εκπαιδευτικά). Αθροιστικό
 γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
@@ -2537,15 +2708,24 @@ class="header-section-number">2.10</span> Πρόκοπος αριστερά -
 <p><img src="Καλόγρια-Πρόκοπος-αριστερά-1.jpg" style="width:100.0%"
 alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι πιο παλιές διαδρομές (7
 &amp; 8) είναι ανανεωμένες.</p>
-<table>
+<div class="forecast" data-site="kalogria-ourliachto">
+
+</div>
+<table data-routes="kalogria_ourliaxto_1">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
-<th>Παρατηρήσεις</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -2555,7 +2735,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6c</td>
 <td></td>
 <td>Καρύμπαλης, Γερόλυμος</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>2.</td>
@@ -2563,7 +2742,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6b</td>
 <td></td>
 <td>Φραγκούλιας</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>3.</td>
@@ -2571,7 +2749,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6a</td>
 <td></td>
 <td>Φραγκούλιας</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>4.</td>
@@ -2579,7 +2756,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6a+</td>
 <td></td>
 <td>Καρύμπαλης, Γερόλυμος</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>5.</td>
@@ -2587,7 +2763,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6b</td>
 <td></td>
 <td>Καρύμπαλης, Γερόλυμος</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>6.</td>
@@ -2595,7 +2770,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6b+</td>
 <td></td>
 <td>Καρύμπαλης, Γερόλυμος</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>7.</td>
@@ -2603,7 +2777,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6c+</td>
 <td>30μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>8.</td>
@@ -2611,7 +2784,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6b+</td>
 <td>30μ</td>
 <td>Τορέλλι</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>9.</td>
@@ -2619,7 +2791,6 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>6c</td>
 <td>30μ</td>
 <td>Καρύμπαλης, Γερόλυμος</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>10.</td>
@@ -2627,28 +2798,27 @@ alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 1/2." /> Οι π
 <td>7a</td>
 <td>30μ</td>
 <td>Σωτηρόπουλος</td>
-<td></td>
 </tr>
 </tbody>
 </table>
 <p><img src="Καλόγρια-Πρόκοπος-αριστερά-2.jpg" title="fig:"
 style="width:100.0%" alt="Πρόκοπος αριστερά - «Ουρλιαχτό» 2/2." /></p>
-<table>
+<table data-routes="kalogria_ourliaxto_2">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -2744,8 +2914,8 @@ out σε μέτριας ποιότητας βράχο</td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot17311945559189586444.svg"
+<figure>
+<img src="pandocplot3404709240017405526.svg"
 alt="Πρόκοπος αριστερά - «Ουρλιαχτό». Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Πρόκοπος αριστερά - «Ουρλιαχτό».
 Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
@@ -2755,22 +2925,25 @@ class="header-section-number">2.11</span> Πρόκοπος δεξιά -
 «Σπάδωνες»</h2>
 <p><img src="Καλόγρια-Σπάδωνες.jpg" title="fig:" style="width:100.0%"
 alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
-<table>
+<div class="forecast" data-site="kalogria-spadones">
+
+</div>
+<table data-routes="kalogria_spadones">
 <colgroup>
 <col style="width: 6%" />
-<col style="width: 37%" />
-<col style="width: 6%" />
-<col style="width: 6%" />
-<col style="width: 12%" />
-<col style="width: 31%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
 </thead>
@@ -2807,7 +2980,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>5b</td>
@@ -2815,7 +2988,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td>Μπρούτζος, Αποστόλου</td>
 <td>6 ασφ., ανοιχτό ρελέ</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6a+</td>
@@ -2839,7 +3012,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>5b</td>
@@ -2847,7 +3020,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6b+</td>
@@ -2863,7 +3036,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>5a</td>
@@ -2871,7 +3044,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td>Μπρούτζος,Kαραβέλας,Xατζηγεωρ.</td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6a</td>
@@ -2895,7 +3068,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>5c</td>
@@ -2903,7 +3076,7 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 <td>Καρύμπαλης</td>
 <td>7 ασφ., ανοιχτό ρελέ</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>6c</td>
@@ -2921,8 +3094,8 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες»." /></p>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot13307133944798518231.svg"
+<figure>
+<img src="pandocplot6312956447762266658.svg"
 alt="Πρόκοπος δεξιά - «Σπάδωνες». Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Πρόκοπος δεξιά - «Σπάδωνες». Αθροιστικό
 γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
@@ -2931,15 +3104,24 @@ alt="Πρόκοπος δεξιά - «Σπάδωνες». Αθροιστικό γ
 class="header-section-number">2.12</span> Αυστριακών</h2>
 <p><img src="Καλόγρια-Αυστριακών.jpg" title="fig:" style="width:100.0%"
 alt="Αυστριακών." /></p>
-<table>
+<div class="forecast" data-site="kalogria-austrians">
+
+</div>
+<table data-routes="kalogria_austriakon">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
-<th>Ανοίχτηκε από</th>
-<th>Παρατηρήσεις</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
@@ -2949,7 +3131,6 @@ alt="Αυστριακών." /></p>
 <td>5a+</td>
 <td></td>
 <td>Καρύμπαλης</td>
-<td></td>
 </tr>
 <tr class="even">
 <td>2.</td>
@@ -2957,13 +3138,11 @@ alt="Αυστριακών." /></p>
 <td>5a</td>
 <td></td>
 <td>Καρύμπαλης</td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>3.</td>
 <td>Χωρίς Όνομα</td>
 <td>5a+</td>
-<td></td>
 <td></td>
 <td></td>
 </tr>
@@ -2973,13 +3152,11 @@ alt="Αυστριακών." /></p>
 <td>5b+</td>
 <td></td>
 <td></td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>5.</td>
 <td>Χωρίς Όνομα</td>
 <td>5a+</td>
-<td></td>
 <td></td>
 <td></td>
 </tr>
@@ -2989,7 +3166,6 @@ alt="Αυστριακών." /></p>
 <td>5b</td>
 <td></td>
 <td></td>
-<td></td>
 </tr>
 <tr class="odd">
 <td>7.</td>
@@ -2997,12 +3173,11 @@ alt="Αυστριακών." /></p>
 <td>4c</td>
 <td></td>
 <td></td>
-<td></td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot6157607001131829647.svg"
+<figure>
+<img src="pandocplot14015894866340027727.svg"
 alt="Αυστριακών. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Αυστριακών. Αθροιστικό γράφημα των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -3035,7 +3210,7 @@ class="header-section-number">3.1</span> Περιγραφή</h2>
 την εκκλησία.</li>
 </ol>
 <figure>
-<img src="pandocplot9758155490801435482.svg"
+<img src="pandocplot5530981353219028534.svg"
 alt="Κλεισούρα. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Κλεισούρα. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -3063,31 +3238,26 @@ class="header-section-number">3.3</span> Συνθήκες</h2>
 μεσημέρι και προτιμάται το φθινόπωρο και την άνοιξη. Το καλοκαίρι
 συνήθως αποφεύγεται λόγω της ζέστης ενώ το χειμώνα ο μόνος περιορισμός
 είναι τα νερά έπειτα από συνεχόμενες μέρες βροχής.</p>
-<div class="meteoblue">
-<iframe src="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/widget/daily/fragkoula%c3%adika_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_262236?geoloc=fixed&amp;days=4&amp;tempunit=CELSIUS&amp;windunit=KILOMETER_PER_HOUR&amp;precipunit=MILLIMETER&amp;coloured=coloured&amp;pictoicon=0&amp;pictoicon=1&amp;maxtemperature=0&amp;maxtemperature=1&amp;mintemperature=0&amp;mintemperature=1&amp;windspeed=0&amp;windspeed=1&amp;windgust=0&amp;winddirection=0&amp;winddirection=1&amp;uv=0&amp;humidity=0&amp;humidity=1&amp;precipitation=0&amp;precipitation=1&amp;precipitationprobability=0&amp;precipitationprobability=1&amp;spot=0&amp;pressure=0&amp;layout=light" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 216px; height: 320px">
-</iframe>
-<div>
-<!-- DO NOT REMOVE THIS LINK -->
-<a href="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/%CE%B5%CE%B2%CE%B4%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1/fragkoula%c3%adika_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_262236?utm_source=weather_widget&utm_medium=linkus&utm_content=daily&utm_campaign=Weather%2BWidget" target="_blank" rel="noopener">meteoblue</a>
-</div>
-</div>
 </div>
 <h2 data-number="3.4" id="sec:kleisoura_kyrio"><span
 class="header-section-number">3.4</span> Κύριο πεδίο (Metropolis)</h2>
-<table>
+<div class="forecast" data-site="kleisoura-metropolis">
+
+</div>
+<table data-routes="kleisoura_kyrio">
 <colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -3292,7 +3462,7 @@ class="header-section-number">3.4</span> Κύριο πεδίο (Metropolis)</h2>
 <td>16x.</td>
 <td>Ride the black snake</td>
 <td>8b</td>
-<td>+15m</td>
+<td>+15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
@@ -3495,26 +3665,36 @@ class="header-section-number">3.4</span> Κύριο πεδίο (Metropolis)</h2>
 <td>37.</td>
 <td>?</td>
 <td>8a?</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Τορέλλι</td>
 </tr>
 </tbody>
 </table>
 <figure>
-<img src="pandocplot205749383121502718.svg"
+<img src="pandocplot15592262627408334120.svg"
 alt="Κύριο πεδίο. Αθροιστικό γράφημα όλων των διαθέσιμων δυσκολιών." />
 <figcaption aria-hidden="true">Κύριο πεδίο. Αθροιστικό γράφημα όλων των
 διαθέσιμων δυσκολιών.</figcaption>
 </figure>
 <h2 data-number="3.5" id="sec:kleisoura_austriakon"><span
 class="header-section-number">3.5</span> Αυστριακών</h2>
-<table>
+<div class="forecast" data-site="kleisoura-austrians">
+
+</div>
+<table data-routes="kleisoura_austriakon">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -3562,13 +3742,23 @@ class="header-section-number">3.6</span> Αετοφωλιά</h2>
 <strong>δεν σκαρφαλώνονται</strong>, καθώς αμέσως μετά το άνοιγμα, η
 Ορνιθολογική Εταιρεία επισήμανε πως είναι πολύ μεγάλος ο κίνδυνος να
 τρομάξουν τα πουλιά και να μην επιστρέψουν ξανά στις φωλιές τους.</p>
-<table>
+<div class="forecast" data-site="kleisoura-aetofolia">
+
+</div>
+<table data-routes="kleisoura_aetofolia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -3605,13 +3795,23 @@ class="header-section-number">3.6</span> Αετοφωλιά</h2>
 </table>
 <h2 data-number="3.7" id="sec:kleisoura_monaxikos_kavalaris"><span
 class="header-section-number">3.7</span> Μοναχικός καβαλάρης</h2>
-<table>
+<div class="forecast" data-site="kleisoura-monachikos">
+
+</div>
+<table data-routes="kleisoura_monaxikos_kavalaris">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -3666,246 +3866,280 @@ alt="(κάντε κλίκ για οδηγίες)" /></p>
 <p><img src="Μαγούλα-οδηγίες2.jpg" title="fig:" /></p>
 <h2 data-number="4.3" id="διαδρομές"><span
 class="header-section-number">4.3</span> Διαδρομές</h2>
+<div class="forecast" data-site="magoula-nw">
+
+</div>
+<div class="forecast" data-site="magoula-se">
+
+</div>
 <figure>
-<img src="pandocplot15182550649326726247.svg"
+<img src="pandocplot4487912561201011341.svg"
 alt="Κύριο πεδίο. Αθροιστικό γράφημα όλων των διαθέσιμων δυσκολιών." />
 <figcaption aria-hidden="true">Κύριο πεδίο. Αθροιστικό γράφημα όλων των
 διαθέσιμων δυσκολιών.</figcaption>
 </figure>
 <p>Τα σκίτσα και οι πληροφορίες των διαδρομών είναι του Κώστα
 Γραφανάκη.</p>
-<p><img src="1.png" title="fig:" style="width:100.0%"
+<p><img src="1.jpg" title="fig:" style="width:100.0%"
 alt="Σκίτσο 1." /></p>
-<table>
+<table data-routes="magoula_1">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>#</th>
-<th>Route</th>
-<th>Χαράκτης</th>
-<th>Ύψ.</th>
+<th>Όνομα</th>
 <th>Βαθμός</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>1</td>
+<td>1.</td>
 <td>Black ship</td>
-<td>?</td>
-<td>35m</td>
 <td>6a+</td>
+<td>35μ</td>
+<td>?</td>
 </tr>
 <tr class="even">
-<td>2</td>
+<td>2.</td>
 <td>Squize it or not?</td>
-<td>Γραφανάκης (2026)</td>
-<td>35m</td>
 <td>6b+</td>
+<td>35μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="odd">
-<td>3</td>
+<td>3.</td>
 <td>Crack therapy</td>
-<td>Γραφανάκης (2026)</td>
-<td>35m</td>
 <td>6c</td>
+<td>35μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="even">
-<td>4</td>
+<td>4.</td>
 <td>Biceps party</td>
-<td>Γραφανάκης (2026)</td>
-<td>35m</td>
 <td>7b</td>
+<td>35μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="odd">
-<td>5</td>
+<td>5.</td>
 <td>Smooth operator (be smooth)</td>
-<td>Γραφανάκης (2026)</td>
-<td>35m</td>
 <td>7a+</td>
+<td>35μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="even">
-<td>6</td>
+<td>6.</td>
 <td>Grandmas garden</td>
-<td>Λάππας (2026)</td>
-<td>30m</td>
 <td>8a</td>
+<td>30μ</td>
+<td>Λάππας (2026)</td>
 </tr>
 <tr class="odd">
-<td>7</td>
+<td>7.</td>
 <td>Project (lappas)</td>
-<td>Raphael (2026)</td>
-<td>45m</td>
 <td>8c</td>
+<td>45μ</td>
+<td>Raphael (2026)</td>
 </tr>
 </tbody>
 </table>
-<p><img src="2.png" title="fig:" style="width:100.0%"
+<p><img src="2.jpg" title="fig:" style="width:100.0%"
 alt="Σκίτσο 2." /></p>
-<table>
+<table data-routes="magoula_2">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>#</th>
-<th>Route</th>
-<th>Χαράκτης</th>
-<th>Ύψ.</th>
+<th>Όνομα</th>
 <th>Βαθμός</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>8</td>
+<td>8.</td>
 <td>Be happy</td>
-<td>Γραφανάκης (2026)</td>
-<td>25m</td>
 <td>7b</td>
+<td>25μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="even">
-<td>9</td>
+<td>9.</td>
 <td>Dont worry</td>
+<td>7b</td>
+<td>25μ</td>
 <td>Λάππας (2026)</td>
-<td>25m</td>
-<td>7b</td>
 </tr>
 <tr class="odd">
-<td>10</td>
+<td>10.</td>
 <td>Route #19</td>
-<td>Raphael (2026)</td>
-<td>45m</td>
 <td>7b</td>
+<td>45μ</td>
+<td>Raphael (2026)</td>
 </tr>
 <tr class="even">
-<td>11</td>
+<td>11.</td>
 <td>Tufantastic</td>
-<td>Γραφανάκης (2026)</td>
-<td>45m</td>
 <td>7c</td>
-</tr>
-<tr class="odd">
-<td>12</td>
-<td>Monofthalmos</td>
+<td>45μ</td>
 <td>Γραφανάκης (2026)</td>
-<td>45m</td>
+</tr>
+<tr class="odd">
+<td>12.</td>
+<td>Monofthalmos</td>
 <td>8a</td>
+<td>45μ</td>
+<td>Γραφανάκης (2026)</td>
 </tr>
 <tr class="even">
-<td>13</td>
+<td>13.</td>
 <td>Route #16</td>
-<td>Raphael (2026)</td>
-<td>30m</td>
 <td>8b</td>
+<td>30μ</td>
+<td>Raphael (2026)</td>
 </tr>
 <tr class="odd">
-<td>14</td>
+<td>14.</td>
 <td>Route #15</td>
-<td>Raphael (2026)</td>
-<td>20m</td>
 <td>6b</td>
+<td>20μ</td>
+<td>Raphael (2026)</td>
 </tr>
 <tr class="even">
-<td>15</td>
+<td>15.</td>
 <td>Waterproof</td>
-<td>Γραφανάκης (2025)</td>
-<td>20m</td>
 <td>6a</td>
+<td>20μ</td>
+<td>Γραφανάκης (2025)</td>
 </tr>
 <tr class="odd">
-<td>16</td>
+<td>16.</td>
 <td>Waterproof extension</td>
-<td>Raphael (2026)</td>
-<td>30m</td>
 <td>?</td>
+<td>30μ</td>
+<td>Raphael (2026)</td>
 </tr>
 </tbody>
 </table>
-<p><img src="3.png" title="fig:" style="width:100.0%"
+<p><img src="3.jpg" title="fig:" style="width:100.0%"
 alt="Σκίτσο 3." /></p>
-<table>
+<table data-routes="magoula_3">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>#</th>
-<th>Route</th>
-<th>Χαράκτης</th>
-<th>Ύψ.</th>
+<th>Όνομα</th>
 <th>Βαθμός</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>17</td>
+<td>17.</td>
 <td>Amnesia</td>
-<td>?</td>
-<td>20m</td>
 <td>6b</td>
+<td>20μ</td>
+<td>?</td>
 </tr>
 <tr class="even">
-<td>18</td>
+<td>18.</td>
 <td>Without protection</td>
-<td>Οικονόμου (2025)</td>
-<td>25m</td>
 <td>6b</td>
-</tr>
-<tr class="odd">
-<td>19</td>
-<td>RAPH</td>
-<td>Raphael (2026)</td>
-<td>25m</td>
-<td>6c</td>
-</tr>
-<tr class="even">
-<td>20</td>
-<td>Riders on the storm</td>
-<td>Γραφανάκης (2025)</td>
-<td>30m</td>
-<td>7a</td>
-</tr>
-<tr class="odd">
-<td>21</td>
-<td>Positive mind</td>
-<td>?</td>
-<td>30m</td>
-<td>7a</td>
-</tr>
-<tr class="even">
-<td>22</td>
-<td>Sunny days</td>
-<td>Γραφανάκης (2025)</td>
-<td>25m</td>
-<td>6a+</td>
-</tr>
-<tr class="odd">
-<td>23</td>
-<td>Godfather</td>
+<td>25μ</td>
 <td>Οικονόμου (2025)</td>
-<td>25m</td>
+</tr>
+<tr class="odd">
+<td>19.</td>
+<td>RAPH</td>
+<td>6c</td>
+<td>25μ</td>
+<td>Raphael (2026)</td>
+</tr>
+<tr class="even">
+<td>20.</td>
+<td>Riders on the storm</td>
+<td>7a</td>
+<td>30μ</td>
+<td>Γραφανάκης (2025)</td>
+</tr>
+<tr class="odd">
+<td>21.</td>
+<td>Positive mind</td>
+<td>7a</td>
+<td>30μ</td>
+<td>?</td>
+</tr>
+<tr class="even">
+<td>22.</td>
+<td>Sunny days</td>
 <td>6a+</td>
+<td>25μ</td>
+<td>Γραφανάκης (2025)</td>
+</tr>
+<tr class="odd">
+<td>23.</td>
+<td>Godfather</td>
+<td>6a+</td>
+<td>25μ</td>
+<td>Οικονόμου (2025)</td>
 </tr>
 </tbody>
 </table>
-<p><img src="4.png" title="fig:" style="width:100.0%"
+<p><img src="4.jpg" title="fig:" style="width:100.0%"
 alt="Σκίτσο 4." /></p>
-<table>
+<table data-routes="magoula_4">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
 <th>#</th>
-<th>Route</th>
-<th>Χαράκτης</th>
-<th>Ύψ.</th>
+<th>Όνομα</th>
 <th>Βαθμός</th>
+<th>Μήκος</th>
+<th>Χαράκτης</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>24</td>
+<td>24.</td>
 <td>Kindergarden</td>
-<td>Οικονόμου (2025)</td>
-<td>17m</td>
 <td>5</td>
+<td>17μ</td>
+<td>Οικονόμου (2025)</td>
 </tr>
 <tr class="even">
-<td>25</td>
+<td>25.</td>
 <td>Playground</td>
-<td>Οικονόμου (2025)</td>
-<td>15m</td>
 <td>5+</td>
+<td>15μ</td>
+<td>Οικονόμου (2025)</td>
 </tr>
 </tbody>
 </table>
@@ -3936,7 +4170,7 @@ class="header-section-number">5</span> Πόρτες (Νεραϊδότρυπα)</
 στην απέναντι πλευρά της Νεραϊδότρυπας.</li>
 </ol>
 <figure>
-<img src="pandocplot6892190132012589721.svg"
+<img src="pandocplot12497008261491049733.svg"
 alt="Νεραϊδότρυπα. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Νεραϊδότρυπα. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -3972,14 +4206,6 @@ href="#sec:portes_pano_aristera">τοίχος πάνω αριστερά</a> έχ
 href="#sec:portes_dexia">τοίχος δεξιά</a> βρίσκεται περίπου απέναντι από
 τη μεταλλική σκάλα. Οι διαδρομές στα δύο τελευταία πεδία είναι αρνητικές
 και κάπως προστατευμένες από τη βροχή.</p>
-<div class="meteoblue">
-<iframe src="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/widget/daily/%ce%a0%cf%8c%cf%81%cf%84%ce%b5%cf%82_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_254852?geoloc=fixed&amp;days=4&amp;tempunit=CELSIUS&amp;windunit=KILOMETER_PER_HOUR&amp;precipunit=MILLIMETER&amp;coloured=coloured&amp;pictoicon=0&amp;pictoicon=1&amp;maxtemperature=0&amp;maxtemperature=1&amp;mintemperature=0&amp;mintemperature=1&amp;windspeed=0&amp;windspeed=1&amp;windgust=0&amp;winddirection=0&amp;winddirection=1&amp;uv=0&amp;humidity=0&amp;humidity=1&amp;precipitation=0&amp;precipitation=1&amp;precipitationprobability=0&amp;precipitationprobability=1&amp;spot=0&amp;pressure=0&amp;layout=light" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 216px; height: 320px">
-</iframe>
-<div>
-<!-- DO NOT REMOVE THIS LINK -->
-<a href="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/%CE%B5%CE%B2%CE%B4%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1/%ce%a0%cf%8c%cf%81%cf%84%ce%b5%cf%82_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_254852?utm_source=weather_widget&utm_medium=linkus&utm_content=daily&utm_campaign=Weather%2BWidget" target="_blank" rel="noopener">meteoblue</a>
-</div>
-</div>
 </div>
 <h2 data-number="5.3" id="sec:portes_pano_aristera"><span
 class="header-section-number">5.3</span> Τοίχος πάνω αριστερά</h2>
@@ -3988,13 +4214,23 @@ class="header-section-number">5.3</span> Τοίχος πάνω αριστερά<
 σκαρφαλώνονται συχνά και γεμίζουν φυτά και χώματα. Επίσης κάποιες
 χρειάζονται καθάρισμα από ύποπτα κομμάτια βράχου.</p>
 <p><em>(από τα αριστερά προς τα δεξιά)</em></p>
-<table>
+<div class="forecast" data-site="portes-upper-left">
+
+</div>
+<table data-routes="portes_pano_aristera">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4050,8 +4286,8 @@ class="header-section-number">5.3</span> Τοίχος πάνω αριστερά<
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot8193978093973519276.svg"
+<figure>
+<img src="pandocplot8660657315903799731.svg"
 alt="Τοίχος πάνω αριστερά. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Τοίχος πάνω αριστερά. Αθροιστικό γράφημα
 των διαθέσιμων βαθμολογιών.</figcaption>
@@ -4061,13 +4297,23 @@ class="header-section-number">5.4</span> Τοίχος αριστερά -
 παραδοσιακές</h2>
 <p><img src="Πόρτες - Τοίχος αριστερά.jpg" title="fig:"
 style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
-<table>
+<div class="forecast" data-site="portes-left-trad">
+
+</div>
+<table data-routes="portes_aristera_trad">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4079,7 +4325,7 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>IX-</td>
@@ -4093,7 +4339,7 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII+</td>
@@ -4107,7 +4353,7 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII+</td>
@@ -4121,28 +4367,28 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td></td>
 <td></td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>1η σχοινιά</td>
 <td>IV</td>
 <td>35μ</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII-</td>
 <td>40μ</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>3η σχοινιά</td>
 <td>VII(6A1)</td>
 <td>40μ</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>4η σχοινιά</td>
 <td>VIII-</td>
@@ -4156,7 +4402,7 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>IX-</td>
@@ -4170,14 +4416,14 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="odd">
+<tr class="odd pitch">
 <td></td>
 <td>2η σχοινιά</td>
 <td>VIII+</td>
 <td>?</td>
 <td>Τορέλλι</td>
 </tr>
-<tr class="even">
+<tr class="even pitch">
 <td></td>
 <td>3η σχοινιά</td>
 <td>VI-</td>
@@ -4189,13 +4435,23 @@ style="width:100.0%" alt="Πόρτες - Τοίχος αριστερά" /></p>
 <h2 data-number="5.5" id="sec:portes_aristera"><span
 class="header-section-number">5.5</span> Τοίχος αριστερά - κάτω δεξιά
 κομμάτι</h2>
-<table>
+<div class="forecast" data-site="portes-left">
+
+</div>
+<table data-routes="portes_aristera">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4237,21 +4493,31 @@ class="header-section-number">5.5</span> Τοίχος αριστερά - κάτ�
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot14150455974725710851.svg"
+<figure>
+<img src="pandocplot13856519124497376691.svg"
 alt="Τοίχος αριστερά - κάτω δεξιά κομμάτι. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Τοίχος αριστερά - κάτω δεξιά κομμάτι.
 Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών.</figcaption>
 </figure>
 <h2 data-number="5.6" id="sec:portes_dexia"><span
 class="header-section-number">5.6</span> Τοίχος δεξιά</h2>
-<table>
+<div class="forecast" data-site="portes-right">
+
+</div>
+<table data-routes="portes_dexia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4323,8 +4589,8 @@ class="header-section-number">5.6</span> Τοίχος δεξιά</h2>
 </table>
 <p><em>Η Γολιάθ έχει ένα ρελέ στα 15μ για το πρώτο πιο εύκολο κομμάτι
 της διαδρομής.</em></p>
-<figure label="lstpreprocess">
-<img src="pandocplot3093111375938779728.svg"
+<figure>
+<img src="pandocplot6456586818961585315.svg"
 alt="Τοίχος δεξιά. Αθροιστικό γράφημα των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Τοίχος δεξιά. Αθροιστικό γράφημα των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -4348,8 +4614,8 @@ class="header-section-number">6</span> Χατζούρι</h1>
 </ol>
 <p><img src="Χατζούρι-πανοραμική.jpg" title="fig:" style="width:100.0%"
 alt="Πανόραμα πεδίων στο Χατζούρι." /></p>
-<figure label="lstpreprocess">
-<img src="pandocplot5382083013757594486.svg"
+<figure>
+<img src="pandocplot15584450863085900869.svg"
 alt="Χατζούρι. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Χατζούρι. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -4369,34 +4635,29 @@ class="header-section-number">6.2</span> Συνθήκες</h2>
 <p>Τα πεδία έχουν κυρίως ανατολικό προσανατολισμό. Η καλύτερη περίοδος
 για αναρρίχηση είναι από το φθινόπωρο μέχρι τις αρχές του
 καλοκαιριού.</p>
-<div class="meteoblue">
-<iframe src="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/widget/daily/charavg%c3%ad_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_260070?geoloc=fixed&amp;days=4&amp;tempunit=CELSIUS&amp;windunit=KILOMETER_PER_HOUR&amp;precipunit=MILLIMETER&amp;coloured=coloured&amp;pictoicon=0&amp;pictoicon=1&amp;maxtemperature=0&amp;maxtemperature=1&amp;mintemperature=0&amp;mintemperature=1&amp;windspeed=0&amp;windspeed=1&amp;windgust=0&amp;winddirection=0&amp;winddirection=1&amp;uv=0&amp;humidity=0&amp;humidity=1&amp;precipitation=0&amp;precipitation=1&amp;precipitationprobability=0&amp;precipitationprobability=1&amp;spot=0&amp;pressure=0&amp;layout=light" frameborder="0" scrolling="NO" allowtransparency="true" sandbox="allow-same-origin allow-scripts allow-popups allow-popups-to-escape-sandbox" style="width: 216px; height: 320px">
-</iframe>
-<div>
-<!-- DO NOT REMOVE THIS LINK -->
-<a href="https://www.meteoblue.com/el/%CE%BA%CE%B1%CE%B9%CF%81%CF%8C%CF%82/%CE%B5%CE%B2%CE%B4%CE%BF%CE%BC%CE%AC%CE%B4%CE%B1/charavg%c3%ad_%ce%95%ce%bb%ce%bb%ce%ac%ce%b4%ce%b1_260070?utm_source=weather_widget&utm_medium=linkus&utm_content=daily&utm_campaign=Weather%2BWidget" target="_blank" rel="noopener">meteoblue</a>
-</div>
-</div>
 </div>
 <h2 data-number="6.3" id="sec:chatzouri_kato_toixos"><span
 class="header-section-number">6.3</span> Χατζούρι - Κάτω τοίχος</h2>
+<div class="forecast" data-site="chatzouri-lower">
+
+</div>
 <h3 data-number="6.3.1" id="αριστερά"><span
 class="header-section-number">6.3.1</span> Αριστερά</h3>
-<table style="width:100%;">
+<table data-routes="chatzouri_kato_toixos_aristera">
 <colgroup>
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
-<col style="width: 16%" />
+<col style="width: 6%" />
+<col style="width: 26%" />
+<col style="width: 11%" />
+<col style="width: 9%" />
+<col style="width: 18%" />
+<col style="width: 30%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 <th>Παρατηρήσεις</th>
 </tr>
@@ -4406,7 +4667,7 @@ class="header-section-number">6.3.1</span> Αριστερά</h3>
 <td>1.</td>
 <td>Το κράξιμο</td>
 <td>7b+</td>
-<td>30m</td>
+<td>30μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
@@ -4414,7 +4675,7 @@ class="header-section-number">6.3.1</span> Αριστερά</h3>
 <td>2.</td>
 <td>Ντιζελοκίνητος</td>
 <td>7c</td>
-<td>30m</td>
+<td>30μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
@@ -4422,7 +4683,7 @@ class="header-section-number">6.3.1</span> Αριστερά</h3>
 <td>3.</td>
 <td>Βρωμοχορτο</td>
 <td>7b</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
@@ -4430,7 +4691,7 @@ class="header-section-number">6.3.1</span> Αριστερά</h3>
 <td>4.</td>
 <td>Ladybird spider</td>
 <td>7c+</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
@@ -4438,7 +4699,7 @@ class="header-section-number">6.3.1</span> Αριστερά</h3>
 <td>5.</td>
 <td>Εκκρεμότητα</td>
 <td>7c</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Τορέλλι</td>
 <td>Λείπει το ρελέ <a
 href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
@@ -4447,7 +4708,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>6.</td>
 <td>Τα νύχια του καγιάκ</td>
 <td>7a</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
@@ -4455,7 +4716,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>7.</td>
 <td>Νωνταρίνος</td>
 <td>6b+</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Καρύμπαλης</td>
 <td></td>
 </tr>
@@ -4463,7 +4724,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>8.</td>
 <td>Εγκέλαδος</td>
 <td>6c</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Σωτηρόπουλος</td>
 <td></td>
 </tr>
@@ -4471,7 +4732,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>9.</td>
 <td>Φραγκουλέιτορ</td>
 <td>6b+</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Καρύμπαλης</td>
 <td></td>
 </tr>
@@ -4479,7 +4740,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>10.</td>
 <td>Ταρίφας</td>
 <td>6a+</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Καρύμπαλης</td>
 <td></td>
 </tr>
@@ -4487,7 +4748,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>11.</td>
 <td>Νήμα της στάθμης</td>
 <td>6a</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Καρύμπαλης</td>
 <td></td>
 </tr>
@@ -4495,7 +4756,7 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>12.</td>
 <td>Προβοσκίδα</td>
 <td>6b</td>
-<td>35m</td>
+<td>35μ</td>
 <td></td>
 <td></td>
 </tr>
@@ -4503,27 +4764,34 @@ href="https://github.com/eospatras/patrasclimbing/issues/3">(#3)</a></td>
 <td>13.</td>
 <td>Βυσματίας</td>
 <td>7a</td>
-<td>35m</td>
+<td>35μ</td>
 <td>Τορέλλι</td>
 <td></td>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot14750843892597845775.svg"
+<figure>
+<img src="pandocplot5962491507644126541.svg"
 alt="Χατζούρι - Κάτω τοίχος αριστερά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Χατζούρι - Κάτω τοίχος αριστερά.
 Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών.</figcaption>
 </figure>
 <h3 data-number="6.3.2" id="δεξιά"><span
 class="header-section-number">6.3.2</span> Δεξιά</h3>
-<table>
+<table data-routes="chatzouri_kato_toixos_dexia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4621,8 +4889,8 @@ class="header-section-number">6.3.2</span> Δεξιά</h3>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot18103516519314829608.svg"
+<figure>
+<img src="pandocplot10600728378313679277.svg"
 alt="Χατζούρι - Κάτω τοίχος δεξιά. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Χατζούρι - Κάτω τοίχος δεξιά. Αθροιστικό
 γράφημα όλων των διαθέσιμων βαθμολογιών.</figcaption>
@@ -4639,20 +4907,23 @@ for label in ax.xaxis.get_ticklabels()[1::2]:
 ``` -->
 <h2 data-number="6.4" id="sec:chatzouri_spilia"><span
 class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
-<table>
+<div class="forecast" data-site="chatzouri-cave">
+
+</div>
+<table data-routes="chatzouri_spilia_1">
 <colgroup>
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
-<col style="width: 20%" />
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
 </colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4661,112 +4932,112 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 <td>1.</td>
 <td>Άκρα αριστερά</td>
 <td>6c+</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>2.</td>
 <td>Via veneto deluxe</td>
 <td>7c+</td>
-<td>10m</td>
+<td>10μ</td>
 <td></td>
 </tr>
 <tr class="odd">
 <td>3.</td>
 <td>Καταραμένο φίδι</td>
 <td>7a+</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="even">
 <td>4.</td>
 <td>Σαλαμάνδρα</td>
 <td>7b+</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>5.</td>
 <td>Jihad</td>
 <td>8a+</td>
-<td>12m</td>
+<td>12μ</td>
 <td>Ποταμούσης</td>
 </tr>
 <tr class="even">
 <td>6.</td>
 <td>Yπερχατζουριακός</td>
 <td>8c</td>
-<td>30m</td>
+<td>30μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>7.</td>
 <td>Black Sabbath</td>
 <td>8a+</td>
-<td>12m</td>
+<td>12μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>8.</td>
 <td>Συκοφάντης</td>
 <td>7c+</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="odd">
 <td>9.</td>
 <td>Συκοφάντης και gentleman</td>
 <td>8a+</td>
-<td>10m</td>
+<td>10μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>10.</td>
 <td>Tarzan</td>
 <td>7b+</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>11.</td>
 <td>Tarzan and the spider people</td>
 <td>7c</td>
-<td>20m</td>
+<td>20μ</td>
 <td></td>
 </tr>
 <tr class="even">
 <td>12.</td>
 <td>Parallactica</td>
 <td>8b+</td>
-<td>26m</td>
+<td>26μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>13.</td>
 <td>Battlestar Galactica</td>
 <td>8b+</td>
-<td>22m</td>
+<td>22μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>14.</td>
 <td>Galactica</td>
 <td>8b</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>15.</td>
 <td>Courva Perspectiva</td>
 <td>8b+</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Ποταμούσης/Τορέλλι</td>
 </tr>
 <tr class="even">
 <td>16.</td>
 <td>Θεία δίκη</td>
 <td>8b+</td>
-<td>17m</td>
+<td>17μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="odd">
@@ -4787,28 +5058,28 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 <td>19.</td>
 <td>Θεία τιμωρία</td>
 <td>8b+</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>20.</td>
 <td>Mr. Techno</td>
 <td>8a</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>21.</td>
 <td>Mr. Forte</td>
 <td>8a+</td>
-<td>18m</td>
+<td>18μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="even">
 <td>22.</td>
 <td>Madame Dobrovos</td>
 <td>8b</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
@@ -4822,21 +5093,21 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 <td>24.</td>
 <td>Πτερανόδους</td>
 <td>8c?</td>
-<td>16m</td>
+<td>16μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>25.</td>
 <td>Super string</td>
 <td>(8c/+)</td>
-<td>25m</td>
+<td>25μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>26.</td>
 <td>Βεντούζας</td>
 <td>(8c?)</td>
-<td>17m</td>
+<td>17μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="odd">
@@ -4857,14 +5128,14 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 <td>29.</td>
 <td>Αυτοκόλλητος</td>
 <td>8a+</td>
-<td>18m</td>
+<td>18μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="even">
 <td>30.</td>
 <td>Σιδερενια φτέρνα</td>
 <td>8a</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="odd">
@@ -4878,47 +5149,54 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 <td>32.</td>
 <td>Σκυλοπνίκτης</td>
 <td>7b+</td>
-<td>17m</td>
+<td>17μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>33.</td>
 <td>Missing blink</td>
 <td>7b+</td>
-<td>20m</td>
+<td>20μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="even">
 <td>34.</td>
 <td>Missing link</td>
 <td>7c</td>
-<td>25m</td>
+<td>25μ</td>
 <td>Θανόπουλος</td>
 </tr>
 <tr class="odd">
 <td>35.</td>
 <td>Νεράιδα</td>
 <td>7b+/7c</td>
-<td>18m</td>
+<td>18μ</td>
 <td>Τορέλλι</td>
 </tr>
 <tr class="even">
 <td>36.</td>
 <td>Baise moi</td>
 <td>7c+</td>
-<td>15m</td>
+<td>15μ</td>
 <td>Θανόπουλος</td>
 </tr>
 </tbody>
 </table>
 <p>Στο δρόμο για την πάνω σπηλιά υπάρχει και η</p>
-<table>
+<table data-routes="chatzouri_spilia_2">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4932,8 +5210,8 @@ class="header-section-number">6.4</span> Χατζούρι - Σπηλιά</h2>
 </tr>
 </tbody>
 </table>
-<figure label="lstpreprocess">
-<img src="pandocplot13306290114795906538.svg"
+<figure>
+<img src="pandocplot7908591314484659810.svg"
 alt="Χατζούρι. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Χατζούρι. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -4949,16 +5227,26 @@ class="header-section-number">6.5</span> Χατζούρι - Μικρή σπηλ�
 <li>Το δεύτερο μονοπάτι (15-20 λεπτά) κόβει δεξιά νωρίτερα, περίπου στη
 μέση του 1ου μονοπατιού.</li>
 </ul>
+<div class="forecast" data-site="chatzouri-small-cave">
+
+</div>
 <h3 data-number="6.5.1" id="διαδρομές-1"><span
 class="header-section-number">6.5.1</span> Διαδρομές</h3>
 <p><em>(από τα δεξιά)</em></p>
-<table>
+<table data-routes="chatzouri_mikri_spilia">
+<colgroup>
+<col style="width: 6%" />
+<col style="width: 38%" />
+<col style="width: 13%" />
+<col style="width: 10%" />
+<col style="width: 33%" />
+</colgroup>
 <thead>
 <tr class="header">
-<th></th>
+<th>#</th>
 <th>Όνομα</th>
 <th>Βαθμός</th>
-<th>Ύψ.</th>
+<th>Μήκος</th>
 <th>Χαράκτης</th>
 </tr>
 </thead>
@@ -4967,84 +5255,84 @@ class="header-section-number">6.5.1</span> Διαδρομές</h3>
 <td>1.</td>
 <td>Κουφέτο</td>
 <td>6c</td>
-<td>A. Lehne</td>
 <td></td>
+<td>A. Lehne</td>
 </tr>
 <tr class="even">
 <td>2.</td>
 <td>Χατζούριος Κύβος</td>
 <td>6b+</td>
-<td>Χ. Σιντόρης</td>
 <td></td>
+<td>Χ. Σιντόρης</td>
 </tr>
 <tr class="odd">
 <td>3.</td>
 <td>Ανθρωποπούλι</td>
 <td>6c+</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 <tr class="even">
 <td>4.</td>
 <td>Νεκρομάντης</td>
 <td>7a</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 <tr class="odd">
 <td>6.</td>
 <td>Αυτοψία</td>
 <td>7b</td>
-<td>Σ. Παπαδόπουλος/Χ. Σιντόρης</td>
 <td></td>
+<td>Σ. Παπαδόπουλος/Χ. Σιντόρης</td>
 </tr>
 <tr class="even">
 <td>7.</td>
 <td>Ιερέας των Κελτών</td>
 <td>7a+</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 <tr class="odd">
 <td>8.</td>
 <td>Αταραξία</td>
 <td>7a+</td>
-<td>A. Lehne</td>
 <td></td>
+<td>A. Lehne</td>
 </tr>
 <tr class="even">
 <td>9.</td>
 <td>Κάθαρση</td>
 <td>7c</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 <tr class="odd">
 <td>10.</td>
 <td>Κάθαρση (ext. αριστερά)</td>
 <td>7b+</td>
-<td>A. Lehne</td>
 <td></td>
+<td>A. Lehne</td>
 </tr>
 <tr class="even">
 <td>11.</td>
 <td>Πνεύμα Αντιλογίας</td>
 <td>7b+</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 <tr class="odd">
 <td>12.</td>
 <td>Φύρδην Μίγδην</td>
 <td>7b</td>
-<td>Σ. Παπαδόπουλος</td>
 <td></td>
+<td>Σ. Παπαδόπουλος</td>
 </tr>
 </tbody>
 </table>
 <p>Όλες οι διαδρομές είναι σπορ και σχετικά κοντές.</p>
-<figure label="lstpreprocess">
-<img src="pandocplot13052013553284058144.svg"
+<figure>
+<img src="pandocplot5086504142048180847.svg"
 alt="Χατζούρι. Αθροιστικό γράφημα όλων των διαθέσιμων βαθμολογιών." />
 <figcaption aria-hidden="true">Χατζούρι. Αθροιστικό γράφημα όλων των
 διαθέσιμων βαθμολογιών.</figcaption>
@@ -5072,82 +5360,7 @@ class="header-section-number">6.5.2</span> Το πεδίο</h3>
   });
 })();
 </script>
-<script>
-const offlineStatus = document.getElementById('offline-status');
-
-function sendOfflineMessage(worker, message) {
-  return new Promise(function(resolve, reject) {
-    const channel = new MessageChannel();
-    const timeout = window.setTimeout(function() {
-      channel.port1.close();
-      reject(new Error('Offline request timed out.'));
-    }, 120000);
-
-    channel.port1.onmessage = function(event) {
-      window.clearTimeout(timeout);
-      channel.port1.close();
-      resolve(event.data);
-    };
-    worker.postMessage(message, [channel.port2]);
-  });
-}
-
-function waitForActiveWorker(registration) {
-  const worker = registration.installing || registration.waiting;
-  if (!worker) {
-    return Promise.resolve(registration.active);
-  }
-  if (worker.state === 'activated') {
-    return Promise.resolve(worker);
-  }
-
-  return new Promise(function(resolve, reject) {
-    let settled = false;
-    function settle() {
-      if (settled) {
-        return;
-      }
-      if (worker.state === 'activated') {
-        settled = true;
-        resolve(worker);
-      } else if (worker.state === 'redundant') {
-        settled = true;
-        reject(new Error('The service worker update was replaced.'));
-      }
-    }
-
-    worker.addEventListener('statechange', settle);
-    settle();
-  });
-}
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(function(registration) {
-        return navigator.serviceWorker.ready.then(function(readyRegistration) {
-          return waitForActiveWorker(readyRegistration || registration);
-        });
-      })
-      .then(function(worker) {
-        if (!worker) {
-          throw new Error('No active service worker.');
-        }
-        return sendOfflineMessage(worker, { type: 'CHECK_OFFLINE_VERSION' });
-      })
-      .then(function(state) {
-        if (state.updated) {
-          offlineStatus.textContent = 'Ο οδηγός ενημερώθηκε για χρήση εκτός σύνδεσης.';
-          offlineStatus.hidden = false;
-          window.setTimeout(function() { offlineStatus.hidden = true; }, 6000);
-        }
-      })
-      .catch(function() {
-        offlineStatus.textContent = 'Δεν ήταν δυνατή η αποθήκευση του οδηγού για χρήση εκτός σύνδεσης.';
-        offlineStatus.hidden = false;
-      });
-  });
-}
-</script>
+<script src="offline.js?v=937637a"></script>
+<script src="feedback.js?v=937637a"></script>
 </body>
 </html>

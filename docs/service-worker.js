@@ -29,12 +29,26 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     new URL('theme.css', BASE_URL).href,
     new URL('MonaspaceNeon-Regular.woff', BASE_URL).href,
     new URL('manifest.webmanifest', BASE_URL).href,
+    new URL('offline.js', BASE_URL).href,
+    new URL('feedback.js', BASE_URL).href,
     VERSION_URL,
     new URL('favicon.ico', BASE_URL).href,
     new URL('favicon.png', BASE_URL).href,
+    new URL('favicon-16x16.png', BASE_URL).href,
+    new URL('favicon-32x32.png', BASE_URL).href,
     new URL('icon-180.png', BASE_URL).href,
     new URL('icon-192.png', BASE_URL).href,
     new URL('icon-512.png', BASE_URL).href,
+    // Climbing conditions: the guide's forecast and the full page it links to.
+    new URL('conditions/', BASE_URL).href,
+    new URL('conditions/index.html', BASE_URL).href,
+    new URL('conditions/forecast-data.js', BASE_URL).href,
+    new URL('conditions/model.js', BASE_URL).href,
+    new URL('conditions/cards.js', BASE_URL).href,
+    new URL('conditions/core.js', BASE_URL).href,
+    new URL('conditions/guide.js', BASE_URL).href,
+    new URL('conditions/conditions.css', BASE_URL).href,
+    new URL('conditions/field-conditions.json', BASE_URL).href,
   ]);
   const assetPattern = /(?:src|href)=["']([^"']+)["']/g;
   const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?|pdf)(?:[?#].*)?$/i;
@@ -151,7 +165,7 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       } catch (_) {
-        return (await caches.match(request)) || (await caches.match(PAGE_URL)) || Response.error();
+        return (await caches.match(request, { ignoreSearch: true })) || (await caches.match(PAGE_URL)) || Response.error();
       }
     })());
     return;
@@ -166,7 +180,9 @@ self.addEventListener('fetch', (event) => {
       }
       return response;
     } catch (_) {
-      const cached = await caches.match(request);
+      // The pages ask for their styles and scripts with a version (?v=...),
+      // but the copies saved for offline use may be stored without one.
+      const cached = (await caches.match(request)) || (await caches.match(request, { ignoreSearch: true }));
       if (cached) {
         return cached;
       }

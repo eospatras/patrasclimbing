@@ -1,0 +1,262 @@
+{
+  "schemaVersion": 1,
+  "defaults": {
+    "exposureHalfAngle": 60,
+    "rainExposure": 1,
+    "windScale": 1,
+    "wettingScale": 1,
+    "dryingScale": 1
+  },
+  "sites": [
+    {
+      "id": "kalogria-school",
+      "area": "Καλόγρια",
+      "name": "Σχολείο (εκπαιδευτικά)",
+      "pinned": true,
+      "latitude": 38.160135,
+      "longitude": 21.393467,
+      "aspect": 202.5,
+      "exposureHalfAngle": 90,
+      "kind": "Κατακόρυφη όψη"
+    },
+    {
+      "id": "kalogria-big-wall",
+      "area": "Καλόγρια",
+      "name": "Στροφιλιά - Μεγάλος Τοίχος",
+      "latitude": 38.16217297996687,
+      "longitude": 21.384641238475698,
+      "aspect": 225,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-central",
+      "area": "Καλόγρια",
+      "name": "Στροφιλιά - Κεντρικό",
+      "latitude": 38.161307,
+      "longitude": 21.3860787,
+      "aspect": 202.5,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-galazio",
+      "area": "Καλόγρια",
+      "name": "Στροφιλιά - «Γαλάζιο Όνειρο»",
+      "latitude": 38.1594337,
+      "longitude": 21.3939085,
+      "aspect": 202.5,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-panagia",
+      "area": "Καλόγρια",
+      "name": "Παναγιά",
+      "latitude": 38.1623125188504,
+      "longitude": 21.388791645852027,
+      "aspect": 145,
+      "exposureHalfAngle": 105,
+      "summerShadeAfter": 16
+    },
+    {
+      "id": "kalogria-monsters",
+      "area": "Καλόγρια",
+      "name": "Σπηλιά των Τεράτων",
+      "latitude": 38.16237661695333,
+      "longitude": 21.3896835539105,
+      "aspect": 180,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-ourliachto",
+      "area": "Καλόγρια",
+      "name": "Πρόκοπος αριστερά - «Ουρλιαχτό»",
+      "latitude": 38.160471,
+      "longitude": 21.394391,
+      "aspect": 190,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-spadones",
+      "area": "Καλόγρια",
+      "name": "Πρόκοπος δεξιά - «Σπάδωνες»",
+      "latitude": 38.1594337,
+      "longitude": 21.3939085,
+      "aspect": 225,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "kalogria-austrians",
+      "area": "Καλόγρια",
+      "name": "Αυστριακών",
+      "latitude": 38.15925061,
+      "longitude": 21.39502548,
+      "aspect": 180,
+      "exposureHalfAngle": 90
+    },
+    {
+      "id": "alepochori-east",
+      "area": "Αλεποχώρι - Σπαρτιά",
+      "name": "Ανατολικό ζωνάρι - Δεξιά/Αριστερά",
+      "pinned": true,
+      "latitude": 37.990644,
+      "longitude": 21.797239,
+      "aspect": 90
+    },
+    {
+      "id": "alepochori-west",
+      "area": "Αλεποχώρι - Σπαρτιά",
+      "name": "Δυτικό ζωνάρι - Κάτω/Πάνω",
+      "latitude": 37.988547,
+      "longitude": 21.794144,
+      "aspect": 270
+    },
+    {
+      "id": "alepochori-cave",
+      "area": "Αλεποχώρι - Σπαρτιά",
+      "name": "Σπηλιά",
+      "latitude": 37.987272,
+      "longitude": 21.794325,
+      "aspect": 247.5
+    },
+    {
+      "id": "alepochori-alpeos",
+      "area": "Αλεποχώρι - Σπαρτιά",
+      "name": "Αλπεός",
+      "latitude": 37.986331,
+      "longitude": 21.794711,
+      "aspect": 0,
+      "windScale": 1.2
+    },
+    {
+      "id": "spartia-cave",
+      "area": "Αλεποχώρι - Σπαρτιά",
+      "name": "Σπαρτιά",
+      "latitude": 37.980369,
+      "longitude": 21.790717,
+      "aspect": 247.5,
+      "rainExposure": 0.2,
+      "windScale": 0.65
+    },
+    {
+      "id": "kleisoura-metropolis",
+      "area": "Κλεισούρα",
+      "name": "Κύριο πεδίο (Metropolis)",
+      "pinned": true,
+      "latitude": 38.511775,
+      "longitude": 21.378344,
+      "aspect": 90,
+      "rainExposure": 0.4,
+      "wettingScale": 1.5,
+      "dryingScale": 1.3
+    },
+    {
+      "id": "chatzouri-lower",
+      "area": "Χατζούρι",
+      "name": "Κάτω τοίχος",
+      "pinned": true,
+      "latitude": 37.963769,
+      "longitude": 21.582869,
+      "aspect": 90
+    },
+    {
+      "id": "chatzouri-cave",
+      "area": "Χατζούρι",
+      "name": "Σπηλιά",
+      "latitude": 37.9652,
+      "longitude": 21.581189,
+      "aspect": 90,
+      "rainExposure": 0.65
+    },
+    {
+      "id": "chatzouri-small-cave",
+      "area": "Χατζούρι",
+      "name": "Μικρή σπηλιά",
+      "latitude": 37.965964,
+      "longitude": 21.582569,
+      "aspect": 135,
+      "windScale": 1.2
+    },
+    {
+      "id": "magoula-nw",
+      "area": "Κλεισούρα - Μαγούλα",
+      "name": "Κύριο πεδίο - δεξιά (ΒΔ)",
+      "latitude": 38.490003,
+      "longitude": 21.371458,
+      "aspect": 315,
+      "rainExposure": 0.8
+    },
+    {
+      "id": "magoula-se",
+      "area": "Κλεισούρα - Μαγούλα",
+      "name": "Κύριο πεδίο - αριστερά (ΝΑ)",
+      "pinned": true,
+      "latitude": 38.490003,
+      "longitude": 21.371458,
+      "aspect": 135,
+      "rainExposure": 0.8
+    },
+    {
+      "id": "kleisoura-austrians",
+      "area": "Κλεισούρα",
+      "name": "Αυστριακών",
+      "latitude": 38.511085,
+      "longitude": 21.376605,
+      "aspect": 99,
+      "exposureHalfAngle": 69
+    },
+    {
+      "id": "kleisoura-aetofolia",
+      "area": "Κλεισούρα",
+      "name": "Αετοφωλιά",
+      "latitude": 38.50808,
+      "longitude": 21.379437,
+      "aspect": 252,
+      "kind": "Οι διαδρομές δεν σκαρφαλώνονται (φωλιές)",
+      "exposureHalfAngle": 78
+    },
+    {
+      "id": "kleisoura-monachikos",
+      "area": "Κλεισούρα",
+      "name": "Μοναχικός καβαλάρης",
+      "latitude": 38.497769,
+      "longitude": 21.365663,
+      "aspect": 270
+    },
+    {
+      "id": "portes-upper-left",
+      "area": "Πόρτες (Νεραϊδότρυπα)",
+      "name": "Τοίχος πάνω αριστερά",
+      "latitude": 37.939565,
+      "longitude": 21.575528,
+      "aspect": 90,
+      "exposureHalfAngle": 84
+    },
+    {
+      "id": "portes-left-trad",
+      "area": "Πόρτες (Νεραϊδότρυπα)",
+      "name": "Τοίχος αριστερά - παραδοσιακές",
+      "latitude": 37.939874,
+      "longitude": 21.575625,
+      "aspect": 169,
+      "exposureHalfAngle": 89
+    },
+    {
+      "id": "portes-left",
+      "area": "Πόρτες (Νεραϊδότρυπα)",
+      "name": "Τοίχος αριστερά - κάτω δεξιά κομμάτι",
+      "latitude": 37.939891,
+      "longitude": 21.575872,
+      "aspect": 180,
+      "rainExposure": 0.7
+    },
+    {
+      "id": "portes-right",
+      "area": "Πόρτες (Νεραϊδότρυπα)",
+      "name": "Τοίχος δεξιά",
+      "latitude": 37.939535,
+      "longitude": 21.575904,
+      "aspect": 286,
+      "rainExposure": 0.7,
+      "exposureHalfAngle": 90
+    }
+  ]
+}
