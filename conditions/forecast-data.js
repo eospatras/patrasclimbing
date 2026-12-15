@@ -30,7 +30,9 @@
     return azimuth.toFixed(1);
   }
 
-  // server/forecasts.php builds the same address (forecast_url): change the two together.
+  // The address is also the key of each forecast in forecasts.json
+  // (server/forecasts-cache.mjs uses this same function), so a page finds a
+  // published forecast only for exactly the request it would make.
   function forecastUrl(site) {
     const params = new URLSearchParams({
       latitude: site.latitude,

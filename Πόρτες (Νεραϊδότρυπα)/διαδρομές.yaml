@@ -1,0 +1,82 @@
+# Διαδρομές: Πόρτες (Νεραϊδότρυπα). Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
+
+portes_pano_aristera:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: Φάρος, grade: VI+, length: 40μ, opened_by: Καγιαυτάκης (trad)}
+    - {number: "2.", name: Κέρβερος, grade: 5b, length: 20μ, opened_by: Καγιαυτάκης}
+    - {number: "3.", name: Δηλητήριο, grade: 5b, length: 25μ, opened_by: Καγιαυτάκης}
+    - {number: "4.", name: Απόγνωση, grade: 6b+, length: 27μ, opened_by: Καγιαυτάκης}
+    - {number: "5.", name: Ονειροπαγίδα, grade: 6a, length: 30μ, opened_by: Καγιαυτάκης}
+    - {number: "6.", name: Λιγοψυχία, grade: 6b, length: 36μ, opened_by: Καγιαυτάκης}
+    - {number: "7.", name: Βαρύσνικοφ, grade: VI+, length: 35μ, opened_by: Καγιαυτάκης (trad)}
+
+portes_aristera_trad:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - number: "1."
+      name: Kαρυοθραύστης
+      grade: VII-
+      length: "?"
+      opened_by: Τορέλλι
+      pitches:
+        - {name: 2η σχοινιά, grade: IX-, length: "?", opened_by: Τορέλλι}
+    - number: "2."
+      name: Kαρμανιόλα
+      grade: VIII-
+      length: "?"
+      opened_by: Τορέλλι
+      pitches:
+        - {name: 2η σχοινιά, grade: VIII+, length: "?", opened_by: Τορέλλι}
+    - number: "3."
+      name: Oσμή θανάτου
+      grade: project
+      length: "?"
+      opened_by: Τορέλλι
+      pitches:
+        - {name: 2η σχοινιά, grade: VIII+, length: "?", opened_by: Τορέλλι}
+    - number: "4."
+      name: Σκοταδόψυχος
+      grade: (ασφ. 0/0/6/2)
+      pitches:
+        - {name: 1η σχοινιά, grade: IV, length: 35μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: VIII-, length: 40μ, opened_by: Τορέλλι}
+        - {name: 3η σχοινιά, grade: VII(6A1), length: 40μ, opened_by: Τορέλλι}
+        - {name: 4η σχοινιά, grade: VIII-, length: 40μ, opened_by: Τορέλλι}
+    - number: "5."
+      name: Πυριφλεγέθων
+      grade: IV
+      length: "?"
+      opened_by: Τορέλλι
+      pitches:
+        - {name: 2η σχοινιά, grade: IX-, length: "?", opened_by: Τορέλλι}
+    - number: "6."
+      name: Αλητεία
+      grade: VI
+      length: "?"
+      opened_by: Τορέλλι
+      pitches:
+        - {name: 2η σχοινιά, grade: VIII+, length: "?", opened_by: Τορέλλι}
+        - {name: 3η σχοινιά, grade: VI-, length: "?", opened_by: Τορέλλι}
+
+portes_aristera:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: Μελλοθάνατοι, grade: 7b+, length: 15μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Ζόμπι, grade: "7b(?)", length: 15μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Φωτοφοβία, grade: 8b, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "4.", name: "?", grade: "??", length: 40μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Χτικιό, grade: ημιτελής, opened_by: Θανόπουλος}
+
+portes_dexia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: Enter the Dragon, grade: 7c, length: 30μ, opened_by: Θανόπουλος}
+    - {number: 2α., name: "Μικρός Άδης (?)", grade: 7c+, length: 25μ, opened_by: Τορέλλι}
+    - {number: 2β., name: Άδης, grade: 8a+, length: 40μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Έρεβος, grade: 8a, length: 40μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Ζώνη του Λυκόφωτος, grade: 8b, length: 45μ, opened_by: Θανόπουλος}
+    - {number: "5.", name: Τροχιά διαφυγής, grade: 8a, length: 36μ, opened_by: Θανόπουλος}
+    - {number: "6.", name: "?", grade: 7c+, length: 33μ, opened_by: Θανόπουλος}
+    - {number: "7.", name: Γολιάθ - 1ο ρελέ, grade: 6c+, length: 15μ, opened_by: Θανόπουλος}
+    - {number: 7β., name: Γολιάθ, grade: 7c, length: 33μ, opened_by: Τορέλλι}

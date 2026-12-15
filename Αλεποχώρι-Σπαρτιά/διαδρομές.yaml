@@ -1,0 +1,163 @@
+# Διαδρομές: Αλεποχώρι-Σπαρτιά. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
+
+alepochori_spilia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  routes:
+    - {number: "1.", name: Η χειρότερη, grade: 7a+, length: 30μ, opened_by: Ποταμούσης}
+    - {number: "2.", name: Βασιλιάς της σκόνης, grade: 6c/6c+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Δαίμονας, grade: 8a/8a+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Σαμψών, grade: 8a+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Βρυκόλακας, grade: 8a, length: 20μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Ψόφιο αρνί, grade: 8a+, length: 25μ, opened_by: Τορέλλι}
+
+alepochori_alpeos:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  routes:
+    - {number: "1.", name: Πρίσμα, grade: 6a, length: 20μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Εσπρεσίλακας, grade: 6a+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Κόμπρα, grade: 6c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Χιμπατζής, grade: 7b, length: 25μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Ψοφίμι, grade: 7b+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Στήλη άλατος, grade: 7a+, length: 28μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Αλπεός, grade: 7c+, length: 28μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Ηρακλής, grade: 7b+, length: 28μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Ερυμάνθιος κάπρος, grade: 7a+, length: 28μ, opened_by: Τορέλλι}
+    - {number: "10.", name: Σαύρα, grade: 6c+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Πύθωνας, grade: 7c, length: 25μ, opened_by: Τορέλλι}
+    - {number: "12.", name: Πρεμιέρα, grade: 7a+, length: 25μ, opened_by: Ξ. Παλιός}
+
+alepochori_dytiko_kato:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  widths: [3, 21, 6, 3, 19]
+  routes:
+    - {number: "1.", name: Οργόνη, grade: 7c, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "2.", name: The Final Papar, grade: 6b+, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "3.", name: Φεγγαρόπετρα, grade: 6c+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Τραγοπόδαρος, grade: 6c+, length: 22μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Λύτρωση, grade: 7c, length: 28μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Λείψανο, grade: 7c, length: 28μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Σταχτερή, grade: 7b+/7c, length: 28μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Σβαρνίστρα, grade: 7a+/7b, length: 30μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Ερμής, grade: 7c, length: 28μ, opened_by: Τορέλλι}
+    - {number: "10.", name: Χρυσαφένια, grade: 7c+, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "11.", name: Χρυσαλλίδα, grade: 8a, length: 30μ, opened_by: Τορέλλι}
+    - {number: "12.", name: Turbo booster, grade: 7c+, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Σταλακτιτική συνουσία, grade: 7c, length: 30μ, opened_by: Τορέλλι}
+    - {number: "14.", name: Πορνoγκραφί, grade: 7c+, length: 35μ, opened_by: Τορέλλι}
+    - {number: "15.", name: Παίξε γέλασε, grade: 7b+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "16.", name: Στύγα, grade: 8a, length: 12μ, opened_by: Τορέλλι}
+    - {number: "17.", name: Βεελζεβούλ, grade: 7b+, length: 12μ, opened_by: Θανόπουλος}
+    - {number: "18.", name: Πιθηκάνθρωπος, grade: 7b+, length: 15μ, opened_by: Θανόπουλος}
+    - {number: "19.", name: Αίθων, grade: 7b+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "20.", name: Prohibition, grade: 7c+, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "21.", name: Τεθρέας, grade: 7c+, length: 40μ, opened_by: Τορέλλι}
+    - {grade: 7c, length: 37μ, opened_by: Θανόπουλος}
+    - {number: "22.", name: Αγριώπη, grade: 7a+/7b, length: 15μ, opened_by: Τορέλλι}
+    - {number: "23.", name: Γκουρού, grade: 8a+, length: 13μ, opened_by: Τορέλλι}
+    - {number: "24.", name: Σκνίπα, grade: 8a, length: 13μ, opened_by: Τορέλλι}
+    - {number: "25.", name: Σκούμπυ Ντου, grade: 7c+, length: 13μ, opened_by: Τορέλλι}
+    - {number: "26.", name: Μαραμπού, grade: "?", length: 13μ, opened_by: Θανόπουλος}
+    - {number: "27.", name: Νυφίτσα, grade: 7b+, length: 10μ, opened_by: Τορέλλι}
+    - {number: "28.", name: Κουκουρούκου, grade: 8a+, length: 10μ, opened_by: "Τορέλλι, Θανόπουλος"}
+    - {number: "29.", name: Αστραπή, grade: 7c/+, length: 10μ, opened_by: Τορέλλι}
+    - number: "30."
+      name: Βίτσιο
+      length: 40μ
+      pitches:
+        - {name: 1η σχοινιά, grade: 6a+, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: 6c, opened_by: Τορέλλι}
+    - number: "31."
+      name: Μάρκο Πόλο
+      length: 35μ
+      pitches:
+        - {name: 1η σχοινιά, grade: 6a, opened_by: Θανόπουλος}
+        - {name: 2η σχοινιά, grade: 7a, opened_by: Θανόπουλος}
+    - number: "32."
+      name: Φωλιά του αετού
+      length: 60μ
+      pitches:
+        - {name: 1η σχοινιά, grade: 6a+, opened_by: Θανόπουλος}
+        - {name: 2η σχοινιά, grade: 6b, opened_by: Θανόπουλος}
+        - {name: 3η σχοινιά, grade: 6c, opened_by: Θανόπουλος}
+    - {number: "33.", name: Super mini, grade: 7a+, length: 12μ, opened_by: Θανόπουλος}
+    - {number: "34.", name: Μέγας Αλέξανδρος, grade: "?", opened_by: Θανόπουλος}
+
+alepochori_dytiko_pano:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  widths: [3, 25, 6, 3, 18]
+  routes:
+    - {number: "1.", name: Μαύρη μαγεία, grade: 7c, length: 20μ}
+    - {number: "2.", name: Πίσσα και Πούπουλα, grade: 7b+, length: 30μ, opened_by: Θανόπουλος/Τορέλλι}
+    - {number: "3.", name: Belladona, grade: 7b, length: 35μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Yerba Mate, grade: 7c, length: 35μ, opened_by: Σωτηρόπουλος}
+    - {number: "5.", name: Marijuana, grade: 8a, length: 35μ, opened_by: Σωτηρόπουλος}
+    - {number: "6.", name: Crataegus, grade: 7c+, length: 30μ, opened_by: Σωτηρόπουλος}
+    - {number: "7.", name: Marijuana στοπ, grade: 7b+, length: 35μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Πρότζεκτ, length: 35μ, opened_by: Σωτηρόπουλος}
+    - {number: "9.", name: Πάνας, grade: 7c+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "10.", name: Θείο τραγί, grade: 7a+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Μανδραγόρας, grade: 7b+, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "12.", name: "Γυναίκα, μπικίνι, τραγικό", grade: 7b, length: 35μ, opened_by: Τορέλλι}
+    - {number: "13.", name: Φλωμίς, grade: 7b, length: 25μ, opened_by: Τορέλλι}
+
+alepochori_anatoliko_dexia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  widths: [3, 29, 6, 3, 22]
+  routes:
+    - {number: "1.", name: Κοντή, grade: 7a+, length: 10μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Αγρια μέντα, grade: 7c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Προδότης, grade: 7c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Δέρμα φιδιού, grade: 7a+/b, length: 22μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Μητσόγκονας, grade: 6b, length: 20μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Αρχιεπίσκοπος, grade: 6b+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Σακοράφα, grade: 6b, length: 15μ, opened_by: Τορέλλι}
+    - {number: "8.", name: "?", grade: 6c, length: 20μ, opened_by: Καρύμπαλης}
+    - {number: "9.", name: Γής μαδιάμ, grade: 6a, length: 20μ, opened_by: Φραγκουλιας/Καρύμπαλης}
+    - {number: "10.", name: Ούρτ!, grade: 6b+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Πυθαγόρειο Θεώρημα, grade: 6b+, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "12.", name: Λεπιδόπτερα, grade: 7c+/8a, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Εxtremista, grade: 7c+/8a, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "14.", name: Born slippy, grade: 7b, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "15.", name: Αραχνοπόδαρος, grade: 6c+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "16.", name: Μπαρμπα-Ντίνος, grade: 7a, length: 20μ, opened_by: Θανόπουλος}
+    - {number: "17.", name: Καλή θέα, grade: 6a+, length: 20μ, opened_by: Πιλάλης}
+    - {number: "18.", name: Cuore Sportivo, grade: 6a+, length: 20μ, opened_by: Κινατίδης}
+    - {number: "19.", name: Βελονισμός, grade: 5c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "20.", name: Βελονοθήκη, grade: 6a+, length: 15μ, opened_by: Τορέλλι}
+    - {number: "21.", name: Βελονοφοβία, grade: 6a, length: 15μ, opened_by: Τορέλλι}
+    - {number: "22.", name: Τσίμπημα, grade: 5c, length: 15μ, opened_by: Τορέλλι}
+    - {number: "23.", name: Δάγκωμα, grade: 5c, length: 15μ, opened_by: Τορέλλι}
+    - {number: "24.", name: Η ψηλή, grade: 6c+, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "25.", name: Ο ψηλέας με το ακούρευτο μαλί, grade: 6b+, length: 30μ, opened_by: Τορέλλι}
+
+alepochori_anatoliko_aristera:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  routes:
+    - {number: "1.", name: Νεκροθάφτης, grade: 7a+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Μαγκούφης, grade: 6a+, length: 20μ, opened_by: Τορέλλι}
+    - {number: "3.", name: Σαπίλα, grade: 6b+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Ο κουμπάρος, grade: 6a, length: 25μ, opened_by: Τορέλλι}
+    - {number: "5.", name: Κοκκαλιάρης, grade: 5c, length: 25μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Mr. Bean, grade: 6b, length: 20μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Ροχάλα, grade: 6a, length: 20μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Τρύπα, grade: 6c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Βραχοτσοπανάκος, grade: 6b, length: 25μ, opened_by: Τορέλλι}
+    - {number: "10.", name: Γορίλας, grade: 5b, length: 18μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Φάντασμα, grade: 6a, length: 18μ, opened_by: Τορέλλι}
+    - {number: "12.", name: Νάνος, grade: 5c, length: 18μ, opened_by: Τορέλλι}
+    - {number: "13.", name: Σχισμή του κισσού, grade: 6a, length: 25μ}
+
+spartia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από]
+  routes:
+    - {number: "1.", name: "?"}
+    - {number: "2.", name: Μικρός σκορπιός, grade: 6c+}
+    - {number: "3.", name: Κουκουβάγια, grade: 7c}
+    - {number: "4.", name: Καλικάντζαρος, grade: 7a+}
+    - {number: "5.", name: Κάμπια, grade: 8b}
+    - {number: "6.", name: Κοράκι, grade: 8a}
+    - {number: "7.", name: Γύπας, grade: 8b}
+    - {number: "8.", name: Κόνδορας, grade: "8a+(?)"}
+    - {number: "9.", name: Πραξικόπημα, grade: 7c/7c+}
+    - {number: "10.", name: Έκτη αίσθηση, grade: 7b+}
+    - {number: "11.", name: Σκυλοδόντης, grade: 7b}

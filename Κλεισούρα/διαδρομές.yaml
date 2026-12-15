@@ -1,0 +1,86 @@
+# Διαδρομές: Κλεισούρα. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
+
+kleisoura_kyrio:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  widths: [1, 1, 1, 1, 1]
+  routes:
+    - {number: "1.", name: Interstellar, grade: 8a+, length: 33μ, opened_by: Θανόπουλος}
+    - {number: 1x., name: Interstellar Overdrive, grade: 8b, length: 45μ, opened_by: Θανόπουλος}
+    - {number: "2.", name: Klingon, grade: 6c+/7a, length: 20μ, opened_by: Θανόπουλος}
+    - {number: 2x., name: Starship Enterprise, grade: 8b, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "3.", name: Space Invaders, grade: 8b, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "4.", name: Crystal Method, grade: 7a+, length: 17μ, opened_by: Λάππας}
+    - {number: 4x., name: Crystallization, grade: 8b, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "5.", name: Space Cake, grade: 8a, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "6.", name: Dip samou nara, grade: 6b+, length: 20μ, opened_by: Λάππας}
+    - {number: "7.", name: Pina Colara, grade: 6b, length: 20μ, opened_by: Λάππας}
+    - {number: "8.", name: Πτυχιούχος, grade: 6c, length: 23μ, opened_by: Τορέλλι}
+    - {number: 8x., name: Στεγόσαυρος, grade: 8a, length: +10μ, opened_by: Θανόπουλος}
+    - {number: 8xx., name: Στεγόσαυρος Rex, grade: 8c, length: +10μ, opened_by: Θανόπουλος}
+    - {number: 8xxx., name: Αγράμματος, grade: 7a+, length: 22μ, opened_by: Λάππας}
+    - {number: "9.", name: G-spotting, grade: 7b+, opened_by: Θανόπουλος}
+    - {number: "10.", name: Colonette rider, grade: 6b, opened_by: Λάππας}
+    - {number: "11.", name: "Κόμπρα (?)", grade: "--", length: "--", opened_by: Τορέλλι}
+    - {number: 12a., name: Armadillo, grade: 7a, length: 22μ, opened_by: [Λάππας, Θανόπουλος]}
+    - {number: 12b., name: Μέλας ζωμός, grade: 7b+/c, length: 22μ, opened_by: Θανόπουλος}
+    - {number: 12c., name: Αρχιτούθις, grade: 8a/+, length: +25μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Σεξάρτηση, grade: 6c+, length: 20μ, opened_by: Λάππας}
+    - {number: 13x., name: Planet Arrakis, grade: 7c+, length: 40μ, opened_by: Θανόπουλος}
+    - {number: "14.", name: Via del Popolo, grade: 6b+, length: 20μ, opened_by: Θανόπουλος}
+    - {number: ..., name: Via del Kokalo, grade: 6a+, length: 20μ, opened_by: Λάππας}
+    - {number: 14x., name: Illuminatus, grade: 8b+, length: +20μ, opened_by: Θανόπουλος}
+    - {number: 14xx., name: (to be continued), grade: ++}
+    - {number: "15.", name: Φαλακροdeamon, grade: 8b+, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "16.", name: Yellow submarine, grade: 7b, length: 17μ, opened_by: Θανόπουλος}
+    - {number: 16x., name: Ride the black snake, grade: 8b, length: +15m, opened_by: Θανόπουλος}
+    - {number: "17.", name: Και ο zoro ζορίζεται, grade: 7b+, length: 17μ, opened_by: Λάππας}
+    - {number: 17x., name: "?", grade: "?", length: +15μ, opened_by: Λάππας}
+    - {number: "18.", name: Πιτς φυτίλι, grade: 7c, length: 25μ, opened_by: Λάππας}
+    - {number: "19.", name: Χαραμαδόμπεης, grade: IX, length: 25μ, opened_by: Τορέλλι}
+    - {number: "20.", name: "??", grade: 7b, length: 20μ, opened_by: Θανόπουλος}
+    - {number: 20x., name: "??", grade: "+?", opened_by: Θανόπουλος}
+    - {number: "21.", name: Γλυκιά ηδονή, grade: 8a+, length: 15μ, opened_by: Τορέλλι}
+    - {number: "22.", name: Πιστολέρο, grade: 8b, length: 28μ, opened_by: Θανόπουλος}
+    - {number: "23.", name: Ωχρά σπειροχαίτη, grade: 8a/+, length: 32μ, opened_by: Θανόπουλος}
+    - {number: 23x., name: Σύφιλη, grade: 7c, length: 32μ, opened_by: Θανόπουλος}
+    - {number: "24.", name: Cocodrila, grade: 7a, length: 26μ, opened_by: Θανόπουλος}
+    - {number: 24x., name: Cocodrillo Grande, grade: 7b, length: 34μ, opened_by: Θανόπουλος}
+    - {number: "25.", name: Rezous αρνητικό, grade: 8a+/8b, length: 32μ, opened_by: Τορέλλι}
+    - {number: "26.", name: Κάφρομαν, grade: 8b/+, length: 33μ, opened_by: Θανόπουλος}
+    - {number: "27.", name: Η ρίζα του Κακού, grade: 8b, length: 30μ, opened_by: Θανόπουλος}
+    - {number: 27x., name: To Κακό, grade: (8c++), length: 33μ, opened_by: Θανόπουλος}
+    - {number: "28.", name: Σεμινάριο, grade: "?", length: 25μ, opened_by: Τορέλλι}
+    - {number: "29.", name: Space Oddity, grade: project, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "30.", name: Double Penetration, grade: 8a, length: 25μ, opened_by: Θανόπουλος}
+    - {number: 30x., name: Gang Bang, grade: 8c, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "31.", name: Kid Loco, grade: 7a, length: 15μ, opened_by: Θανόπουλος}
+    - {number: 31x., name: Hombre-Solo, grade: 7c+/8a, length: 22μ, opened_by: Θανόπουλος}
+    - {number: 31xx., name: Hombre Loco, grade: 8a+/8b, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "32.", name: Γουρουνομπέης, grade: 8b/8b+, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "33.", name: Dr. Pinch & Mr. Hook, grade: "??", length: 25μ, opened_by: Θανόπουλος}
+    - {number: "34.", name: Αιματορουφήχτρα, grade: 8b, length: 27μ, opened_by: Τορέλλι}
+    - {number: "35.", name: Τον έλεγαν Τανάλια, grade: "(8c/+?)", length: 28μ, opened_by: Θανόπουλος}
+    - {number: "36.", name: "Αιμόπτυση(?)", grade: "(8b?)", length: 26μ, opened_by: Τορέλλι}
+    - {number: "37.", name: "?", grade: "8a?", length: 20m, opened_by: Τορέλλι}
+
+kleisoura_austriakon:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: "?", grade: 7a+, length: 35μ}
+    - {number: "2.", name: "?", grade: "8b(?)", length: 35μ}
+    - {number: "3.", name: "?", grade: "7c(?)"}
+    - {number: "4.", name: "?"}
+    - {number: "5.", name: "?"}
+
+kleisoura_aetofolia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: Σχισμή, grade: VII+, opened_by: Τορέλλι}
+    - {number: "2.", name: Κάθοδος, grade: 7c, opened_by: Τορέλλι}
+    - {number: "3.", name: Βόας, grade: 8a, opened_by: Τορέλλι}
+    - {number: "4.", name: (…), grade: 7c+, opened_by: Τορέλλι}
+
+kleisoura_monaxikos_kavalaris:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Χαράκτης]
+  routes:
+    - {number: "1.", name: Μοναχικός καβαλάρης, grade: "7c(?)", opened_by: Θανόπουλος}

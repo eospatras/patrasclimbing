@@ -1,4 +1,5 @@
 filters:
+- filters/routes.lua
 - pandoc-xnos
 - pandoc-plot
 

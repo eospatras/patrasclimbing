@@ -8,9 +8,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Αναρριχητικός Οδηγός Πάτρας" />
   <link rel="icon" type="image/x-icon" href="favicon.ico" />
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
   <link rel="icon" type="image/png" sizes="512x512" href="favicon.png" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="apple-touch-icon" href="icon-180.png" />
+  <link rel="canonical" href="https://patrasclimbing.eospatras.gr/" />
 $for(author-meta)$
   <meta name="author" content="$author-meta$" />
 $endfor$
@@ -23,6 +26,19 @@ $endif$
 $if(description-meta)$
   <meta name="description" content="$description-meta$" />
 $endif$
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="el_GR" />
+  <meta property="og:site_name" content="Αναρριχητικός Οδηγός Πάτρας" />
+  <meta property="og:title" content="$title$" />
+  <meta property="og:url" content="https://patrasclimbing.eospatras.gr/" />
+$if(description-meta)$
+  <meta property="og:description" content="$description-meta$" />
+  <meta name="twitter:description" content="$description-meta$" />
+$endif$
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="$title$" />
+  <meta property="og:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
+  <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
   <title>$if(title-prefix)$$title-prefix$ – $endif$$pagetitle$</title>
 $for(css)$
   <link rel="stylesheet" href="$css$" />
@@ -39,27 +55,113 @@ $for(include-before)$
 $include-before$
 $endfor$
 <script>
-window.addEventListener('scroll', function() {
-  var hash;
-  var sections = document.querySelectorAll('[data-number]');
-  for (var i = 0; i < sections.length; i++) {
-    var section = sections[i];
-    if (section.getBoundingClientRect().top < window.innerHeight / 2) {
-      hash = '#' + section.id;
+(function() {
+  function initializeSectionIndicator() {
+    var currentSection = document.getElementById('current-section');
+    var sections = Array.prototype.slice.call(document.querySelectorAll('main h2[data-number]'));
+    var areas = Array.prototype.slice.call(document.querySelectorAll('main h1[data-number]'));
+    var areaLabel = document.getElementById('current-area');
+    var sectionLabel = document.getElementById('current-sector');
+    var toc = document.querySelector('nav[role="doc-toc"]');
+    var tocButton = document.getElementById('sticky-toc-button');
+    var homeButton = document.getElementById('sticky-home-button');
+    var links = document.querySelectorAll('nav#TOC a');
+
+    if (!currentSection || !sections.length) {
+      return;
     }
-  }
-  if (hash) {
-    var links = document.querySelectorAll('a');
-    for (var i = 0; i < links.length; i++) {
-      var link = links[i];
-      if (link.getAttribute('href') === hash) {
-        link.classList.add('current');
-      } else {
-        link.classList.remove('current');
+
+    function updateCurrentSection() {
+      var activeSection = sections[0];
+      var threshold = 72;
+
+      sections.forEach(function(section) {
+        if (section.getBoundingClientRect().top <= threshold) {
+          activeSection = section;
+        }
+      });
+
+      function headingText(element) {
+        var heading = element.cloneNode(true);
+        var number = heading.querySelector('.header-section-number');
+        if (number) {
+          number.remove();
+        }
+        return heading.textContent.trim();
       }
+
+      var activeArea = areas[0];
+      areas.forEach(function(area) {
+        if (area.compareDocumentPosition(activeSection) & Node.DOCUMENT_POSITION_FOLLOWING) {
+          activeArea = area;
+        }
+      });
+      areaLabel.textContent = activeArea ? headingText(activeArea) : '';
+      sectionLabel.textContent = headingText(activeSection);
+      currentSection.classList.toggle('is-visible', currentSection.getBoundingClientRect().top <= 0);
+
+      links.forEach(function(link) {
+        var isCurrent = link.getAttribute('href') === '#' + activeSection.id;
+        link.classList.toggle('current', isCurrent);
+        if (isCurrent) {
+          link.setAttribute('aria-current', 'location');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
     }
+
+    window.addEventListener('scroll', updateCurrentSection, { passive: true });
+    window.addEventListener('resize', updateCurrentSection);
+
+    function setTocOpen(isOpen) {
+      if (!toc || !tocButton) {
+        return;
+      }
+      toc.classList.toggle('is-open', isOpen);
+      tocButton.setAttribute('aria-expanded', String(isOpen));
+      tocButton.setAttribute('aria-label', isOpen ? 'Κλείσιμο περιεχομένων' : 'Άνοιγμα περιεχομένων');
+      tocButton.textContent = isOpen ? '×' : '☰';
+    }
+
+    if (tocButton && toc) {
+      tocButton.addEventListener('click', function() {
+        setTocOpen(!toc.classList.contains('is-open'));
+      });
+    }
+    if (homeButton) {
+      homeButton.addEventListener('click', function() {
+        setTocOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+    if (toc) {
+      toc.addEventListener('click', function(event) {
+        if (event.target.closest('a')) {
+          setTocOpen(false);
+        }
+      });
+    }
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        setTocOpen(false);
+      }
+    });
+    document.addEventListener('click', function(event) {
+      if (toc && toc.classList.contains('is-open') && !toc.contains(event.target) && !currentSection.contains(event.target)) {
+        setTocOpen(false);
+      }
+    });
+
+    updateCurrentSection();
   }
-});
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initializeSectionIndicator);
+  } else {
+    initializeSectionIndicator();
+  }
+})();
 </script>
 <header>
 <h1 class="title">$title$</h1>
@@ -89,6 +191,7 @@ $if(toc)$
   $if(return-url)$
   <a href="$return-url$">$if(return-text)$$return-text$$else$← Return$endif$</a><br>
   $endif$
+  <a class="toc-conditions" href="conditions/">Συνθήκες αναρρίχησης: πρόγνωση για κάθε πεδίο →</a>
   <strong>Περιεχόμενα</strong><label for="contents">⊕</label>
   <input type="checkbox" id="contents">
   $table-of-contents$
@@ -96,6 +199,14 @@ $if(toc)$
 $endif$
 
 <main>
+<div id="current-section" aria-live="polite" aria-atomic="true">
+  <button type="button" id="sticky-home-button" aria-label="Μετάβαση στην αρχή" title="Μετάβαση στην αρχή">⌂</button>
+  <button type="button" id="sticky-toc-button" aria-label="Άνοιγμα περιεχομένων" aria-expanded="false" aria-controls="$idprefix$TOC" title="Περιεχόμενα">☰</button>
+  <span class="sticky-heading-labels">
+    <span id="current-area"></span>
+    <span id="current-sector"></span>
+  </span>
+</div>
 $body$
 </main>
 
@@ -121,82 +232,6 @@ $endif$
 $for(include-after)$
 $include-after$
 $endfor$
-<script>
-const offlineStatus = document.getElementById('offline-status');
-
-function sendOfflineMessage(worker, message) {
-  return new Promise(function(resolve, reject) {
-    const channel = new MessageChannel();
-    const timeout = window.setTimeout(function() {
-      channel.port1.close();
-      reject(new Error('Offline request timed out.'));
-    }, 120000);
-
-    channel.port1.onmessage = function(event) {
-      window.clearTimeout(timeout);
-      channel.port1.close();
-      resolve(event.data);
-    };
-    worker.postMessage(message, [channel.port2]);
-  });
-}
-
-function waitForActiveWorker(registration) {
-  const worker = registration.installing || registration.waiting;
-  if (!worker) {
-    return Promise.resolve(registration.active);
-  }
-  if (worker.state === 'activated') {
-    return Promise.resolve(worker);
-  }
-
-  return new Promise(function(resolve, reject) {
-    let settled = false;
-    function settle() {
-      if (settled) {
-        return;
-      }
-      if (worker.state === 'activated') {
-        settled = true;
-        resolve(worker);
-      } else if (worker.state === 'redundant') {
-        settled = true;
-        reject(new Error('The service worker update was replaced.'));
-      }
-    }
-
-    worker.addEventListener('statechange', settle);
-    settle();
-  });
-}
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', function() {
-    navigator.serviceWorker.register('./service-worker.js')
-      .then(function(registration) {
-        return navigator.serviceWorker.ready.then(function(readyRegistration) {
-          return waitForActiveWorker(readyRegistration || registration);
-        });
-      })
-      .then(function(worker) {
-        if (!worker) {
-          throw new Error('No active service worker.');
-        }
-        return sendOfflineMessage(worker, { type: 'CHECK_OFFLINE_VERSION' });
-      })
-      .then(function(state) {
-        if (state.updated) {
-          offlineStatus.textContent = 'Ο οδηγός ενημερώθηκε για χρήση εκτός σύνδεσης.';
-          offlineStatus.hidden = false;
-          window.setTimeout(function() { offlineStatus.hidden = true; }, 6000);
-        }
-      })
-      .catch(function() {
-        offlineStatus.textContent = 'Δεν ήταν δυνατή η αποθήκευση του οδηγού για χρήση εκτός σύνδεσης.';
-        offlineStatus.hidden = false;
-      });
-  });
-}
-</script>
+<script src="offline.js"></script>
 </body>
 </html>

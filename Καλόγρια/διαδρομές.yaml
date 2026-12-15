@@ -1,0 +1,252 @@
+# Διαδρομές: Καλόγρια. Τους πίνακες του οδηγού τους φτιάχνει το filters/routes.lua.
+
+kalogria_meg_toixos:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Ρωγμή, grade: VIII, length: 28μ, opened_by: Τορέλλι, notes: Χαρακτηριστική σχισμή χεριού. Στα δεξιά της υπάρχει σχοινί περασμένο σε σταλακτιτικό διαμπερές}
+    - number: "2."
+      name: Ανώνυμη
+      pitches:
+        - {name: 1η σχοινιά, grade: VII+, length: 25μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: VII+, length: 35μ, opened_by: Τορέλλι}
+    - number: "3."
+      name: Καρούμπαλος
+      pitches:
+        - {name: 1η σχοινιά, grade: VI-, length: 25μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: VI+, length: 35μ, opened_by: Τορέλλι}
+    - {number: "4.", name: Άτλαντας, grade: 7a/+, length: 40μ, opened_by: Τορέλλι}
+    - number: "5."
+      name: Αίολος
+      pitches:
+        - {name: 1η σχοινιά, grade: 7a, length: 35μ, opened_by: Τορέλλι, notes: Προσοχή στην προσέγγιση της 2ης ασφάλειας}
+        - {name: 2η σχοινιά, grade: 7c+, length: 35μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Ασκός του Αιόλου, grade: 7c, length: 35μ, opened_by: Τορέλλι}
+    - number: "7."
+      name: Σίσυφος
+      length: 60μ
+      pitches:
+        - {name: 1η σχοινιά, grade: 7b, length: 30μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: 7c, length: 30μ, opened_by: Τορέλλι, notes: "Κινείται διαγώνια δεξιά, στη χαρακτηριστική γραμμή."}
+    - number: "8."
+      name: Αυγό του φιδιού
+      length: 50μ
+      opened_by: rebolted
+      pitches:
+        - {name: 1η σχοινιά, grade: 6a, opened_by: Θανόπουλος}
+        - {name: 2η σχοινιά, grade: 7b+, opened_by: Θανόπουλος}
+    - {number: "9.", name: Λευκή μαγεία, grade: 8a+, length: 35μ, opened_by: Θανόπουλος, notes: "2η σχοινιά, με πρόσβαση από Περσεφόνη σκαρφαλώνεται και σε μια 70μ.  rebolted"}
+    - number: "10."
+      name: Περσεφόνη
+      pitches:
+        - {name: 1η σχοινιά, grade: VI-, length: 35μ, opened_by: Θανόπουλος, notes: "Εχουν μπει πλακέτες μετά το άνοιγμα, δεν έχει ανανεωθεί."}
+        - {name: 2η σχοινιά, grade: VII+, length: 35μ, opened_by: Θανόπουλος}
+    - {number: "11.", name: Πυθέας, grade: VIII, length: 25μ, opened_by: Τορέλλι}
+    - {number: "12.", name: Ποσειδώνας, grade: 7b+, length: 35μ, opened_by: Θανόπουλος}
+    - number: "13."
+      name: Ήφαιστος
+      pitches:
+        - {name: 1η σχοινιά, grade: 7b+, length: 30μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: 7b, length: 30μ, opened_by: Τορέλλι}
+    - number: "14."
+      name: Φαραώ
+      pitches:
+        - {name: 1η σχοινιά, grade: VI-, length: 30μ, opened_by: "Μπουγιουκλού, Τορέλλι"}
+        - {name: 2η σχοινιά, grade: VI, length: 30μ, opened_by: "Μπουγιουκλού, Τορέλλι"}
+    - number: "15."
+      name: Σαλώμη
+      pitches:
+        - {name: 1η σχοινιά, grade: VI-, length: 30μ, opened_by: "Καραβέλας, Χατζηγεωργίου"}
+        - {name: 2η σχοινιά, grade: VI, length: 30μ, opened_by: "Καραβέλας, Χατζηγεωργίου"}
+    - number: "16."
+      name: Φέρετρο
+      length: 60μ
+      notes: Ξεκινάει δίπλα σε χαρακτηριστικό πεσμένο βράχο
+      pitches:
+        - {name: 1η σχοινιά, grade: V, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: VIII-, opened_by: Τορέλλι}
+
+kalogria_kentriko:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Συμπόσιο, grade: VI+, length: 60μ, opened_by: "Θεοδωρόπουλος, Mπουγιούκος"}
+    - number: "2."
+      name: Φέρετρο
+      length: 60μ
+      opened_by: (ασφ. 0/3)
+      pitches:
+        - {name: 1η σχοινιά, grade: V, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: VIII-, opened_by: Τορέλλι}
+    - number: "3."
+      name: Χλωμό φεγγάρι
+      length: 60μ
+      opened_by: (ασφ. 0/3)
+      pitches:
+        - {name: 1η σχοινιά, grade: V+, opened_by: "Τορέλλι, Θανόπουλος"}
+        - {name: 2η σχοινιά, grade: VII+, opened_by: "Τορέλλι, Θανόπουλος"}
+    - {number: "4.", name: Καραμέλα, grade: VII+, length: 50μ, opened_by: "Kαράβελας, Γιανακόπουλος"}
+    - {number: "5.", name: Έκλειψη, grade: IV+, length: 50μ, opened_by: "Τιτόπουλος, Μπουγιούκος, Καραβέλας"}
+    - {number: "6.", name: Λυκάνθρωπος, grade: VII+, length: 50μ, opened_by: "Τορέλλι, Σολιδάκης"}
+    - {number: "7.", name: Σεμινέ, grade: VI+, length: 50μ, opened_by: "Κορρές, Μπουγιούκος", notes: Η προφανής γραμμή}
+    - {number: "8.", name: Άραξε, grade: VI+, length: 60μ, opened_by: "Αλιγιάννης, Δήμου"}
+
+kalogria_galazio_oneiro:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Κουφάλα, grade: 7b+, length: 28μ, opened_by: Τορέλλι}
+    - {number: "2.", name: Οβελίξ, grade: VI, length: 35μ, opened_by: [Τορέλλι, Θανόπουλος]}
+    - {number: "3.", name: Μενίρ, grade: 5c, length: 20μ, opened_by: Τορέλλι, notes: "7 ασφ., κλειστό ρελέ"}
+    - {number: "4.", name: Αστερίξ, grade: VI+, length: 35μ, opened_by: [Τορέλλι, Θανόπουλος]}
+    - {name: "? (του Νώντα)", grade: 7a, length: 25μ, opened_by: Καρύμπαλης, notes: "6 ασφ., ανοιχτό ρελέ"}
+    - {number: "5.", name: Κοράλλι, grade: 8a, length: 18μ, opened_by: Τορέλλι}
+    - {name: Koyaanisqatsi, grade: 6b, length: 25μ, opened_by: Καρύμπαλης, notes: "9 ασφ., ανοιχτό ρελέ"}
+    - {number: "6.", name: Υδροχόος, grade: VII-, length: 30μ, opened_by: [Τορέλλι, Θανόπουλος], notes: ρελέ σε δέντρο}
+    - {number: "7.", name: Δαίδαλος, grade: VI+, length: 35μ, opened_by: Τορέλλι, notes: πιθανές έξτρα δυσκολίες λόγω αποικιών εντόμων που έχουν χτίσει φωλιές δεξιά της σχισμής}
+    - {number: "8.", name: Λούκυ Λουκ, grade: 6c+/7a, length: 35μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Λευκός Θάνατος, grade: 7c, length: 25μ, opened_by: [Τορέλλι, Θανόπουλος]}
+    - {number: "10.", name: Λευκός Κούνελος, grade: 8a/+, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "11.", name: Σταλακτίτης, grade: 7b+, length: 25μ, opened_by: [Τορέλλι, Θανόπουλος]}
+    - {number: "12.", name: Απέραντο Γαλάζιο, grade: 7b+, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Γαλάζιο Όνειρο, grade: 7b, length: 25μ, opened_by: Τορέλλι}
+    - {number: "14.", name: Κουφόβραση, grade: 7c, length: 25μ, opened_by: Τορέλλι}
+    - {number: "15.", name: Μπαομπάπ, grade: 6a+, length: 20μ, opened_by: Τορέλλι, notes: "5 ασφ., κλειστό ρελέ"}
+
+kalogria_panagia:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Άνευ όρων, grade: 7b+, length: 23μ, opened_by: Τορέλλι, notes: "7 πλακέτες,  rebolting '24"}
+    - {number: "2.", name: Ζωή εν τάφω, grade: 6c+, length: 26μ, opened_by: Τορέλλι, notes: "6 πλακέτες,  rebolting '24"}
+    - {number: "3.", name: Φρίκη, grade: VIII-, length: 27μ, opened_by: [Τορέλλι, Θανόπουλος], notes: σοβαρή λόγω και μέτριας ποιότητας βράχου}
+    - number: "4."
+      name: Ιεροσυλία
+      pitches:
+        - {name: 1η σχοινιά, grade: 7c+/8a, length: 15μ, opened_by: [Τορέλλι, Θανόπουλος], notes: rebolting '24}
+        - {name: 2η σχοινιά, grade: 7c/+, length: 35μ, opened_by: [Τορέλλι, Θανόπουλος], notes: rebolting παλιότερα}
+    - {number: "5.", name: Ιερά εξέταση, grade: 8a+, length: 33μ, opened_by: Θανόπουλος}
+    - {number: "6.", name: Aβάπτιστη, grade: "?", opened_by: Τορέλλι}
+    - number: "7."
+      name: Αιμοκάθαρση
+      pitches:
+        - {name: 1η σχοινιά, grade: 6a, length: 12μ, opened_by: Τορέλλι, notes: "3 ασφάλειες, rebolting '22"}
+        - {name: 2η σχοινιά, grade: 7c+, length: 35μ, opened_by: Τορέλλι, notes: rebolting '22}
+    - {number: "8.", name: Αιμοκάθαρση direct, grade: 8a, length: 35μ, opened_by: Τορέλλι, notes: rebolting '22}
+    - {number: "9.", name: Ταφόπλακα, grade: 7c+, length: 30μ, opened_by: [Τορέλλι, Θανόπουλος], notes: rebolting '18}
+    - {number: "10.", name: Ο χορός των νεκρών, grade: 8a, length: 25μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Μετά θάνατον, grade: 8a, length: 25μ, opened_by: Τορέλλι, notes: rebolting '18}
+    - {number: "12.", name: Βραχομανία, grade: 6c, length: 25μ, opened_by: Τορέλλι, notes: "Η αρχή είναι Run-out αλλά στα εύκολα κομμάτια μόνο. Rebolting '24, με αλλαγή του finale σε καθαρό βράχο πάνω αριστερά αντί για τη direct που οδηγεί πάνω από το πατάρι μέσα από ασταθές terrain."}
+    - {number: "13.", name: Ύαινα, grade: 6c+/7a, length: 17μ, opened_by: Θανόπουλος, notes: "6 ασφάλειες, rebolting '24"}
+
+kalogria_spilia_ton_teraton:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Μέδουσα, grade: 7b/+, length: 22μ, opened_by: Τορέλλι, notes: rebolting '26}
+    - {number: "2.", name: Κέρβερος, grade: 8a+, length: 20μ, opened_by: Τορέλλι, notes: λείπουν οι πλακέτες}
+    - {number: "3.", name: Σειρήνα, grade: 8b, length: 12μ, opened_by: Τορέλλι, notes: "rebolting '26, με το παλιό ρελέ"}
+    - {number: "4.", name: Σκύλλα, grade: "?", length: 12μ, opened_by: Τορέλλι, notes: λείπει η 1η πλακέτα. Χωρίς ελεύθερη επανάληψη}
+    - {number: "5.", name: Τυφών, grade: 7c+, length: 12μ, opened_by: Τορέλλι}
+    - {number: "6.", name: Χίμαιρα, grade: 7c+, length: 18μ, opened_by: Τορέλλι, notes: "rebolting '26, με το παλιό ρελέ"}
+    - {number: "7.", name: Αιγίς, grade: 7c+, length: 16μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Μέγαιρα, grade: 8a, length: 16μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Ερινύα, grade: 7b+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "10.", name: Εχίδνα, grade: 7c+, length: 25μ, opened_by: Τορέλλι}
+    - {number: "11.", name: Πειραματόζωο, grade: 6b, length: 25μ, opened_by: Τορέλλι}
+    - {number: "12.", name: Κουασιμόδος, grade: VI-, length: 25μ, opened_by: Θανόπουλος}
+    - {number: "13.", name: Φακίρης, grade: VIII-, length: Τορέλλι - Θανόπουλος, opened_by: Χαρακτηρισική σχισμή σε γκρίζο ασβεστόλιθο δεξιά}
+
+kalogria_sxoleio:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  routes:
+    - {number: "1.", name: Μητορελλίσιμη, grade: 6a, opened_by: Φραγκούλιας}
+    - {number: "2.", name: Χωματήλα, grade: 6a+, opened_by: Φραγκούλιας}
+    - {number: "3.", name: Ζιγκ-ζαγκ, grade: V, length: 30μ, opened_by: "Κελέκης, Καράβελας"}
+    - {number: "4.", name: Μπακατέλα, grade: IV+, length: 30μ, opened_by: "Μπρούτζος, Bagatella, Κελέκης"}
+    - {number: "5.", name: Αναποδιά, grade: V, length: 30μ, opened_by: "Καράβελας, Πουλημένος"}
+    - {number: "6.", name: Σπουδή, grade: IV+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "7.", name: Το Μπερνουλι, grade: 6a, opened_by: Φραγκούλιας}
+    - {number: "8.", name: Ακρίδα, grade: 5c, length: 25μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Διάρροια, grade: 6a+, length: 25μ, opened_by: Ορφανουδάκης}
+    - {number: "10.", name: Χέσε (Ανα)μέσα, grade: 6b, length: 25μ, opened_by: Τασίκας}
+    - {number: "11.", name: Δυσκοιλιότητα, grade: 6a, length: 25μ, opened_by: Ορφανουδάκης}
+    - {number: "12.", name: Τσιμπούρι, grade: 6a, length: 25μ, opened_by: Τορέλλι}
+    - {number: "13.", name: Κουνούπι, grade: 5b, length: 20μ, opened_by: Τορέλλι}
+    - {number: "14.", name: Τζιτζίκι, grade: 5a, length: 20μ, opened_by: Τορέλλι}
+    - {number: "15.", name: Μυρμήγκι, grade: 4c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "16.", name: Ψείρα, grade: 4c, length: 20μ, opened_by: Τορέλλι}
+    - {number: "17.", name: Ψύλλος, grade: 5a, length: 20μ, opened_by: Τορέλλι}
+    - {number: "18.", name: Νίνιος, grade: V, length: 25μ, opened_by: "Μπρούτζος, Νίνιος, Λάφη"}
+
+kalogria_ourliaxto_1:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  routes:
+    - {number: "1.", name: Kόψη, grade: 6c, opened_by: "Καρύμπαλης, Γερόλυμος"}
+    - {number: "2.", name: Yψηλάντης, grade: 6b, opened_by: Φραγκούλιας}
+    - {number: "3.", name: Kαμάρι, grade: 6a, opened_by: Φραγκούλιας}
+    - {number: "4.", name: Ψυχαναλυτής, grade: 6a+, opened_by: "Καρύμπαλης, Γερόλυμος"}
+    - {number: "5.", name: Ονειροπόλος, grade: 6b, opened_by: "Καρύμπαλης, Γερόλυμος"}
+    - {number: "6.", name: Αχόρταγος, grade: 6b+, opened_by: "Καρύμπαλης, Γερόλυμος"}
+    - {number: "7.", name: Κλωθώ, grade: 6c+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "8.", name: Λάχεσις, grade: 6b+, length: 30μ, opened_by: Τορέλλι}
+    - {number: "9.", name: Ξεδιάντροπος, grade: 6c, length: 30μ, opened_by: "Καρύμπαλης, Γερόλυμος"}
+    - {number: "10.", name: Άτροπος, grade: 7a, length: 30μ, opened_by: Σωτηρόπουλος}
+
+kalogria_ourliaxto_2:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "11.", name: Ουρλιαχτό, grade: 7c, length: 20μ, opened_by: Τορέλλι, notes: Ανανεωμένη}
+    - {number: "12.", name: Ουρλιαχτό Ext., grade: 7c+, length: 30μ, opened_by: Τορέλλι, notes: Ανανεωμένη}
+    - {number: "13.", name: Destroy all trains}
+    - {name: 1η σχ.(Destroy all), grade: 8a+, length: 15μ, opened_by: Θανόπουλος}
+    - {name: 2η σχ. (13+12), grade: 8a+, length: 30μ, opened_by: Θανόπουλος}
+    - {number: "14.", name: Destroy all brains, grade: 8a+/8b, opened_by: Θανόπουλος}
+    - {number: "15.", name: Ουράνιος θόλος, grade: 8a+, length: 20μ, opened_by: Τορέλλι, notes: rebolting '24-'26}
+    - {number: "16.", name: Sex machine, grade: 8a, length: 17μ, opened_by: Θανόπουλος, notes: Ανανεωμένη}
+    - {name: Sex Bomb (ext), grade: 8a, length: 25μ, opened_by: Τορέλλι, notes: Ανανεωμένη}
+    - {number: "17.", name: Νέμεσις, grade: 7c, length: 30μ, opened_by: Τορέλλι, notes: Ανοίχτηκε με 12mm γαλβανιζέ χημικά βύσματα. Προσοχή στην αρχή - run out σε μέτριας ποιότητας βράχο}
+    - {number: "18.", name: Piazza Espresso, grade: VIII+, length: 20μ, opened_by: Τορέλλι}
+
+kalogria_spadones:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  widths: [1, 6, 1, 1, 2, 5]
+  routes:
+    - {number: "1.", name: Καβαλημένο Καλάμι, grade: VII-, length: 30μ, opened_by: "Θανόπουλος, Βομβορίδης"}
+    - {number: "2.", name: Αιγόκερως, grade: 7c, length: 30μ, opened_by: Τορέλλι, notes: "Δεν σκαρφαλώνεται, παλιές ασφάλειες και με αποικίες εντόμων"}
+    - {number: "3.", name: Κλείδα, grade: 7b, length: 30μ, opened_by: Τορέλλι, notes: "Δεν σκαρφαλώνεται, παλιές ασφάλειες"}
+    - number: "4."
+      name: Κλεοπάτρα
+      pitches:
+        - {name: 1η σχοινιά, grade: 5b, length: 15μ, opened_by: "Μπρούτζος, Αποστόλου", notes: "6 ασφ., ανοιχτό ρελέ"}
+        - {name: 2η σχοινιά, grade: 6a+, length: 25μ, opened_by: "Μπρούτζος, Αποστόλου", notes: "9 ασφ., κλειστό ρελέ"}
+    - {number: "5.", name: Ανώνυμη, grade: 5b, length: 15μ}
+    - number: "6."
+      name: Super Mario
+      pitches:
+        - {name: 1η σχοινιά, grade: 5b, length: 15μ, opened_by: Τορέλλι}
+        - {name: 2η σχοινιά, grade: 6b+, length: 35μ, opened_by: Τορέλλι}
+    - number: "7."
+      name: Σπάδωνες
+      pitches:
+        - {name: 1η σχοινιά, grade: 5a, length: 15μ, opened_by: "Μπρούτζος,Kαραβέλας,Xατζηγεωρ."}
+        - {name: 2η σχοινιά, grade: 6a, length: 35μ, opened_by: "Μπρούτζος,Kαραβέλας,Xατζηγεωρ."}
+    - {number: "8.", name: Διεδρικότητα, grade: 6b+, length: 30μ, opened_by: Καρύμπαλης}
+    - number: "9."
+      name: Buckethead
+      pitches:
+        - {name: 1η σχοινιά, grade: 5c, length: 15μ, opened_by: Καρύμπαλης, notes: "7 ασφ., ανοιχτό ρελέ"}
+        - {name: 2η σχοινιά, grade: 6c, length: 25μ, opened_by: "Καρύμπαλης,Παπαδόπουλος"}
+    - {number: "10.", name: Ο προφήτης, grade: 6a, length: 25μ, opened_by: Καρυμπαλής/Καγιαυτάκης}
+
+kalogria_austriakon:
+  columns: ["", Όνομα, Βαθμός, Ύψ., Ανοίχτηκε από, Παρατηρήσεις]
+  routes:
+    - {number: "1.", name: Χωρίς Όνομα, grade: 5a+, opened_by: Καρύμπαλης}
+    - {number: "2.", name: Χωρίς Όνομα, grade: 5a, opened_by: Καρύμπαλης}
+    - {number: "3.", name: Χωρίς Όνομα, grade: 5a+}
+    - {number: "4.", name: Χωρίς Όνομα, grade: 5b+}
+    - {number: "5.", name: Χωρίς Όνομα, grade: 5a+}
+    - {number: "6.", name: Χωρίς Όνομα, grade: 5b}
+    - {number: "7.", name: Χωρίς Όνομα, grade: 4c}
