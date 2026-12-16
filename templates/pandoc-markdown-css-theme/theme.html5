@@ -73,48 +73,96 @@ $endfor$
       return;
     }
 
-    function updateCurrentSection() {
-      var activeSection = sections[0];
-      var threshold = 72;
-
-      sections.forEach(function(section) {
-        if (section.getBoundingClientRect().top <= threshold) {
-          activeSection = section;
-        }
-      });
-
-      function headingText(element) {
-        var heading = element.cloneNode(true);
-        var number = heading.querySelector('.header-section-number');
-        if (number) {
-          number.remove();
-        }
-        return heading.textContent.trim();
+    function headingText(element) {
+      var heading = element.cloneNode(true);
+      var number = heading.querySelector('.header-section-number');
+      if (number) {
+        number.remove();
       }
-
-      var activeArea = areas[0];
-      areas.forEach(function(area) {
-        if (area.compareDocumentPosition(activeSection) & Node.DOCUMENT_POSITION_FOLLOWING) {
-          activeArea = area;
-        }
-      });
-      areaLabel.textContent = activeArea ? headingText(activeArea) : '';
-      sectionLabel.textContent = headingText(activeSection);
-      currentSection.classList.toggle('is-visible', currentSection.getBoundingClientRect().top <= 0);
-
-      links.forEach(function(link) {
-        var isCurrent = link.getAttribute('href') === '#' + activeSection.id;
-        link.classList.toggle('current', isCurrent);
-        if (isCurrent) {
-          link.setAttribute('aria-current', 'location');
-        } else {
-          link.removeAttribute('aria-current');
-        }
-      });
+      return heading.textContent.trim();
     }
 
-    window.addEventListener('scroll', updateCurrentSection, { passive: true });
-    window.addEventListener('resize', updateCurrentSection);
+    // Worked out once: each section's title, its area's title and its link
+    // in the table of contents.
+    var linkByHref = {};
+    Array.prototype.forEach.call(links, function(link) {
+      linkByHref[link.getAttribute('href')] = link;
+    });
+    var areaIndex = 0;
+    var sectionInfo = sections.map(function(section) {
+      while (areaIndex + 1 < areas.length &&
+          areas[areaIndex + 1].compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING) {
+        areaIndex += 1;
+      }
+      return {
+        title: headingText(section),
+        area: areas[areaIndex] ? headingText(areas[areaIndex]) : '',
+        link: linkByHref['#' + section.id] || null
+      };
+    });
+
+    var threshold = 72;
+    var shownIndex = -1;
+    var shownVisible = null;
+    var frameRequested = false;
+
+    // The last section whose heading has scrolled up to the threshold. The
+    // headings are in page order, so halving the range finds it with a few
+    // measurements instead of one per section.
+    function activeSectionIndex() {
+      var low = 0;
+      var high = sections.length - 1;
+      var found = 0;
+      while (low <= high) {
+        var middle = (low + high) >> 1;
+        if (sections[middle].getBoundingClientRect().top <= threshold) {
+          found = middle;
+          low = middle + 1;
+        } else {
+          high = middle - 1;
+        }
+      }
+      return found;
+    }
+
+    function updateCurrentSection() {
+      frameRequested = false;
+      // Measure everything first, then change the page, so the browser lays
+      // the page out once per frame at most.
+      var index = activeSectionIndex();
+      var isVisible = currentSection.getBoundingClientRect().top <= 0;
+
+      if (isVisible !== shownVisible) {
+        currentSection.classList.toggle('is-visible', isVisible);
+        shownVisible = isVisible;
+      }
+      if (index === shownIndex) {
+        return;
+      }
+      var previous = sectionInfo[shownIndex];
+      var info = sectionInfo[index];
+      if (previous && previous.link) {
+        previous.link.classList.remove('current');
+        previous.link.removeAttribute('aria-current');
+      }
+      if (info.link) {
+        info.link.classList.add('current');
+        info.link.setAttribute('aria-current', 'location');
+      }
+      areaLabel.textContent = info.area;
+      sectionLabel.textContent = info.title;
+      shownIndex = index;
+    }
+
+    function requestUpdate() {
+      if (!frameRequested) {
+        frameRequested = true;
+        window.requestAnimationFrame(updateCurrentSection);
+      }
+    }
+
+    window.addEventListener('scroll', requestUpdate, { passive: true });
+    window.addEventListener('resize', requestUpdate);
 
     function setTocOpen(isOpen) {
       if (!toc || !tocButton) {
@@ -155,7 +203,7 @@ $endfor$
       }
     });
 
-    updateCurrentSection();
+    requestUpdate();
   }
 
   if (document.readyState === 'loading') {
