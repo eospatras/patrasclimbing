@@ -111,7 +111,14 @@ jobs:
       timeout-minutes: 5
       continue-on-error: ${{ github.event_name == 'push' }}
       run: |
-        if [[ "$GITHUB_EVENT_NAME" != push || ! -s "$FORECAST_FILE" ]]; then
+        # A push reuses the saved snapshot unless it is over an hour old:
+        # GitHub often skips the hourly schedule, so pushes are a chance to
+        # catch up.
+        stale=true
+        if [[ -s "$FORECAST_FILE" ]]; then
+          stale=$(node -e 'const f = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8")); console.log(Date.now() - f.generatedAt > 3600e3)' "$FORECAST_FILE" 2>/dev/null || echo true)
+        fi
+        if [[ "$GITHUB_EVENT_NAME" != push || "$stale" == true ]]; then
           node server/forecasts-cache.mjs "$FORECAST_FILE"
           echo "updated=true" >> "$GITHUB_OUTPUT"
         fi
