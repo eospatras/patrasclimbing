@@ -3,6 +3,9 @@ const PAGE_URL = new URL('./', self.registration.scope).href;
 const BASE_URL = self.registration.scope;
 const VERSION_URL = new URL('offline-version.txt', BASE_URL).href;
 const SAVED_VERSION_URL = new URL('__offline-saved-version__', BASE_URL).href;
+// How many files the offline copy downloads at once, so that saving the guide
+// in the background does not crowd out what the open page is loading.
+const DOWNLOADS_AT_ONCE = 4;
 
 async function cacheOfflineGuide(markVersionAsSaved = false) {
   const cache = await caches.open(CACHE_NAME);
@@ -61,7 +64,9 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     new URL('conditions/field-conditions.json', BASE_URL).href,
   ]);
   const assetPattern = /(?:src|href)=["']([^"']+)["']/g;
-  const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?|pdf)(?:[?#].*)?$/i;
+  // The PDF (about 12 MB) is left out: it repeats the guide, and the offline
+  // copy already has the page and every image.
+  const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?)(?:[?#].*)?$/i;
 
   for (const match of html.matchAll(assetPattern)) {
     const url = new URL(match[1], PAGE_URL);
@@ -71,16 +76,28 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     }
   }
 
-  await Promise.all([...localAssets].map(async (url) => {
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        await cache.put(url, response);
+  const queue = [...localAssets];
+  async function downloadNext() {
+    while (queue.length > 0) {
+      const url = queue.shift();
+      try {
+        const response = await fetch(url);
+        if (response.ok) {
+          await cache.put(url, response);
+        }
+      } catch (_) {
+        // Keep saving the guide if an optional asset is unavailable.
       }
-    } catch (_) {
-      // Keep saving the guide if an optional asset is unavailable.
     }
-  }));
+  }
+  await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadNext));
+
+  // Earlier versions saved the PDF too; free that space.
+  for (const request of await cache.keys()) {
+    if (new URL(request.url).pathname.toLowerCase().endsWith('.pdf')) {
+      await cache.delete(request);
+    }
+  }
 
   if (markVersionAsSaved) {
     const versionResponse = await cache.match(VERSION_URL);
@@ -120,11 +137,11 @@ async function checkOfflineVersion() {
   };
 }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    await cacheOfflineGuide(true);
-    await self.skipWaiting();
-  })());
+// The guide is saved after the page has loaded, when offline.js asks for it
+// (CHECK_OFFLINE_VERSION), not here: installing stays quick, and the download
+// does not compete with the first visit's own page load.
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
 self.addEventListener('message', (event) => {
