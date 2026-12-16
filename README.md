@@ -39,7 +39,8 @@ docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d c
 Για να περιλαμβάνει η τοπική έκδοση το θέμα και τα αρχεία του PWA, αντιγράφουμε και τα παρακάτω στον φάκελο `docs`:
 
 ```shell
-cp templates/pandoc-markdown-css-theme/theme.css templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff docs/
+cp templates/pandoc-markdown-css-theme/theme.css docs/
+cp -r templates/pandoc-markdown-css-theme/fonts docs/
 cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png docs/
 git rev-parse HEAD > docs/offline-version.txt
 ```

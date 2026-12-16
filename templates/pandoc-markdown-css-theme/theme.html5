@@ -40,6 +40,8 @@ $endif$
   <meta property="og:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png" />
   <title>$if(title-prefix)$$title-prefix$ – $endif$$pagetitle$</title>
+  <link rel="preload" href="fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fonts/fonts.css" />
 $for(css)$
   <link rel="stylesheet" href="$css$" />
 $endfor$

@@ -27,7 +27,16 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
   const html = await pageResponse.text();
   const localAssets = new Set([
     new URL('theme.css', BASE_URL).href,
-    new URL('MonaspaceNeon-Regular.woff', BASE_URL).href,
+    new URL('fonts/fonts.css', BASE_URL).href,
+    new URL('fonts/NotoSans-greek.woff2', BASE_URL).href,
+    new URL('fonts/NotoSans-latin.woff2', BASE_URL).href,
+    new URL('fonts/NotoSans-latin-ext.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-greek.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-latin.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-latin-ext.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-greek.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-latin.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-latin-ext.woff2', BASE_URL).href,
     new URL('manifest.webmanifest', BASE_URL).href,
     new URL('offline.js', BASE_URL).href,
     new URL('feedback.js', BASE_URL).href,

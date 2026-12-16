@@ -72,7 +72,7 @@ jobs:
         cp "Πόρτες (Νεραϊδότρυπα)"/*.jpg ./docs
         cp Χατζούρι/*.jpg ./docs
         cp templates/pandoc-markdown-css-theme/theme.css ./docs
-        cp templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff ./docs
+        cp -r templates/pandoc-markdown-css-theme/fonts ./docs
         cp robots.txt sitemap.xml ./docs
         cp -r conditions ./docs
         cp manifest.webmanifest service-worker.js offline.js feedback.js analytics.js favicon.ico favicon*.png icon-*.png ./docs
@@ -81,7 +81,7 @@ jobs:
         # browser never pairs a new page with an older cached copy of them
         # (GitHub Pages lets browsers keep files for 10 minutes).
         version=$(git rev-parse --short HEAD)
-        sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?:]*\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
+        sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions|fonts)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?:]*\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
         git add -f docs/*
         if ! git diff --cached --quiet; then
           git commit -m "Add generated HTML page"

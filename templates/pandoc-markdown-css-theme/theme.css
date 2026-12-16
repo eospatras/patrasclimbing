@@ -3,15 +3,8 @@ THEME:
 https://jez.io/pandoc-markdown-css-theme/ 
 
 */
-/* Noto Sans with its bold weights too: strong text and the climbing conditions
-   cards use them. The same address as conditions/index.html, so the browser
-   downloads the fonts once for both pages. */
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&family=Source+Sans+3:wght@500..700&display=swap');
-
-@font-face {
-  font-family: 'Monaspace Neon';
-  src: url('MonaspaceNeon-Regular.woff') format('woff2'),
-}
+/* The fonts (Noto Sans, Source Sans 3, and Noto Sans Mono for tables) are declared in fonts/fonts.css,
+   which the page links next to this file so both download at once. */
 
 /* ----- Global settings ----------------------------------------------- {{{ */
 
@@ -43,7 +36,7 @@ https://jez.io/pandoc-markdown-css-theme/
 
   --font-family-prose: "Noto Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
   --font-family-heading: "Source Sans 3", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
-  --font-family-code: "Monaspace Neon", Menlo, monospace;
+  --font-family-code: "Noto Sans Mono", Menlo, monospace;
   --side-note-number-font-family: var(--font-family-prose);
 
   --line-height: 26px;
