@@ -85,6 +85,13 @@ jobs:
         # (GitHub Pages lets browsers keep files for 10 minutes).
         version=$(git rev-parse --short HEAD)
         sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions|fonts)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?:]*\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
+        # Charts get a new name when they change; drop the old ones.
+        for chart in docs/pandocplot*.svg; do
+          if ! grep -qF "$(basename "$chart")" docs/index.html; then
+            rm -f "$chart"
+            git rm -q --cached --ignore-unmatch "$chart"
+          fi
+        done
         git add -f docs/*
         # Photos whose copy changed name, or that were removed.
         git add -A -f docs/img
