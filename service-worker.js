@@ -31,6 +31,7 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     new URL('manifest.webmanifest', BASE_URL).href,
     new URL('offline.js', BASE_URL).href,
     new URL('feedback.js', BASE_URL).href,
+    new URL('analytics.js', BASE_URL).href,
     VERSION_URL,
     new URL('favicon.ico', BASE_URL).href,
     new URL('favicon.png', BASE_URL).href,

@@ -1920,10 +1920,10 @@ tr:hover .route-feedback,
   }
 }
 
-/* Guide logo. On wide screens it sits above the contents on the left;
-   on narrower screens it floats right of the title, and on phones it
-   sits above the title. The width
-   1364px is the breakpoint where the contents move to the left column. */
+/* Guide logo. On wide screens it fills the contents column on the left,
+   centred above the contents; between phones and wide screens it floats
+   right of the title; on phones it is not shown. The width 1364px is the
+   breakpoint where the contents move to the left column. */
 .site-logo {
   float: right;
   width: 144px;
@@ -1942,19 +1942,25 @@ tr:hover .route-feedback,
 
   .toc-logo {
     display: block;
-    width: 144px;
+    box-sizing: border-box;
+    width: 100%;
     height: auto;
-    margin: 0 0 calc(var(--line-height) / 2);
+    padding: 0 var(--line-height);
+    margin: 0 auto calc(var(--line-height) / 2);
+  }
+
+  /* Start the contents column level with the title, so the logo's top
+     lines up with it. The column is a float placed after the header, so
+     pull it up by the header's height (title line + the author line's
+     two lines) and its bottom margin (one line). */
+  nav#TOC {
+    margin-top: calc(-1 * (var(--title-line-height) + 3 * var(--line-height)));
   }
 }
 
-/* On phones the title wraps badly around a floated logo: put it above. */
 @media (max-width: 620px) {
   .site-logo {
-    float: none;
-    display: block;
-    width: 90px;
-    margin: 0 0 calc(var(--line-height) / 2);
+    display: none;
   }
 }
 

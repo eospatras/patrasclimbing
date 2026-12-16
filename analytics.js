@@ -1,0 +1,104 @@
+/* analytics.js: visit counts with Google Analytics 4, used by the guide and
+   the conditions page.
+
+   It uses the same property as www.eospatras.gr, and like that site it
+   starts in Consent Mode with every storage type denied: until the reader
+   accepts, Google Analytics sets no cookies and receives only cookieless
+   pings. The first visit shows a short notice with Accept and Reject; the
+   choice is kept in localStorage (the club site's own cookie banner is on
+   another host, so its choice does not carry over). A "Cookies μέτρησης"
+   button at the end of the page lets the reader change it later.
+
+   Offline the Google script simply fails to load; nothing else depends on
+   it. */
+(function () {
+  const measurementId = 'G-TKYBLESD02';
+  const storageKey = 'patras-climbing-analytics-consent';
+
+  window.dataLayer = window.dataLayer || [];
+  // gtag must push the arguments object itself, not an array.
+  function gtag() { window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+
+  function storedChoice() {
+    try {
+      const value = localStorage.getItem(storageKey);
+      return value === 'granted' || value === 'denied' ? value : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function saveChoice(value) {
+    try { localStorage.setItem(storageKey, value); } catch { /* private mode */ }
+    gtag('consent', 'update', { analytics_storage: value });
+  }
+
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: storedChoice() === 'granted' ? 'granted' : 'denied',
+  });
+  gtag('js', new Date());
+  gtag('config', measurementId);
+
+  const loader = document.createElement('script');
+  loader.async = true;
+  loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+  document.head.append(loader);
+
+  const style = document.createElement('style');
+  style.textContent = `
+    .analytics-notice { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 1000;
+      max-width: 640px; margin: 0 auto; padding: 12px 14px; display: flex; flex-wrap: wrap;
+      align-items: center; gap: 10px 14px; background: #fff; color: #1c2024;
+      border: 1px solid #d9d9e0; border-radius: 10px; box-shadow: 0 6px 24px rgba(0, 0, 0, .14);
+      font: 14px/1.45 system-ui, sans-serif; }
+    .analytics-notice p { flex: 1 1 260px; margin: 0; }
+    .analytics-notice-buttons { display: flex; gap: 8px; }
+    .analytics-notice button, .analytics-settings button { font: inherit; cursor: pointer; }
+    .analytics-notice button { padding: 6px 14px; border-radius: 6px; border: 1px solid #0d74ce;
+      background: #fff; color: #0d74ce; }
+    .analytics-notice button.accept { background: #0d74ce; color: #fff; }
+    .analytics-settings { margin: 24px 0 8px; font-size: .8rem; text-align: center; }
+    .analytics-settings button { border: 0; padding: 0; background: none; color: #60646c;
+      text-decoration: underline; }
+    @media print { .analytics-notice, .analytics-settings { display: none; } }
+  `;
+  document.head.append(style);
+
+  function showNotice() {
+    if (document.querySelector('.analytics-notice')) return;
+    const notice = document.createElement('div');
+    notice.className = 'analytics-notice';
+    notice.setAttribute('role', 'region');
+    notice.setAttribute('aria-label', 'Cookies μέτρησης');
+    notice.innerHTML = `
+      <p>Ο ΕΟΣ Πατρών χρησιμοποιεί το Google Analytics για να μετρά πόσοι επισκέπτονται τον οδηγό. Επιτρέπετε τα cookies μέτρησης;</p>
+      <span class="analytics-notice-buttons">
+        <button type="button" class="reject">Απόρριψη</button>
+        <button type="button" class="accept">Αποδοχή</button>
+      </span>`;
+    const answer = (value) => { saveChoice(value); notice.remove(); };
+    notice.querySelector('.accept').addEventListener('click', () => answer('granted'));
+    notice.querySelector('.reject').addEventListener('click', () => answer('denied'));
+    document.body.append(notice);
+  }
+
+  function addSettingsLink() {
+    const settings = document.createElement('p');
+    settings.className = 'analytics-settings';
+    settings.innerHTML = '<button type="button">Cookies μέτρησης</button>';
+    settings.querySelector('button').addEventListener('click', showNotice);
+    (document.querySelector('main') || document.body).append(settings);
+  }
+
+  function start() {
+    addSettingsLink();
+    if (!storedChoice()) showNotice();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();

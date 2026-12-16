@@ -236,5 +236,6 @@ $include-after$
 $endfor$
 <script src="offline.js"></script>
 <script src="feedback.js"></script>
+<script src="analytics.js"></script>
 </body>
 </html>

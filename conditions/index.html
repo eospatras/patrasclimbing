@@ -38,7 +38,7 @@
     .page { width: min(1120px, 100%); margin: 0 auto; padding: 28px 24px 56px; }
     .site-link { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; font-size: .9rem; }
     .site-logo { display: block; width: 72px; height: auto; flex: none; }
-    @media (max-width: 620px) { .site-logo { width: 52px; } }
+    @media (max-width: 620px) { .site-logo { display: none; } }
     .site-link a { color: var(--accent-text); text-decoration: none; }
     .site-link a:hover { text-decoration: underline; }
     .offline-status { margin: 0 0 14px; color: var(--muted); font-size: .9rem; text-align: center; }
@@ -520,6 +520,7 @@
 
   <script src="../offline.js"></script>
   <script src="../feedback.js"></script>
+  <script src="../analytics.js"></script>
   <script src="forecast-data.js"></script>
   <script src="model.js"></script>
   <script src="cards.js"></script>

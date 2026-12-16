@@ -75,7 +75,7 @@ jobs:
         cp templates/pandoc-markdown-css-theme/MonaspaceNeon-Regular.woff ./docs
         cp robots.txt sitemap.xml ./docs
         cp -r conditions ./docs
-        cp manifest.webmanifest service-worker.js offline.js feedback.js favicon.ico favicon*.png icon-*.png ./docs
+        cp manifest.webmanifest service-worker.js offline.js feedback.js analytics.js favicon.ico favicon*.png icon-*.png ./docs
         git rev-parse HEAD > ./docs/offline-version.txt
         # Version the site's own styles and scripts in both pages, so that a
         # browser never pairs a new page with an older cached copy of them
