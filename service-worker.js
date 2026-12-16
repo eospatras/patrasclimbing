@@ -74,7 +74,7 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
   const assetPattern = /(?:src|href)=["']([^"']+)["']/g;
   // The PDF (about 12 MB) is left out: it repeats the guide, and the offline
   // copy already has the page and every image.
-  const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?)(?:[?#].*)?$/i;
+  const localAssetExtension = /\.(?:css|js|ico|jpg|jpeg|png|svg|webp|woff2?)(?:[?#].*)?$/i;
 
   for (const match of html.matchAll(assetPattern)) {
     const url = new URL(match[1], PAGE_URL);
@@ -186,6 +186,8 @@ self.addEventListener('activate', (event) => {
     await Promise.all(cacheNames
       .filter((name) => name.startsWith('patras-climbing-guide-') && name !== CACHE_NAME)
       .map((name) => caches.delete(name)));
+    // Start fetching a page while the worker is still starting up.
+    await self.registration.navigationPreload?.enable();
     await self.clients.claim();
   })());
 });
@@ -197,15 +199,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Save a copy for offline use without holding the response back: the page
+  // gets it as it arrives, and the copy is stored alongside.
+  function keepCopy(response) {
+    if (response.ok) {
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)));
+    }
+    return response;
+  }
+
   if (request.mode === 'navigate') {
     event.respondWith((async () => {
       try {
-        const response = await fetch(request);
-        if (response.ok) {
-          const cache = await caches.open(CACHE_NAME);
-          await cache.put(request, response.clone());
-        }
-        return response;
+        return keepCopy((await event.preloadResponse) || (await fetch(request)));
       } catch (_) {
         return (await caches.match(request, { ignoreSearch: true })) || (await caches.match(PAGE_URL)) || Response.error();
       }
@@ -213,14 +220,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
+  // Files whose address changes whenever their content does (photos, charts,
+  // and styles and scripts the pages ask for with ?v=) are served from the
+  // saved copy when there is one, with no trip to the network.
+  if (neverChanges(request.url) || url.searchParams.has('v')) {
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) {
+        return cached;
+      }
+      try {
+        return keepCopy(await fetch(request));
+      } catch (_) {
+        return (await caches.match(request, { ignoreSearch: true })) || Response.error();
+      }
+    })());
+    return;
+  }
+
   event.respondWith((async () => {
     try {
-      const response = await fetch(request);
-      if (response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
-      return response;
+      return keepCopy(await fetch(request));
     } catch (_) {
       // The pages ask for their styles and scripts with a version (?v=...),
       // but the copies saved for offline use may be stored without one.
