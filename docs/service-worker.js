@@ -3,6 +3,17 @@ const PAGE_URL = new URL('./', self.registration.scope).href;
 const BASE_URL = self.registration.scope;
 const VERSION_URL = new URL('offline-version.txt', BASE_URL).href;
 const SAVED_VERSION_URL = new URL('__offline-saved-version__', BASE_URL).href;
+// How many files the offline copy downloads at once, so that saving the guide
+// in the background does not crowd out what the open page is loading.
+const DOWNLOADS_AT_ONCE = 4;
+// The photos' web copies (scripts/web_images.py) and the charts
+// (pandocplot<hash>.svg) carry a hash of their content in their name, so one
+// saved under the same address is up to date.
+const PHOTOS_URL = new URL('img/', BASE_URL).href;
+const CHART_FILE = /\/pandocplot\d+\.svg$/;
+function neverChanges(url) {
+  return url.startsWith(PHOTOS_URL) || CHART_FILE.test(new URL(url).pathname);
+}
 
 async function cacheOfflineGuide(markVersionAsSaved = false) {
   const cache = await caches.open(CACHE_NAME);
@@ -27,7 +38,16 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
   const html = await pageResponse.text();
   const localAssets = new Set([
     new URL('theme.css', BASE_URL).href,
-    new URL('MonaspaceNeon-Regular.woff', BASE_URL).href,
+    new URL('fonts/fonts.css', BASE_URL).href,
+    new URL('fonts/NotoSans-greek.woff2', BASE_URL).href,
+    new URL('fonts/NotoSans-latin.woff2', BASE_URL).href,
+    new URL('fonts/NotoSans-latin-ext.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-greek.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-latin.woff2', BASE_URL).href,
+    new URL('fonts/SourceSans3-latin-ext.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-greek.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-latin.woff2', BASE_URL).href,
+    new URL('fonts/NotoSansMono-latin-ext.woff2', BASE_URL).href,
     new URL('manifest.webmanifest', BASE_URL).href,
     new URL('offline.js', BASE_URL).href,
     new URL('feedback.js', BASE_URL).href,
@@ -52,7 +72,9 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     new URL('conditions/field-conditions.json', BASE_URL).href,
   ]);
   const assetPattern = /(?:src|href)=["']([^"']+)["']/g;
-  const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?|pdf)(?:[?#].*)?$/i;
+  // The PDF (about 12 MB) is left out: it repeats the guide, and the offline
+  // copy already has the page and every image.
+  const localAssetExtension = /\.(?:css|ico|jpg|jpeg|png|svg|webp|woff2?)(?:[?#].*)?$/i;
 
   for (const match of html.matchAll(assetPattern)) {
     const url = new URL(match[1], PAGE_URL);
@@ -62,16 +84,35 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     }
   }
 
-  await Promise.all([...localAssets].map(async (url) => {
-    try {
-      const response = await fetch(url);
-      if (response.ok) {
-        await cache.put(url, response);
+  const queue = [...localAssets];
+  async function downloadNext() {
+    while (queue.length > 0) {
+      const url = queue.shift();
+      try {
+        if (neverChanges(url) && await cache.match(url)) {
+          continue;
+        }
+        const response = await fetch(url);
+        if (response.ok) {
+          await cache.put(url, response);
+        }
+      } catch (_) {
+        // Keep saving the guide if an optional asset is unavailable.
       }
-    } catch (_) {
-      // Keep saving the guide if an optional asset is unavailable.
     }
-  }));
+  }
+  await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadNext));
+
+  // Free the space of photos the guide no longer uses (a photo's copy gets a
+  // new name when it changes) and of the PDF, which earlier versions saved.
+  const savedFile = /\.(?:jpe?g|png|webp|pdf)$/i;
+  for (const request of await cache.keys()) {
+    const url = new URL(request.url);
+    url.hash = '';
+    if (savedFile.test(url.pathname) && !localAssets.has(url.href)) {
+      await cache.delete(request);
+    }
+  }
 
   if (markVersionAsSaved) {
     const versionResponse = await cache.match(VERSION_URL);
@@ -111,11 +152,11 @@ async function checkOfflineVersion() {
   };
 }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil((async () => {
-    await cacheOfflineGuide(true);
-    await self.skipWaiting();
-  })());
+// The guide is saved after the page has loaded, when offline.js asks for it
+// (CHECK_OFFLINE_VERSION), not here: installing stays quick, and the download
+// does not compete with the first visit's own page load.
+self.addEventListener('install', () => {
+  self.skipWaiting();
 });
 
 self.addEventListener('message', (event) => {

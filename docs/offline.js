@@ -14,7 +14,7 @@ function sendOfflineMessage(worker, message) {
     const timeout = window.setTimeout(function() {
       channel.port1.close();
       reject(new Error('Offline request timed out.'));
-    }, 120000);
+    }, 600000);
 
     channel.port1.onmessage = function(event) {
       window.clearTimeout(timeout);
