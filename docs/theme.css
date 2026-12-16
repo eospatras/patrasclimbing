@@ -959,6 +959,13 @@ table {
   border-collapse: collapse;
   border: 1px solid var(--color-border-heavy);
 
+  /* The route tables hold most of the page's elements. The browser lays out
+     only the ones near the screen and keeps a placeholder for the rest (it
+     remembers each table's real height once shown). Find in page, printing
+     and jumps from the table of contents still work. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 500px;
+
   width: 100%;
 
   /* Solid background to occlude table of contents */
