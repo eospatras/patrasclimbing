@@ -9,8 +9,10 @@
    another host, so its choice does not carry over). A "Cookies μέτρησης"
    button at the end of the page lets the reader change it later.
 
-   Offline the Google script simply fails to load; nothing else depends on
-   it. */
+   The Google script (about 180 KB) is fetched only once the page has
+   loaded and the browser is idle, so it does not hold up the page; the
+   calls made before then wait in dataLayer. Offline it simply fails to
+   load; nothing else depends on it. */
 (function () {
   const measurementId = 'G-TKYBLESD02';
   const storageKey = 'patras-climbing-analytics-consent';
@@ -43,10 +45,18 @@
   gtag('js', new Date());
   gtag('config', measurementId);
 
-  const loader = document.createElement('script');
-  loader.async = true;
-  loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
-  document.head.append(loader);
+  function loadGoogleScript() {
+    const loader = document.createElement('script');
+    loader.async = true;
+    loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+    document.head.append(loader);
+  }
+  function whenIdle() {
+    if ('requestIdleCallback' in window) requestIdleCallback(loadGoogleScript, { timeout: 3000 });
+    else setTimeout(loadGoogleScript, 1000);
+  }
+  if (document.readyState === 'complete') whenIdle();
+  else window.addEventListener('load', whenIdle, { once: true });
 
   const style = document.createElement('style');
   style.textContent = `
@@ -86,12 +96,17 @@
     document.body.append(notice);
   }
 
+  // The pages carry the "Cookies μέτρησης" button in their markup, so it
+  // takes its place from the start; add it only to a page without one.
   function addSettingsLink() {
-    const settings = document.createElement('p');
-    settings.className = 'analytics-settings';
-    settings.innerHTML = '<button type="button">Cookies μέτρησης</button>';
+    let settings = document.querySelector('.analytics-settings');
+    if (!settings) {
+      settings = document.createElement('p');
+      settings.className = 'analytics-settings';
+      settings.innerHTML = '<button type="button">Cookies μέτρησης</button>';
+      (document.querySelector('main') || document.body).append(settings);
+    }
     settings.querySelector('button').addEventListener('click', showNotice);
-    (document.querySelector('main') || document.body).append(settings);
   }
 
   function start() {
