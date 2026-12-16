@@ -24,7 +24,7 @@
   <meta name="twitter:description" content="Πρόγνωση συνθηκών αναρρίχησης για κάθε πεδίο του οδηγού της Πάτρας.">
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400..800&amp;family=Source+Sans+3:wght@500..700&amp;display=swap">
-  <link rel="stylesheet" href="conditions.css?v=9cdf7fb">
+  <link rel="stylesheet" href="conditions.css?v=f332a44">
   <style>
 
     * { box-sizing: border-box; }
@@ -505,26 +505,26 @@
       <p class="source">Μετεωρολογικά δεδομένα: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </div>
       <details class="settings-panel field-file" id="field-file">
-        <summary>Αρχείο πεδίων (για όσους συντηρούν τον οδηγό)</summary>
-        <p class="settings-intro">Η <strong>λήψη</strong> δίνει το αρχείο πεδίων που χρησιμοποιεί η σελίδα, μαζί με τις θέσεις, τους προσανατολισμούς και τις ταχύτητες στεγνώματος που έχετε ορίσει. Για να ισχύσει για όλους, βάλτε το στη θέση του <code>conditions/field-conditions.json</code> του οδηγού. Η <strong>φόρτωση</strong> εφαρμόζει ένα τέτοιο αρχείο μόνο σε αυτόν τον browser, για δοκιμή, μέχρι να κάνετε επαναφορά στο αρχείο του οδηγού.</p>
+        <summary>Αποθήκευση και φόρτωση ρυθμίσεων πεδίων</summary>
+        <p class="settings-intro">Κατεβάστε σε αρχείο τις ανοχές σας, καθώς και τη θέση, την όψη και την ταχύτητα στεγνώματος που έχετε ορίσει για όλα τα πεδία, για να τις κρατήσετε ή να τις μεταφέρετε σε άλλη συσκευή. Με τη <strong>φόρτωση</strong> εφαρμόζετε ένα τέτοιο αρχείο σε αυτόν τον browser· με την <strong>επαναφορά</strong> επιστρέφετε στις ρυθμίσεις του οδηγού.</p>
         <p class="field-file-status" id="field-file-status" role="status"></p>
         <div class="field-file-actions">
-          <button type="button" id="field-file-download">Λήψη αρχείου πεδίων</button>
-          <label>Φόρτωση και εφαρμογή από αρχείο…<input type="file" id="field-file-open" accept=".json,application/json"></label>
-          <button type="button" id="field-file-reset" hidden>Επαναφορά στο αρχείο του οδηγού</button>
+          <button type="button" id="field-file-download">Λήψη ρυθμίσεων σε αρχείο</button>
+          <label>Φόρτωση ρυθμίσεων από αρχείο…<input type="file" id="field-file-open" accept=".json,application/json"></label>
+          <button type="button" id="field-file-reset" hidden>Επαναφορά στις ρυθμίσεις του οδηγού</button>
         </div>
         <p class="field-file-message" id="field-file-message" role="alert"></p>
       </details>
     </section>
   </main>
 
-  <script src="../offline.js?v=9cdf7fb"></script>
-  <script src="../feedback.js?v=9cdf7fb"></script>
-  <script src="../analytics.js?v=9cdf7fb"></script>
-  <script src="forecast-data.js?v=9cdf7fb"></script>
-  <script src="model.js?v=9cdf7fb"></script>
-  <script src="cards.js?v=9cdf7fb"></script>
-  <script src="core.js?v=9cdf7fb"></script>
+  <script src="../offline.js?v=f332a44"></script>
+  <script src="../feedback.js?v=f332a44"></script>
+  <script src="../analytics.js?v=f332a44"></script>
+  <script src="forecast-data.js?v=f332a44"></script>
+  <script src="model.js?v=f332a44"></script>
+  <script src="cards.js?v=f332a44"></script>
+  <script src="core.js?v=f332a44"></script>
   <script>
     (function () {
       const {
@@ -537,9 +537,9 @@
       const {
         clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings,
         fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated: siteIsLocated, matchingProfile,
-        parseFieldConditions, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults,
-        saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings, setFieldSettings,
-        timezone, withProfile, writeFieldSettings
+        parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings,
+        recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings,
+        setFieldSettings, timezone, withFilePreferences, withProfile, writeFieldSettings
       } = window.ClimbConditions;
       let sites = [];
 
@@ -1119,7 +1119,7 @@
         $('location-reset').addEventListener('click', () => {
           setSiteLocation({ latitude: activeSite.defaultLatitude, longitude: activeSite.defaultLongitude,
             aspect: activeSite.defaultAspect, exposureHalfAngle: activeSite.defaultExposureHalfAngle });
-          setLocationMessage('Το πεδίο επέστρεψε στη θέση και την όψη του αρχείου πεδίων.');
+          setLocationMessage('Το πεδίο επέστρεψε στη θέση και την όψη του οδηγού.');
         });
       }
 
@@ -1555,10 +1555,12 @@
         }
       }
 
-      // Field file: download the field file in use with the user's per-field
-      // settings written into it, or load one and use it in this browser only
-      // (core.js keeps it: saveLocalFieldConditions) until "Επαναφορά". Loading
-      // reloads the page, so every part starts from the new fields.
+      // Settings file: download the field file in use with the user's per-field
+      // settings written into it and their tolerances added (preferencesForFile),
+      // or load one: its fields are used in this browser only (core.js keeps
+      // them: saveLocalFieldConditions) until "Επαναφορά", and its tolerances
+      // replace the current ones. Loading reloads the page, so every part
+      // starts from the new settings.
       function initializeFieldFileEditor(fieldFile) {
         const say = (message, isError = false) => {
           $('field-file-message').textContent = message;
@@ -1568,8 +1570,8 @@
         const status = $('field-file-status');
         status.classList.toggle('local', Boolean(local));
         status.textContent = local
-          ? `Χρησιμοποιείται τοπικό αρχείο (φορτώθηκε ${new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(local.savedAt))}). Ο οδηγός και αυτή η σελίδα δεν βλέπουν το αρχείο που είναι δημοσιευμένο.`
-          : 'Χρησιμοποιείται το αρχείο του οδηγού.';
+          ? `Χρησιμοποιούνται οι ρυθμίσεις από αρχείο που φορτώσατε (${new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(local.savedAt))}).`
+          : 'Χρησιμοποιούνται οι ρυθμίσεις του οδηγού.';
         $('field-file-reset').hidden = !local;
 
         // The file in use, with the user's own values for each field written in
@@ -1579,14 +1581,15 @@
           const changed = configuration.sites
             .filter(entry => writeFieldSettings(entry, sites.find(item => item.id === entry.id), recommendationSettings))
             .map(entry => entry.name);
+          configuration.preferences = preferencesForFile(recommendationSettings, activeProfile);
           const link = document.createElement('a');
           link.href = URL.createObjectURL(new Blob([`${JSON.stringify(configuration, null, 2)}\n`], { type: 'application/json' }));
           link.download = 'field-conditions.json';
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
           say(changed.length
-            ? `Το αρχείο κατέβηκε, με τις δικές σας τιμές για: ${changed.join(', ')}.`
-            : 'Το αρχείο κατέβηκε, χωρίς αλλαγές από εσένα.');
+            ? `Οι ρυθμίσεις κατέβηκαν, με τις ανοχές σας και δικές σας τιμές για: ${changed.join(', ')}.`
+            : 'Οι ρυθμίσεις κατέβηκαν, με τις ανοχές σας· για τα πεδία δεν έχετε δικές σας τιμές.');
         });
 
         $('field-file-open').addEventListener('change', async event => {
@@ -1594,8 +1597,10 @@
           event.target.value = '';
           if (!file) return;
           const text = await file.text();
+          let preferences;
           try {
             parseFieldConditions(text);
+            preferences = withFilePreferences(recommendationSettings, JSON.parse(text));
             saveLocalFieldConditions(text);
           } catch (error) {
             return say(`Το «${file.name}» δεν εφαρμόστηκε: ${error.message}`, true);
@@ -1604,6 +1609,10 @@
           // orientations and drying speeds set here are dropped, or a file
           // downloaded from this page (which already holds them) would apply
           // the drying speeds twice.
+          if (preferences) {
+            recommendationSettings = preferences.settings;
+            activeProfile = preferences.profile;
+          }
           clearFieldSettings(recommendationSettings);
           saveRecommendationSettings();
           reloadOnSite(activeSite);

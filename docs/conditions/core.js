@@ -120,6 +120,29 @@
         return { ...settings, ...Object.fromEntries(Object.entries(recommendationDefaults).map(([key, value]) => [key, profile[key] ?? value])) };
       }
 
+      // A settings file is a field file with the reader's tolerances added
+      // under `preferences`: { profile, ...the keys of recommendationDefaults }.
+      // Field files ignore that key, so such a file still works as one.
+      function preferencesForFile(settings, profile) {
+        return { profile, ...Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]])) };
+      }
+
+      // `settings` with the tolerances and profile of a settings file's
+      // `preferences`, or null when the file has none. Invalid values are left
+      // as they were.
+      function withFilePreferences(settings, configuration) {
+        const preferences = configuration?.preferences;
+        if (!preferences || typeof preferences !== 'object') return null;
+        const updated = { ...settings };
+        Object.keys(recommendationDefaults).forEach(key => {
+          if (Number.isFinite(preferences[key])) updated[key] = preferences[key];
+        });
+        const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(preferences.profile)
+          && (preferences.profile === 'custom' || matchingProfile(updated) === preferences.profile)
+          ? preferences.profile : matchingProfile(updated);
+        return { settings: updated, profile };
+      }
+
       // Drops every field's own values, e.g. when a new field file is loaded.
       function clearFieldSettings(settings) {
         settings.orientationBySite = {};
@@ -288,6 +311,6 @@
       }
 
       // What the full page and the guide use; everything else stays inside.
-      const api = { clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withProfile, writeFieldSettings };
+      const api = { clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withFilePreferences, withProfile, writeFieldSettings };
       window.ClimbConditions = api;
 })();
