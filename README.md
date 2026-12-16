@@ -30,9 +30,10 @@
 
 #### Για το HTML
 
-Σε bash:
+Σε bash, πρώτα φτιάχνουμε τα μικρότερα αντίγραφα WebP των φωτογραφιών για τη σελίδα (στο `docs/img`· το PDF κρατάει τα πρωτότυπα) και μετά τη σελίδα:
 
 ```shell
+docker run --rm -u `id -u`:`id -g` -v "$PWD":/work -w /work --entrypoint python3 sintoris/texlive:routes scripts/web_images.py docs/img web-images.lua Αλεποχώρι-Σπαρτιά Καλόγρια Κλεισούρα "Κλεισούρα - Μαγούλα" "Πόρτες (Νεραϊδότρυπα)" Χατζούρι
 docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d conf/html.yaml -N -f markdown-implicit_figures --toc
 ```
 

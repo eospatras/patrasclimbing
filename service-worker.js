@@ -6,6 +6,14 @@ const SAVED_VERSION_URL = new URL('__offline-saved-version__', BASE_URL).href;
 // How many files the offline copy downloads at once, so that saving the guide
 // in the background does not crowd out what the open page is loading.
 const DOWNLOADS_AT_ONCE = 4;
+// The photos' web copies (scripts/web_images.py) and the charts
+// (pandocplot<hash>.svg) carry a hash of their content in their name, so one
+// saved under the same address is up to date.
+const PHOTOS_URL = new URL('img/', BASE_URL).href;
+const CHART_FILE = /\/pandocplot\d+\.svg$/;
+function neverChanges(url) {
+  return url.startsWith(PHOTOS_URL) || CHART_FILE.test(new URL(url).pathname);
+}
 
 async function cacheOfflineGuide(markVersionAsSaved = false) {
   const cache = await caches.open(CACHE_NAME);
@@ -81,6 +89,9 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
     while (queue.length > 0) {
       const url = queue.shift();
       try {
+        if (neverChanges(url) && await cache.match(url)) {
+          continue;
+        }
         const response = await fetch(url);
         if (response.ok) {
           await cache.put(url, response);
@@ -92,9 +103,13 @@ async function cacheOfflineGuide(markVersionAsSaved = false) {
   }
   await Promise.all(Array.from({ length: DOWNLOADS_AT_ONCE }, downloadNext));
 
-  // Earlier versions saved the PDF too; free that space.
+  // Free the space of photos the guide no longer uses (a photo's copy gets a
+  // new name when it changes) and of the PDF, which earlier versions saved.
+  const savedFile = /\.(?:jpe?g|png|webp|pdf)$/i;
   for (const request of await cache.keys()) {
-    if (new URL(request.url).pathname.toLowerCase().endsWith('.pdf')) {
+    const url = new URL(request.url);
+    url.hash = '';
+    if (savedFile.test(url.pathname) && !localAssets.has(url.href)) {
       await cache.delete(request);
     }
   }

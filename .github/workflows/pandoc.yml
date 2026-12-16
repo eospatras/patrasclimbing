@@ -51,6 +51,15 @@ jobs:
     - name: Create docs directory
       if: steps.guide.outputs.rebuild == 'true'
       run: mkdir -p docs
+    - name: Make web copies of the photos
+      if: steps.guide.outputs.rebuild == 'true'
+      # Smaller WebP copies in docs/img/ for the page (the PDF keeps the
+      # originals), and web-images.lua for filters/web-images.lua.
+      run: >-
+        docker run --rm -v "$PWD":/work -w /work --entrypoint python3
+        sintoris/texlive:routes scripts/web_images.py docs/img web-images.lua
+        Αλεποχώρι-Σπαρτιά Καλόγρια Κλεισούρα "Κλεισούρα - Μαγούλα"
+        "Πόρτες (Νεραϊδότρυπα)" Χατζούρι
     - name: Create html
       if: steps.guide.outputs.rebuild == 'true'
       uses: docker://sintoris/texlive:routes
@@ -65,12 +74,6 @@ jobs:
         git config --global user.email 'github-actions[bot]@users.noreply.github.com'
         mv *.svg docs
         rm *.src.html
-        cp Αλεποχώρι-Σπαρτιά/*.jpg ./docs
-        cp Καλόγρια/*.jpg ./docs
-        cp Κλεισούρα/*.jpg ./docs
-        cp "Κλεισούρα - Μαγούλα"/*.jpg ./docs
-        cp "Πόρτες (Νεραϊδότρυπα)"/*.jpg ./docs
-        cp Χατζούρι/*.jpg ./docs
         cp templates/pandoc-markdown-css-theme/theme.css ./docs
         cp -r templates/pandoc-markdown-css-theme/fonts ./docs
         cp robots.txt sitemap.xml ./docs
@@ -83,6 +86,8 @@ jobs:
         version=$(git rev-parse --short HEAD)
         sed -i -E "s#((src|href)=\"[^\"?]*(theme|conditions|fonts)\.css)\"#\1?v=$version\"#g; s#(src=\"[^\"?:]*\.js)\"#\1?v=$version\"#g" ./docs/index.html ./docs/conditions/index.html
         git add -f docs/*
+        # Photos whose copy changed name, or that were removed.
+        git add -A -f docs/img
         if ! git diff --cached --quiet; then
           git commit -m "Add generated HTML page"
           git push origin HEAD:main
