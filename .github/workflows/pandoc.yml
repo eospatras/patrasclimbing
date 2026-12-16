@@ -78,7 +78,7 @@ jobs:
         cp -r templates/pandoc-markdown-css-theme/fonts ./docs
         cp robots.txt sitemap.xml ./docs
         cp -r conditions ./docs
-        cp manifest.webmanifest service-worker.js offline.js feedback.js analytics.js favicon.ico favicon*.png icon-*.png logo.webp ./docs
+        cp manifest.webmanifest service-worker.js offline.js feedback.js analytics.js web-vitals.js favicon.ico favicon*.png icon-*.png logo.webp ./docs
         git rev-parse HEAD > ./docs/offline-version.txt
         # Version the site's own styles and scripts in both pages, so that a
         # browser never pairs a new page with an older cached copy of them

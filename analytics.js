@@ -9,12 +9,18 @@
    another host, so its choice does not carry over). A "Cookies μέτρησης"
    button at the end of the page lets the reader change it later.
 
+   It also reports how fast the page is for real readers: web-vitals.js
+   (Google's library, kept next to this file) measures LCP, INP, CLS, FCP
+   and TTFB, and each is sent as a GA4 event named after the metric, with
+   the element responsible in debug_target.
+
    The Google script (about 180 KB) is fetched only once the page has
    loaded and the browser is idle, so it does not hold up the page; the
    calls made before then wait in dataLayer. Offline it simply fails to
    load; nothing else depends on it. */
 (function () {
   const measurementId = 'G-TKYBLESD02';
+  const webVitalsUrl = new URL('web-vitals.js', document.currentScript.src).href;
   const storageKey = 'patras-climbing-analytics-consent';
 
   window.dataLayer = window.dataLayer || [];
@@ -50,6 +56,45 @@
     loader.async = true;
     loader.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
     document.head.append(loader);
+    loadWebVitals();
+  }
+
+  // The element a metric is about, as a short CSS selector (from the
+  // library's attribution data), so slow parts of the page can be found.
+  function metricTarget(metric) {
+    const a = metric.attribution || {};
+    return a.target || a.interactionTarget || a.largestShiftTarget || '';
+  }
+
+  function sendMetric(metric) {
+    gtag('event', metric.name, {
+      // GA4 sums "value"; CLS is a small fraction, so it is sent in thousandths.
+      value: Math.round(metric.name === 'CLS' ? metric.delta * 1000 : metric.delta),
+      metric_id: metric.id,
+      metric_value: metric.value,
+      metric_delta: metric.delta,
+      metric_rating: metric.rating,
+      debug_target: metricTarget(metric).slice(0, 100),
+      non_interaction: true,
+    });
+  }
+
+  // The library reads the browser's own records, so loading it late still
+  // measures the whole visit.
+  function loadWebVitals() {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = webVitalsUrl;
+    script.onload = () => {
+      const vitals = window.webVitals;
+      if (!vitals) return;
+      vitals.onLCP(sendMetric);
+      vitals.onINP(sendMetric);
+      vitals.onCLS(sendMetric);
+      vitals.onFCP(sendMetric);
+      vitals.onTTFB(sendMetric);
+    };
+    document.head.append(script);
   }
   function whenIdle() {
     if ('requestIdleCallback' in window) requestIdleCallback(loadGoogleScript, { timeout: 3000 });
