@@ -42,7 +42,7 @@ docker run --rm -u `id -u`:`id -g` -v `pwd`:/pandoc sintoris/texlive:routes -d c
 ```shell
 cp templates/pandoc-markdown-css-theme/theme.css docs/
 cp -r templates/pandoc-markdown-css-theme/fonts docs/
-cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png docs/
+cp manifest.webmanifest service-worker.js favicon.ico favicon.png icon-*.png logo.webp docs/
 git rev-parse HEAD > docs/offline-version.txt
 ```
 
