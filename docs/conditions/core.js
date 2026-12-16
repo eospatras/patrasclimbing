@@ -232,9 +232,12 @@
       // Downloads in progress, by cache key, so that the overview and a
       // section asking for the same field share one download.
       const forecastRequests = new Map();
-      // GitHub Pages serves the hourly snapshot. Allow time for it to deploy
-      // while continuing to query Open-Meteo for changed or missing fields.
-      const publishedForecastMaxAge = cacheDuration + 15 * 60 * 1000;
+      // GitHub Pages serves a snapshot that CI refreshes hourly, but GitHub
+      // often runs scheduled workflows late or skips them. An hourly forecast
+      // a few hours old is still good for planning a climb, so the snapshot
+      // is used for up to 3 hours; only after that (or for a field missing
+      // from it) does the browser ask Open-Meteo itself.
+      const publishedForecastMaxAge = 3 * 60 * 60 * 1000;
       let forecastCacheRequest = null;
       let forecastCacheCheckedAt = 0;
       function forecastCacheFile() {
