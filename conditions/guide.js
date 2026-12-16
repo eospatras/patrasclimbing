@@ -74,6 +74,12 @@
     return { ...result, model, indexes };
   }
 
+  // Let the browser handle input and paint before the next piece of work.
+  function yieldToPage() {
+    if (window.scheduler?.yield) return window.scheduler.yield();
+    return new Promise(resolve => setTimeout(resolve, 0));
+  }
+
   function message(text) {
     const note = document.createElement('p');
     note.className = 'forecast-message';
@@ -154,15 +160,19 @@
     rows.forEach(async ({ site, days }) => {
       try {
         const shown = C.fieldAsSet(site, settings);
-        const { forecast, model, indexes, stale } = await siteForecast(shown);
+        const { model, indexes, stale } = await siteForecast(shown);
+        // The forecasts usually all arrive at once (one published file); a
+        // pause before each row lets the page respond in between.
+        await yieldToPage();
+        const today = Cards.todayDateString();
         days.replaceChildren(...indexes.map(({ date, index }) => {
-          const card = Cards.dayCardMarkup(forecast, model, shown, index);
+          const card = Cards.daySummary(model, index);
           const cell = document.createElement('a');
           cell.className = 'forecast-cell';
           cell.href = fullPageUrl(site, date);
           cell.dataset.rating = card.rating;
           cell.setAttribute('role', 'cell');
-          const day = date === Cards.todayDateString() ? 'Σήμ.' : Cards.dayFormatter.format(Cards.dateAtNoon(date));
+          const day = date === today ? 'Σήμ.' : Cards.dayFormatter.format(Cards.dateAtNoon(date));
           const hours = card.climbWindow ? card.climbWindow.text.replace(/:00/g, '') : '—';
           cell.innerHTML = `<span class="forecast-cell-day">${day}</span><span class="forecast-cell-window">${hours}</span>`;
           cell.title = `${Cards.dateFormatter.format(Cards.dateAtNoon(date))}: ${card.evaluation.rating.label}${card.climbWindow ? ' ' + card.climbWindow.text : ''}${card.evaluation.flags.length ? ' · ' + card.evaluation.flags.map(flag => flag.label).join(', ') : ''}`;

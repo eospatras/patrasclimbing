@@ -49,8 +49,11 @@
         return new Date(isoDate + 'T12:00:00Z');
       }
 
+      // Made once: creating an Intl formatter costs far more than using one,
+      // and this runs for every card.
+      const isoDateFormatter = new Intl.DateTimeFormat('en', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone });
       function todayDateString() {
-        const parts = new Intl.DateTimeFormat('en', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).formatToParts(new Date());
+        const parts = isoDateFormatter.formatToParts(new Date());
         const part = type => parts.find(item => item.type === type).value;
         return `${part('year')}-${part('month')}-${part('day')}`;
       }
@@ -157,6 +160,13 @@
       // What a day card shows for `site` on day `index` of `forecast`, as
       // { date, rating (key for the card colour), ariaLabel, html }. The caller
       // makes the card element and decides what a click does.
+      // What the guide's overview table shows for a day, without building the
+      // whole card: { rating, climbWindow, evaluation }.
+      function daySummary(model, index) {
+        const evaluation = model.dayEvaluation(index);
+        return { rating: evaluation.rating.key, climbWindow: model.windowTimes(evaluation.windowRun, index), evaluation };
+      }
+
       function dayCardMarkup(forecast, model, site, index) {
         const date = forecast.daily.time[index];
         const [icon, description] = weatherInfo(forecast.daily.weather_code[index]);
@@ -183,5 +193,5 @@
         return { date, rating: evaluation.rating.key, climbWindow, evaluation, ariaLabel, html };
       }
 
-      window.ClimbCards = { attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayFormatter, hoursText, number, shortNumber, todayDateString, weatherInfo };
+      window.ClimbCards = { attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayFormatter, daySummary, hoursText, number, shortNumber, todayDateString, weatherInfo };
 })();
