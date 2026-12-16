@@ -319,10 +319,38 @@
     if (document.readyState !== 'complete') window.addEventListener('load', go, { once: true });
   }
 
+  // Where the contents are not a column on the left (narrower than 1364px,
+  // the breakpoint in theme.css), they come right after the title and push
+  // the week's table far down. There the table and its heading move above
+  // the contents; on wider screens they go back to their place in the text.
+  function placeOverviewBeforeContents(overview) {
+    const contents = document.querySelector('nav#TOC');
+    const heading = document.getElementById('conditions-overview');
+    if (!overview || !contents || !heading) return;
+    const home = document.createComment('conditions overview');
+    heading.before(home);
+    // Outside <main>; theme.css gives .overview-first main's side margins.
+    const moved = document.createElement('section');
+    moved.className = 'overview-first';
+    const narrow = window.matchMedia('(max-width: 1363px)');
+    const place = () => {
+      if (narrow.matches) {
+        moved.append(heading, overview);
+        contents.before(moved);
+      } else {
+        home.after(heading, overview);
+        moved.remove();
+      }
+    };
+    place();
+    narrow.addEventListener('change', place);
+  }
+
   async function start() {
     const containers = [...document.querySelectorAll('.forecast[data-site]')];
     const overview = document.querySelector('.forecast-overview');
     if (!containers.length && !overview) return;
+    placeOverviewBeforeContents(overview);
     settings = C.readStoredRecommendationSettings().settings;
     try {
       sites = await C.loadFieldConditions(new URL('field-conditions.json', base).href);

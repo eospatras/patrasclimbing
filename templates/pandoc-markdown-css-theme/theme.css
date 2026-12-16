@@ -1212,12 +1212,14 @@ nav#TOC>input:checked+ul {
 
   header,
   main,
+  .overview-first,
   footer {
     max-width: var(--main-width);
   }
 
   header,
   main,
+  .overview-first,
   footer {
     margin-left: auto;
     margin-right: auto;
@@ -1273,6 +1275,7 @@ nav#TOC>input:checked+ul {
   header,
   nav#TOC,
   main,
+  .overview-first,
   footer {
     margin-left: calc(2 * var(--line-height));
     max-width: var(--main-width);
@@ -1340,6 +1343,7 @@ nav#TOC>input:checked+ul {
   header,
   nav#TOC,
   main,
+  .overview-first,
   footer {
     margin-left: var(--line-height);
     max-width: calc(max(var(--main-width-narrow), 100vw - (3 * var(--line-height)) - var(--side-note-max-width)));
@@ -1387,6 +1391,7 @@ nav#TOC>input:checked+ul {
   header,
   nav#TOC,
   main,
+  .overview-first,
   footer {
     margin-left: var(--line-height);
     margin-right: var(--line-height);
@@ -1501,6 +1506,7 @@ nav#TOC>input:checked+ul {
   header,
   nav#TOC,
   main,
+  .overview-first,
   footer {
     width: 5.25in;
     margin-right: auto;
@@ -1894,7 +1900,8 @@ tr:hover .route-feedback,
   }
 
   main h1,
-  main h2 {
+  main h2,
+  .overview-first h1 {
     scroll-margin-top: 52px;
   }
 }
