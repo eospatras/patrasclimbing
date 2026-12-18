@@ -164,11 +164,11 @@
     .summary-item strong { margin-top: 2px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
     /* The rating badge in the day details uses the same colours as the cards. */
     .condition-badge { flex: 0 0 auto; padding: 5px 10px; border-radius: 6px; font-size: .78rem; font-weight: 750; }
-    .condition-badge[data-rating="excellent"] { background: var(--green-5); color: var(--green-11); }
-    .condition-badge[data-rating="good"] { background: var(--teal-3); color: var(--teal-11); }
-    .condition-badge[data-rating="mixed"] { background: var(--amber-3); color: var(--amber-11); }
-    .condition-badge[data-rating="poor"] { background: var(--red-3); color: var(--red-11); }
-    .condition-badge[data-rating="wet"] { background: var(--orange-3); color: var(--orange-12); }
+    .condition-badge[data-rating="excellent"] { background: var(--chart-green-soft); color: var(--green-12); }
+    .condition-badge[data-rating="good"] { background: var(--chart-blue-soft); color: var(--blue-12); }
+    .condition-badge[data-rating="mixed"] { background: var(--chart-yellow-soft); color: var(--amber-12); }
+    .condition-badge[data-rating="poor"] { background: var(--chart-red-soft); color: var(--red-12); }
+    .condition-badge[data-rating="wet"] { background: var(--chart-orange-soft); color: var(--orange-12); }
     .chart-wrap { padding: 12px 10px 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
     .chart-title { margin: 0 0 4px; font-size: .86rem; font-weight: 700; }
     .weather-chart { display: block; width: 100%; height: auto; overflow: visible; }
@@ -517,7 +517,7 @@
           </ul>
           <h4>5. Ενδείξεις στις κάρτες</h4>
           <ul id="flag-list"></ul>
-          <p>Οι ενδείξεις <span id="info-flag-names"></span> είναι μόνο ενημερωτικές· τη σύσταση την αλλάζουν τα όρια του πίνακα. Το χρώμα της κάρτας ακολουθεί τη σύσταση: πράσινο για Εξαιρετικές, γαλαζοπράσινο για Καλές, κίτρινο για Μέτριες, πορτοκαλί για Βρεγμένα και κόκκινο για Κακές. Τα Βρεγμένα σημαίνουν ότι ο βράχος δεν είναι έτοιμος, παρότι ο καιρός μπορεί να είναι κατάλληλος.</p>
+          <p>Οι ενδείξεις <span id="info-flag-names"></span> είναι μόνο ενημερωτικές· τη σύσταση την αλλάζουν τα όρια του πίνακα. Το χρώμα της κάρτας ακολουθεί τη σύσταση: πράσινο για Εξαιρετικές, γαλάζιο για Καλές, κίτρινο για Μέτριες, πορτοκαλί για Βρεγμένα και κόκκινο για Κακές. Τα Βρεγμένα σημαίνουν ότι ο βράχος δεν είναι έτοιμος, παρότι ο καιρός μπορεί να είναι κατάλληλος.</p>
           <h4>6. Όρια του μοντέλου</h4>
           <p>Οι συντελεστές είναι εκτιμήσεις και δεν έχουν ακόμη ελεγχθεί με παρατηρήσεις στα πεδία. Ο ήλιος υπολογίζεται για κατακόρυφο τοίχο με τον προσανατολισμό του πεδίου· σκιά από βουνά, βράχια ή βλάστηση δεν λαμβάνεται υπόψη, εκτός από τη σκιά του καλοκαιριού στην Παναγία μετά τις 16:00. Οι ρυθμίσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
           </div>
@@ -554,7 +554,7 @@
         dayFlags, rockLine, rockStates, rockStateText, sunLimitTemperature
       } = window.ClimbModel;
       const {
-        attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, hoursText, number,
+        attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayWeatherCode, hoursText, number,
         shortNumber, todayDateString, weatherInfo
       } = window.ClimbCards;
       const {
@@ -1508,7 +1508,7 @@
       function renderDayDetails(date) {
         const model = currentModel();
         const dayIndex = forecast.daily.time.indexOf(date);
-        const [icon] = weatherInfo(forecast.daily.weather_code[dayIndex]);
+        const [icon] = weatherInfo(dayWeatherCode(forecast, dayIndex), dayCloudCover(forecast, dayIndex), forecast.daily.precipitation_sum?.[dayIndex]);
         const evaluation = model.dayEvaluation(dayIndex);
         const indexes = model.selectedHourlyIndexes(date);
         $('detail-icon').innerHTML = icon;
