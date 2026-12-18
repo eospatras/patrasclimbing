@@ -75,7 +75,7 @@
 .day-name { display: block; font-size: .86rem; font-weight: 750; line-height: 1.25; }
 .day-weekday, .day-date { display: block; white-space: nowrap; }
 .day-date { color: var(--card-muted); font-size: .76rem; font-weight: 600; }
-.day-weather { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin: 5px 0 2px; }
+.day-weather { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin: 5px 0 6px; }
 .day-icon { display: block; line-height: 0; }
 .wx-icon { display: block; width: 42px; height: 42px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wx-sun, .wx-bolt { stroke: var(--orange-9); }
@@ -85,7 +85,7 @@
 .wx-fog { stroke: var(--slate-9); }
 /* Keep the direction and speed on separate lines below the compass, aligned
    to its right edge so neither label crowds the card. */
-.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: end; gap: 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
+.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: center; gap: 4px 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
 .wind-compass svg { display: block; width: 52px; height: 52px; overflow: visible; }
 /* Card compass, readable on every card colour: a white outer band (wind
    arc), a dark inner disc (sheltered directions) with the exposure sector
@@ -108,7 +108,7 @@
 .wind-key.wind-moderate { background: var(--amber-11); }
 .wind-key.wind-strong { background: var(--orange-11); }
 .wind-key.wind-very-strong { background: var(--red-11); }
-.wind-compass-caption { display: grid; justify-items: end; gap: 2px; white-space: nowrap; }
+.wind-compass-caption { display: grid; justify-items: center; gap: 2px; text-align: center; white-space: nowrap; }
 .day-window { display: block; margin-top: 1px; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .day-card[data-rating="poor"] .day-window, .day-card[data-rating="wet"] .day-window { color: var(--card-muted); font-weight: 600; }
 .day-rating { display: block; margin-top: 2px; font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
