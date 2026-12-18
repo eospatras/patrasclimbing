@@ -24,8 +24,8 @@
   <meta name="twitter:description" content="Πρόγνωση συνθηκών αναρρίχησης για κάθε πεδίο του οδηγού της Πάτρας.">
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="preload" href="../fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css?v=2cb0ad8">
-  <link rel="stylesheet" href="conditions.css?v=2cb0ad8">
+  <link rel="stylesheet" href="../fonts/fonts.css?v=d04ed36">
+  <link rel="stylesheet" href="conditions.css?v=d04ed36">
   <style>
 
     * { box-sizing: border-box; }
@@ -89,6 +89,16 @@
     .profile-buttons button { padding: 7px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-size: .8rem; font-weight: 650; cursor: pointer; }
     .profile-buttons button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: white; }
     .profile-help { margin: -5px 0 11px; color: var(--muted); font-size: .75rem; }
+    .settings-copy { margin: 8px 0 12px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+    .settings-copy > summary { color: var(--accent-text); font-size: .82rem; }
+    .settings-copy-content { padding-top: 8px; }
+    .settings-copy-intro, .settings-copy-empty { margin: 0 0 7px; color: var(--muted); font-size: .76rem; }
+    .settings-copy-targets { display: flex; flex-wrap: wrap; gap: 5px 14px; }
+    .settings-copy-target { display: inline-flex; align-items: center; gap: 6px; font-size: .82rem; }
+    .settings-copy-target input { accent-color: var(--accent); }
+    .settings-copy-apply { margin-top: 9px; padding: 7px 11px; border: 0; border-radius: 7px; background: var(--accent); color: #fff; font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+    .settings-copy-apply:disabled { opacity: .5; cursor: not-allowed; }
+    .settings-copy-message { margin: 6px 0 0; color: var(--green-11); font-size: .78rem; }
     .settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; }
     .setting-group { min-width: 0; padding: 10px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface); }
     .setting-group > summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 9px; cursor: pointer; list-style: none; }
@@ -275,6 +285,16 @@
       <details class="settings-panel" id="recommendation-settings">
         <summary>Προσαρμογή ημερήσιας σύστασης</summary>
         <p class="settings-intro">Οι ρυθμίσεις και το προφίλ ισχύουν μόνο για το επιλεγμένο πεδίο. Αλλάξτε πεδίο από την επιλογή στην κορυφή για να προσαρμόσετε άλλο. Οι κάρτες ενημερώνονται αμέσως και οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
+        <details class="settings-copy" id="settings-copy">
+          <summary>Εφαρμογή ρυθμίσεων και σε άλλα πεδία της περιοχής</summary>
+          <div class="settings-copy-content">
+            <p class="settings-copy-intro">Πηγή: <strong id="settings-copy-source"></strong>. Επιλέξτε σε ποια πεδία θα αντιγραφούν το προφίλ και οι ρυθμίσεις των sliders.</p>
+            <div class="settings-copy-targets" id="settings-copy-targets" aria-label="Άλλα πεδία της ίδιας περιοχής"></div>
+            <p class="settings-copy-empty" id="settings-copy-empty" hidden></p>
+            <button class="settings-copy-apply" id="settings-copy-apply" type="button" disabled>Εφαρμογή στα επιλεγμένα πεδία</button>
+            <p class="settings-copy-message" id="settings-copy-message" role="status" aria-live="polite"></p>
+          </div>
+        </details>
         <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
           <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
           <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
@@ -521,13 +541,13 @@
     <p class="analytics-settings"><button type="button">Cookies μέτρησης</button></p>
   </main>
 
-  <script src="../offline.js?v=2cb0ad8"></script>
-  <script src="../feedback.js?v=2cb0ad8"></script>
-  <script src="../analytics.js?v=2cb0ad8"></script>
-  <script src="forecast-data.js?v=2cb0ad8"></script>
-  <script src="model.js?v=2cb0ad8"></script>
-  <script src="cards.js?v=2cb0ad8"></script>
-  <script src="core.js?v=2cb0ad8"></script>
+  <script src="../offline.js?v=d04ed36"></script>
+  <script src="../feedback.js?v=d04ed36"></script>
+  <script src="../analytics.js?v=d04ed36"></script>
+  <script src="forecast-data.js?v=d04ed36"></script>
+  <script src="model.js?v=d04ed36"></script>
+  <script src="cards.js?v=d04ed36"></script>
+  <script src="core.js?v=d04ed36"></script>
   <script>
     (function () {
       const {
@@ -566,6 +586,8 @@
       const saveRecommendationSettings = () => {
         writeActiveFieldPreferences(recommendationSettings, activeSite?.id, activeProfile);
         storeRecommendationSettings(recommendationSettings, activeProfile);
+        const message = $('settings-copy-message');
+        if (message) message.textContent = '';
       };
       const isLocated = site => siteIsLocated(site, recommendationSettings);
       // Whether the user has moved the field from the field file's position.
@@ -594,6 +616,48 @@
         });
       }
 
+      function updateSettingsCopyButton() {
+        $('settings-copy-apply').disabled = !$('settings-copy-targets').querySelector('input:checked');
+      }
+
+      function renderSettingsCopyTargets() {
+        const targets = sites.filter(site => site.area === activeSite.area && site.id !== activeSite.id);
+        const container = $('settings-copy-targets');
+        const empty = $('settings-copy-empty');
+        const button = $('settings-copy-apply');
+        $('settings-copy-source').textContent = `${activeSite.name} · ${activeSite.area}`;
+        container.replaceChildren();
+        $('settings-copy-message').textContent = '';
+        empty.hidden = targets.length > 0;
+        empty.textContent = targets.length ? '' : 'Δεν υπάρχουν άλλα πεδία στην ίδια περιοχή.';
+        targets.forEach(site => {
+          const label = document.createElement('label');
+          label.className = 'settings-copy-target';
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.value = site.id;
+          checkbox.addEventListener('change', updateSettingsCopyButton);
+          const name = document.createElement('span');
+          name.textContent = site.name;
+          label.append(checkbox, name);
+          container.append(label);
+        });
+        button.disabled = targets.length === 0;
+      }
+
+      function applySettingsToSelectedFields() {
+        const selected = [...$('settings-copy-targets').querySelectorAll('input:checked')];
+        if (!selected.length) return;
+        const preferences = {
+          ...Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, recommendationSettings[key]])),
+          profile: activeProfile
+        };
+        selected.forEach(input => { recommendationSettings.preferencesBySite[input.value] = { ...preferences }; });
+        const names = selected.map(input => sites.find(site => site.id === input.value)?.name).filter(Boolean);
+        saveRecommendationSettings();
+        $('settings-copy-message').textContent = `Εφαρμόστηκε σε: ${names.join(', ')}. Κάθε πεδίο ρυθμίζεται πλέον ανεξάρτητα.`;
+      }
+
       function updateSiteHeader() {
         const latitude = activeSite.latitude.toFixed(6);
         const longitude = activeSite.longitude.toFixed(6);
@@ -620,6 +684,7 @@
         saveRecommendationSettings();
         activeSite = site;
         activeProfile = activateFieldPreferences(recommendationSettings, activeSite);
+        renderSettingsCopyTargets();
         refreshRecommendationControls();
         if (isLocated(site)) renderLocationPanel(); else openUnlocatedField();
         $('day-details').hidden = true;
@@ -907,6 +972,7 @@
         document.querySelectorAll('[data-profile]').forEach(button => {
           button.addEventListener('click', () => applyProfile(button.dataset.profile));
         });
+        $('settings-copy-apply').addEventListener('click', applySettingsToSelectedFields);
         updateProfileButtons();
         $('reset-recommendation-settings').addEventListener('click', () => {
           applyProfile('balanced', { resetFieldSettings: true });
@@ -1675,6 +1741,7 @@
         initializeFieldFileEditor(fieldFile);
         initializeLocationPanel();
         populateSitePicker();
+        renderSettingsCopyTargets();
         updateSiteHeader();
         if (!isLocated(activeSite)) openUnlocatedField();
         loadForecast();
