@@ -4,16 +4,20 @@
   color-scheme: light;
   /* Radix Colors (light), https://www.radix-ui.com/colors. Steps: 3 subtle
      background, 4–5 stronger background, 6–7 border, 8–9 solid, 11 text,
-     12 ink. Every colour on the page comes from these scales. Καλές use teal, not a
-     second green, so they read apart from Εξαιρετικές. Wet rock sits between
-     moderate amber and poor-weather red, while still marking a no-climbing day. */
+     12 ink. Card fills below are softened samples from the guide's grade-chart
+     palette: green, blue, yellow, orange and red. */
   --slate-2: #f9f9fb; --slate-5: #e0e1e6; --slate-6: #d9d9e0; --slate-7: #cdced6; --slate-8: #b9bbc6; --slate-9: #8b8d98; --slate-11: #60646c; --slate-12: #1c2024;
   --green-3: #e6f6eb; --green-4: #d6f1df; --green-5: #c4e8d1; --green-6: #adddc0; --green-7: #8eceaa; --green-9: #30a46c; --green-11: #218358;
+  --green-12: #193b2d;
   --teal-3: #e0f8f3; --teal-4: #ccf3ea; --teal-8: #53b9ab; --teal-11: #008573;
-  --amber-3: #fff7c2; --amber-6: #f3d673; --amber-10: #ffba18; --amber-11: #ab6400;
+  --amber-3: #fff7c2; --amber-6: #f3d673; --amber-10: #ffba18; --amber-11: #ab6400; --amber-12: #4f3422;
   --orange-3: #ffefd6; --orange-6: #ffc182; --orange-9: #f76b15; --orange-11: #cc4e00; --orange-12: #582d1d;
-  --red-3: #feebec; --red-6: #fdbdbe; --red-9: #e5484d; --red-11: #ce2c31;
-  --blue-3: #e6f4fe; --blue-6: #acd8fc; --blue-7: #8ec8f6; --blue-9: #0090ff; --blue-11: #0d74ce;
+  --red-3: #feebec; --red-6: #fdbdbe; --red-9: #e5484d; --red-11: #ce2c31; --red-12: #641723;
+  --blue-3: #e6f4fe; --blue-6: #acd8fc; --blue-7: #8ec8f6; --blue-9: #0090ff; --blue-11: #0d74ce; --blue-12: #113b57;
+
+  /* Softened fills sampled from the grade-chart palette, with dark text for contrast. */
+  --chart-blue-soft: #d6edf5; --chart-green-soft: #e2f0b6; --chart-yellow-soft: #ffecc0;
+  --chart-orange-soft: #ffad66; --chart-red-soft: #ffcaca;
 
   /* General roles take the guide's own colours and fonts
      (templates/pandoc-markdown-css-theme/theme.css), so that the conditions
@@ -24,6 +28,11 @@
   --surface-raised: #fff;
   --ink: #1b2733;
   --muted: #637282;
+  --card-muted: #4e5964;
+  --card-rock-dry: #155c3b;
+  --card-rock-nearly-dry: #005a50;
+  --card-rock-drying: #644000;
+  --card-rock-wet: #8f1d22;
   --border: #dfdfd0;
   --accent: #0070e0;
   --accent-text: #0070e0;
@@ -56,28 +65,28 @@
 @media (hover: hover) { .day-card:hover { border-color: var(--accent); } }
 .card-tip { position: absolute; z-index: 20; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--slate-12); color: #fff; font-size: .74rem; font-weight: 500; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; }
 .card-tip[hidden] { display: none; }
-.day-card[data-rating="excellent"] { background: var(--green-5); --icon-bg: var(--green-5); }
-.day-card[data-rating="good"] { background: var(--teal-3); --icon-bg: var(--teal-3); }
-.day-card[data-rating="mixed"] { background: var(--amber-3); --icon-bg: var(--amber-3); }
-.day-card[data-rating="poor"] { background: var(--red-3); --icon-bg: var(--red-3); }
-.day-card[data-rating="wet"] { background: var(--orange-3); --icon-bg: var(--orange-3); }
+.day-card[data-rating="excellent"] { background: var(--chart-green-soft); --icon-bg: var(--chart-green-soft); }
+.day-card[data-rating="good"] { background: var(--chart-blue-soft); --icon-bg: var(--chart-blue-soft); }
+.day-card[data-rating="mixed"] { background: var(--chart-yellow-soft); --icon-bg: var(--chart-yellow-soft); }
+.day-card[data-rating="poor"] { background: var(--chart-red-soft); --icon-bg: var(--chart-red-soft); }
+.day-card[data-rating="wet"] { background: var(--chart-orange-soft); --icon-bg: var(--chart-orange-soft); }
 /* Day and date on two lines in every card, so that "Σήμερα" (longer than a
    weekday) does not push one card's contents lower than the others'. */
 .day-name { display: block; font-size: .86rem; font-weight: 750; line-height: 1.25; }
 .day-weekday, .day-date { display: block; white-space: nowrap; }
-.day-date { color: var(--muted); font-size: .76rem; font-weight: 600; }
+.day-date { color: var(--card-muted); font-size: .76rem; font-weight: 600; }
 .day-weather { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin: 5px 0 2px; }
 .day-icon { display: block; line-height: 0; }
 .wx-icon { display: block; width: 42px; height: 42px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .wx-sun, .wx-bolt { stroke: var(--orange-9); }
-.wx-cloud { stroke: var(--slate-11); fill: var(--icon-bg, #fff); }
+.wx-cloud { stroke: var(--slate-11); fill: var(--cloud-fill, #fff); }
 .wx-precip { stroke: var(--blue-11); stroke-width: 1.8; }
 .wx-flakes { stroke-width: 2.6; }
 .wx-fog { stroke: var(--slate-9); }
 /* The compass keeps its own width; the label under it ("ΒΒΔ · 20 km/h") is
    wider, so it is aligned to the compass's right edge and runs out to the
    left, under the weather icon, instead of pushing past the card's edge. */
-.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: end; gap: 0; color: var(--muted); font-size: .62rem; font-weight: 750; line-height: 1; }
+.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: end; gap: 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
 .wind-compass svg { display: block; width: 52px; height: 52px; overflow: visible; }
 /* Card compass, readable on every card colour: a white outer band (wind
    arc), a dark inner disc (sheltered directions) with the exposure sector
@@ -88,34 +97,35 @@
 .compass-outer { fill: #fff; stroke: var(--slate-7); stroke-width: 2; }
 .compass-tick { stroke: var(--slate-5); stroke-width: 3; stroke-linecap: round; }
 .compass-north { fill: #fff; stroke: var(--slate-12); stroke-width: 2.5px; paint-order: stroke; font-size: 12px; font-weight: 800; }
-.compass-wind { fill: none; stroke-width: 9; stroke-linecap: round; }
-.compass-wind.wind-calm { stroke: var(--green-9); }
-.compass-wind.wind-moderate { stroke: var(--amber-10); }
-.compass-wind.wind-strong { stroke: var(--orange-9); }
-.compass-wind.wind-very-strong { stroke: var(--red-9); }
-.compass-wind.wind-unknown { stroke: var(--slate-8); }
-.wind-key { display: inline-block; width: .72em; height: .72em; margin: 0 .18em 0 .48em; border-radius: 50%; vertical-align: baseline; }
-.wind-key.wind-calm { background: var(--green-9); }
-.wind-key.wind-moderate { background: var(--amber-10); }
-.wind-key.wind-strong { background: var(--orange-9); }
-.wind-key.wind-very-strong { background: var(--red-9); }
+.compass-wind-outline { fill: none; stroke: var(--slate-12); stroke-width: 12; stroke-linecap: round; }
+.compass-wind { fill: none; stroke-width: 8; stroke-linecap: round; }
+.compass-wind.wind-calm { stroke: var(--green-11); }
+.compass-wind.wind-moderate { stroke: var(--amber-11); }
+.compass-wind.wind-strong { stroke: var(--orange-11); }
+.compass-wind.wind-very-strong { stroke: var(--red-11); }
+.compass-wind.wind-unknown { stroke: var(--slate-11); }
+.wind-key { display: inline-block; width: .72em; height: .72em; margin: 0 .18em 0 .48em; border: 1px solid var(--slate-12); border-radius: 50%; vertical-align: baseline; }
+.wind-key.wind-calm { background: var(--green-11); }
+.wind-key.wind-moderate { background: var(--amber-11); }
+.wind-key.wind-strong { background: var(--orange-11); }
+.wind-key.wind-very-strong { background: var(--red-11); }
 .wind-compass > span { white-space: nowrap; }
 .day-window { display: block; margin-top: 1px; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-.day-card[data-rating="poor"] .day-window, .day-card[data-rating="wet"] .day-window { color: var(--muted); font-weight: 500; }
+.day-card[data-rating="poor"] .day-window, .day-card[data-rating="wet"] .day-window { color: var(--card-muted); font-weight: 600; }
 .day-rating { display: block; margin-top: 2px; font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
-.day-card[data-rating="excellent"] .day-rating { color: var(--green-11); }
-.day-card[data-rating="good"] .day-rating { color: var(--teal-11); }
-.day-card[data-rating="mixed"] .day-rating { color: var(--amber-11); }
-.day-card[data-rating="poor"] .day-rating { color: var(--red-11); }
+.day-card[data-rating="excellent"] .day-rating { color: var(--green-12); }
+.day-card[data-rating="good"] .day-rating { color: var(--blue-12); }
+.day-card[data-rating="mixed"] .day-rating { color: var(--amber-12); }
+.day-card[data-rating="poor"] .day-rating { color: var(--red-12); }
 .day-card[data-rating="wet"] .day-rating { color: var(--orange-12); }
-.day-summary { display: block; min-height: 1.4em; overflow: hidden; color: var(--muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
+.day-summary { display: block; min-height: 1.4em; overflow: hidden; color: var(--card-muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
 .day-temps { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-top: 5px; font-weight: 700; }
-.day-temps small { color: var(--muted); font-size: .8rem; font-weight: 500; }
+.day-temps small { color: var(--card-muted); font-size: .8rem; font-weight: 600; }
 .day-temps > span, .day-temps > small { white-space: nowrap; }
-.day-rock { display: block; margin-top: 5px; color: var(--green-11); font-size: .72rem; font-weight: 750; }
-.day-rock[data-rock="nearly-dry"] { color: var(--teal-11); }
-.day-rock[data-rock="drying"] { color: var(--amber-11); }
-.day-rock[data-rock="wet"] { color: var(--red-11); }
+.day-rock { display: block; margin-top: 5px; color: var(--card-rock-dry); font-size: .72rem; font-weight: 750; }
+.day-rock[data-rock="nearly-dry"] { color: var(--card-rock-nearly-dry); }
+.day-rock[data-rock="drying"] { color: var(--card-rock-drying); }
+.day-rock[data-rock="wet"] { color: var(--card-rock-wet); }
 
 /* ---------- The forecast inside the guide (conditions/guide.js) ---------- */
 .cc { font: 15px/1.45 var(--font-prose); color: var(--ink); }
@@ -168,17 +178,17 @@
 .forecast-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 36px; padding: 2px 1px; border-radius: 6px; color: var(--ink); font-size: .68rem; line-height: 1.15; text-align: center; text-decoration: none; font-variant-numeric: tabular-nums; }
 a.forecast-cell, a.forecast-cell:visited { color: var(--ink); text-decoration: none; }
 a.forecast-cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; }
-.forecast-cell-day { color: var(--muted); font-size: .62rem; font-weight: 650; }
+.forecast-cell-day { color: var(--card-muted); font-size: .62rem; font-weight: 700; }
 .forecast-cell-window { font-weight: 750; white-space: nowrap; }
-.forecast-cell[data-rating="excellent"] { background: var(--green-5); }
-.forecast-cell[data-rating="excellent"] .forecast-cell-window { color: var(--green-11); }
-.forecast-cell[data-rating="good"] { background: var(--teal-4); }
-.forecast-cell[data-rating="good"] .forecast-cell-window { color: var(--teal-11); }
-.forecast-cell[data-rating="mixed"] { background: var(--amber-3); }
-.forecast-cell[data-rating="mixed"] .forecast-cell-window { color: var(--amber-11); }
-.forecast-cell[data-rating="poor"] { background: var(--red-3); }
-.forecast-cell[data-rating="poor"] .forecast-cell-window { color: var(--red-11); }
-.forecast-cell[data-rating="wet"] { background: var(--orange-3); }
+.forecast-cell[data-rating="excellent"] { background: var(--chart-green-soft); }
+.forecast-cell[data-rating="excellent"] .forecast-cell-window { color: var(--green-12); }
+.forecast-cell[data-rating="good"] { background: var(--chart-blue-soft); }
+.forecast-cell[data-rating="good"] .forecast-cell-window { color: var(--blue-12); }
+.forecast-cell[data-rating="mixed"] { background: var(--chart-yellow-soft); }
+.forecast-cell[data-rating="mixed"] .forecast-cell-window { color: var(--amber-12); }
+.forecast-cell[data-rating="poor"] { background: var(--chart-red-soft); }
+.forecast-cell[data-rating="poor"] .forecast-cell-window { color: var(--red-12); }
+.forecast-cell[data-rating="wet"] { background: var(--chart-orange-soft); }
 .forecast-cell[data-rating="wet"] .forecast-cell-window { color: var(--orange-12); }
 .forecast-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 8px 0 0; color: var(--muted); font-size: .72rem; }
 .forecast-legend-item { display: inline-flex; align-items: center; white-space: nowrap; }

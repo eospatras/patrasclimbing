@@ -32,8 +32,72 @@
       })();
 
       // [icon SVG markup, description] for an Open-Meteo weather code.
-      function weatherInfo(code) {
-        const icon = kind => `<svg class="wx-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${weatherIconParts[kind]}</svg>`;
+      function dayCloudCover(forecast, dayIndex) {
+        const hourly = forecast?.hourly;
+        const date = forecast?.daily?.time?.[dayIndex];
+        const values = hourly?.cloud_cover;
+        const times = hourly?.time;
+        if (!date || !Array.isArray(values) || !Array.isArray(times)) return null;
+        const sunrise = forecast.daily.sunrise?.[dayIndex];
+        const sunset = forecast.daily.sunset?.[dayIndex];
+        const hasDaylight = typeof sunrise === 'string' && typeof sunset === 'string';
+        const samples = times.reduce((result, time, index) => {
+          if (!time.startsWith(date) || !Number.isFinite(values[index])) return result;
+          if (hasDaylight && (time < sunrise || time > sunset)) return result;
+          result.push(values[index]);
+          return result;
+        }, []);
+        return samples.length ? samples.reduce((sum, value) => sum + value, 0) / samples.length : null;
+      }
+
+      function weatherCodeSeverity(code) {
+        if ([95, 96, 97, 99].includes(code)) return 8;
+        if ([55, 65, 67, 75, 82, 86].includes(code)) return 7;
+        if ([53, 57, 63, 73, 81].includes(code)) return 6;
+        if ([51, 56, 61, 66, 71, 77, 80, 85].includes(code)) return 5;
+        if ([45, 48].includes(code)) return 4;
+        if (code === 3) return 3;
+        if (code === 2) return 2;
+        if (code === 1) return 1;
+        if (code === 0) return 0;
+        return -1;
+      }
+
+      function dayWeatherCode(forecast, dayIndex) {
+        const dailyCode = forecast.daily.weather_code[dayIndex];
+        const hourly = forecast.hourly;
+        const date = forecast.daily.time[dayIndex];
+        const sunrise = forecast.daily.sunrise?.[dayIndex];
+        const sunset = forecast.daily.sunset?.[dayIndex];
+        if (!Array.isArray(hourly?.time) || !Array.isArray(hourly?.weather_code)
+          || typeof sunrise !== 'string' || typeof sunset !== 'string') return dailyCode;
+        const daylightCodes = hourly.time.reduce((codes, time, index) => {
+          if (time.startsWith(date) && time >= sunrise && time <= sunset
+            && Number.isFinite(hourly.weather_code[index])) codes.push(hourly.weather_code[index]);
+          return codes;
+        }, []);
+        if (!daylightCodes.length) return dailyCode;
+        return daylightCodes.reduce((mostSevere, code) =>
+          weatherCodeSeverity(code) > weatherCodeSeverity(mostSevere) ? code : mostSevere,
+        daylightCodes[0]);
+      }
+
+      function cloudFill(cloudCover) {
+        const amount = Number.isFinite(cloudCover) ? Math.max(0, Math.min(100, cloudCover)) / 100 : 0;
+        const from = [255, 255, 255], to = [129, 139, 149];
+        return `#${from.map((value, index) => Math.round(value + (to[index] - value) * amount).toString(16).padStart(2, '0')).join('')}`;
+      }
+
+      function rainIcon(precipitation) {
+        const amount = Number.isFinite(precipitation) ? Math.max(0, precipitation) : 0;
+        const count = amount >= 10 ? 4 : amount >= 0.5 ? 3 : 2;
+        const length = amount >= 3 ? 4.2 : amount >= 0.5 ? 3 : 1.8;
+        const positions = count === 4 ? [7, 10.5, 14, 17.5] : count === 3 ? [8.5, 12.5, 16.5] : [10, 15];
+        return positions.map((x, index) => `<path class="wx-precip" d="M${x} 17.5l-1.1 ${length + (index % 2 ? 0.4 : 0)}"/>`).join('');
+      }
+
+      function weatherInfo(code, cloudCover = null, precipitation = null) {
+        const icon = kind => `<svg class="wx-icon" style="--cloud-fill:${cloudFill(cloudCover)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${kind === 'rain' ? rainIcon(precipitation) : weatherIconParts[kind]}</svg>`;
         if (code === 0) return [icon('clear'), 'Αίθριος'];
         if (code === 1) return [icon('partly'), 'Κυρίως αίθριος'];
         if (code === 2) return [icon('partly'), 'Μερική συννεφιά'];
@@ -86,7 +150,7 @@
           return `${x.toFixed(1)} ${y.toFixed(1)}`;
         };
         const windArc = Number.isFinite(direction)
-          ? `<path class="compass-wind ${intensity}" d="M${point(outer, direction - 22.5)} A${outer} ${outer} 0 0 1 ${point(outer, direction + 22.5)}"/>`
+          ? `<path class="compass-wind-outline" d="M${point(outer, direction - 22.5)} A${outer} ${outer} 0 0 1 ${point(outer, direction + 22.5)}"/><path class="compass-wind ${intensity}" d="M${point(outer, direction - 22.5)} A${outer} ${outer} 0 0 1 ${point(outer, direction + 22.5)}"/>`
           : '';
         const ticks = [0, 90, 180, 270].map(degrees => `<path class="compass-tick" d="M${point(inner - 4, degrees)} L${point(inner, degrees)}"/>`).join('');
         return `<span class="wind-compass" role="img" aria-label="Εκτιμώμενος άνεμος στο πεδίο από ${label}, μέγιστη ταχύτητα ημέρας ${speedLabel} km/h. Προσανατολισμός όψης ${aspectLabel}· ο τομέας στον εσωτερικό κύκλο δείχνει εύρος έκθεσης ${shortNumber(halfAngle * 2)} μοιρών και το τόξο στον εξωτερικό κύκλο από πού φυσά ο άνεμος."><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="compass-ring compass-outer" cx="50" cy="50" r="${outer}"/>${windArc}<circle class="compass-disc" cx="50" cy="50" r="${inner}"/><path class="compass-face" d="${compassSector(inner, site.aspect - halfAngle, site.aspect + halfAngle)}"/><circle class="compass-ring" cx="50" cy="50" r="${inner}"/>${ticks}<text class="compass-north" x="50" y="${50 - inner + 15}" text-anchor="middle">Β</text></svg><span>${label} · ${speedLabel} km/h</span></span>`;
@@ -97,13 +161,13 @@
         return ['Β', 'ΒΒΑ', 'ΒΑ', 'ΑΒΑ', 'Α', 'ΑΝΑ', 'ΝΑ', 'ΝΝΑ', 'Ν', 'ΝΝΔ', 'ΝΔ', 'ΔΝΔ', 'Δ', 'ΔΒΔ', 'ΒΔ', 'ΒΒΔ'][Math.round(degrees / 22.5) % 16];
       }
       // Hover explanations for each part of a day card, as attribute-safe text.
-      function cardTips({ site, date, description, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow }) {
+      function cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow }) {
         const levelWord = evaluation.rating.label;
         const otherFlags = evaluation.flags.slice(evaluation.wet ? 0 : 1).map(flag => flag.label);
         const feel = evaluation.humidityFeel;
         const tips = {
           name: `${dateFormatter.format(dateAtNoon(date))}. Πατήστε την κάρτα για τις λεπτομέρειες της ημέρας.`,
-          weather: `Καιρός ημέρας στην περιοχή: ${description}.`,
+          weather: `Καιρός ημέρας στην περιοχή: ${description}. Μέση νεφοκάλυψη στις ώρες φωτός: ${Number.isFinite(cloudCover) ? number(cloudCover) + '%' : 'χωρίς διαθέσιμα στοιχεία'}. ${Number.isFinite(precipitation) ? 'Προβλεπόμενος ημερήσιος υετός: ' + number(precipitation, 1) + ' mm.' : ''}`,
           compass: `Άνεμος στο πεδίο: έως ${number(wind.speed)} km/h από ${windLabel}. Ο πράσινος τομέας είναι η όψη (${compassDirection(site.aspect)}, ±${shortNumber(site.exposureHalfAngle)}°)· το τόξο δείχνει από πού φυσά, και το χρώμα του την ένταση. Αν το τόξο πέφτει πάνω στον τομέα, ο άνεμος φυσά προς την όψη.`,
           rating: evaluation.wet
             ? `Βρεγμένα: ο βράχος είναι υγρός. Μόνο με βάση τον καιρό η μέρα θα έβγαινε ${evaluation.weatherRating.label}.`
@@ -169,7 +233,9 @@
 
       function dayCardMarkup(forecast, model, site, index) {
         const date = forecast.daily.time[index];
-        const [icon, description] = weatherInfo(forecast.daily.weather_code[index]);
+        const cloudCover = dayCloudCover(forecast, index);
+        const precipitation = forecast.daily.precipitation_sum?.[index];
+        const [icon, description] = weatherInfo(dayWeatherCode(forecast, index), cloudCover, precipitation);
         const evaluation = model.dayEvaluation(index);
         const rock = rockLine(evaluation.climbingRock, evaluation.humidityFeel);
         const climbWindow = model.windowTimes(evaluation.windowRun, index);
@@ -180,7 +246,7 @@
         const note = evaluation.wet
           ? `Καιρός: ${evaluation.weatherRating.label}`
           : evaluation.flags[0]?.label || '';
-        const tips = cardTips({ site, date, description, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow });
+        const tips = cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow });
         const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${evaluation.flags.length ? ', ' + evaluation.flags.map(flag => flag.label).join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rock.text}, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
         const html = `
             <span class="day-name" data-tip="${tips.name}"><span class="day-weekday">${date === todayDateString() ? 'Σήμερα' : dayFormatter.format(dateAtNoon(date))}</span><span class="day-date">${shortDateFormatter.format(dateAtNoon(date))}</span></span>
@@ -193,5 +259,5 @@
         return { date, rating: evaluation.rating.key, climbWindow, evaluation, ariaLabel, html };
       }
 
-      window.ClimbCards = { attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayFormatter, daySummary, hoursText, number, shortNumber, todayDateString, weatherInfo };
+      window.ClimbCards = { attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayFormatter, daySummary, dayWeatherCode, hoursText, number, shortNumber, todayDateString, weatherInfo };
 })();
