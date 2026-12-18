@@ -10,7 +10,7 @@
 // pins any field from its own section; those choices are kept in localStorage
 // and win over the file, which still decides for every field not chosen. Cards and cells link to the full page (conditions/index.html) for
 // that field and day, where the details and the settings are. The settings
-// saved there (tolerances, orientation, drying speed) apply here too.
+// saved there (each field's tolerances, profile, orientation, and drying speed) apply here too.
 (function () {
   const C = window.ClimbConditions;
   const Cards = window.ClimbCards;
@@ -21,6 +21,7 @@
 
   let sites = [];
   let settings;
+  let savedProfile = 'balanced';
   const sections = new Map(); // site id → its .forecast elements in the guide
 
   // The reader's choices: field id → pinned (true) or not (false).
@@ -354,13 +355,16 @@
     const overview = document.querySelector('.forecast-overview');
     if (!containers.length && !overview) return;
     placeOverviewBeforeContents(overview);
-    settings = C.readStoredRecommendationSettings().settings;
+    const storedSettings = C.readStoredRecommendationSettings();
+    settings = storedSettings.settings;
+    savedProfile = storedSettings.profile;
     try {
       sites = await C.loadFieldConditions(new URL('field-conditions.json', base).href);
     } catch (_) {
       overview?.replaceChildren(message('Η πρόγνωση συνθηκών δεν είναι διαθέσιμη.'));
       return;
     }
+    C.initializeFieldPreferences(settings, sites, savedProfile);
     containers.forEach(container => {
       const site = sites.find(item => item.id === container.dataset.site);
       if (!site) return;
