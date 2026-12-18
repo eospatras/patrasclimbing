@@ -24,8 +24,8 @@
   <meta name="twitter:description" content="Πρόγνωση συνθηκών αναρρίχησης για κάθε πεδίο του οδηγού της Πάτρας.">
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="preload" href="../fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css?v=d5001a9">
-  <link rel="stylesheet" href="conditions.css?v=d5001a9">
+  <link rel="stylesheet" href="../fonts/fonts.css?v=316698a">
+  <link rel="stylesheet" href="conditions.css?v=316698a">
   <style>
 
     * { box-sizing: border-box; }
@@ -274,13 +274,13 @@
 
       <details class="settings-panel" id="recommendation-settings">
         <summary>Προσαρμογή ημερήσιας σύστασης</summary>
-        <p class="settings-intro">Διαλέξτε ένα προφίλ ή αλλάξτε τις ρυθμίσεις ξεχωριστά. Η πρόγνωση και οι κάρτες ενημερώνονται αμέσως. Οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
+        <p class="settings-intro">Οι ρυθμίσεις και το προφίλ ισχύουν μόνο για το επιλεγμένο πεδίο. Αλλάξτε πεδίο από την επιλογή στην κορυφή για να προσαρμόσετε άλλο. Οι κάρτες ενημερώνονται αμέσως και οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
         <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
           <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
           <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
           <button type="button" data-profile="flexible" aria-pressed="false">Ελαστικό</button>
         </div>
-        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Η θέση, ο προσανατολισμός (κουμπί «Θέση και όψη» στην κορυφή) και η ταχύτητα στεγνώματος κάθε πεδίου δεν αλλάζουν με τα προφίλ· επανέρχονται μόνο με την «Επαναφορά προεπιλογών».</p>
+        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Η θέση και ο προσανατολισμός του πεδίου αλλάζουν από το «Θέση και όψη».</p>
         <div class="settings-grid">
           <details class="setting-group" data-group="temperature" open>
             <summary><h3>Θερμοκρασία</h3></summary>
@@ -426,7 +426,7 @@
         <div class="settings-actions">
           <button id="save-field-settings" type="button">Αποθήκευση σε αρχείο</button>
           <label class="file-button">Φόρτωση από αρχείο…<input type="file" id="load-field-settings" accept=".json,application/json"></label>
-          <button id="reset-recommendation-settings" type="button">Επαναφορά προεπιλογών</button>
+          <button id="reset-recommendation-settings" type="button">Επαναφορά ρυθμίσεων πεδίου</button>
         </div>
         <p class="settings-file-message" id="field-settings-message" role="status"></p>
       </details>
@@ -507,7 +507,7 @@
       </div>
       <details class="settings-panel field-file" id="field-file">
         <summary>Αποθήκευση και φόρτωση ρυθμίσεων πεδίων</summary>
-        <p class="settings-intro">Κατεβάστε σε αρχείο τις ανοχές σας, καθώς και τη θέση, την όψη και την ταχύτητα στεγνώματος που έχετε ορίσει για όλα τα πεδία, για να τις κρατήσετε ή να τις μεταφέρετε σε άλλη συσκευή. Με τη <strong>φόρτωση</strong> εφαρμόζετε ένα τέτοιο αρχείο σε αυτόν τον browser· με την <strong>επαναφορά</strong> επιστρέφετε στις ρυθμίσεις του οδηγού.</p>
+        <p class="settings-intro">Κατεβάστε ή φορτώστε σε αρχείο το προφίλ, τις ανοχές, τη θέση, την όψη και την ταχύτητα στεγνώματος που έχετε ορίσει για κάθε πεδίο, για να τις κρατήσετε ή να τις μεταφέρετε σε άλλη συσκευή. Με τη <strong>φόρτωση</strong> εφαρμόζετε τις ρυθμίσεις ανά πεδίο σε αυτόν τον browser· με την <strong>επαναφορά</strong> επιστρέφετε στα δεδομένα πεδίων του οδηγού.</p>
         <p class="field-file-status" id="field-file-status" role="status"></p>
         <div class="field-file-actions">
           <button type="button" id="field-file-download">Λήψη ρυθμίσεων σε αρχείο</button>
@@ -521,13 +521,13 @@
     <p class="analytics-settings"><button type="button">Cookies μέτρησης</button></p>
   </main>
 
-  <script src="../offline.js?v=d5001a9"></script>
-  <script src="../feedback.js?v=d5001a9"></script>
-  <script src="../analytics.js?v=d5001a9"></script>
-  <script src="forecast-data.js?v=d5001a9"></script>
-  <script src="model.js?v=d5001a9"></script>
-  <script src="cards.js?v=d5001a9"></script>
-  <script src="core.js?v=d5001a9"></script>
+  <script src="../offline.js?v=316698a"></script>
+  <script src="../feedback.js?v=316698a"></script>
+  <script src="../analytics.js?v=316698a"></script>
+  <script src="forecast-data.js?v=316698a"></script>
+  <script src="model.js?v=316698a"></script>
+  <script src="cards.js?v=316698a"></script>
+  <script src="core.js?v=316698a"></script>
   <script>
     (function () {
       const {
@@ -538,11 +538,11 @@
         shortNumber, todayDateString, weatherInfo
       } = window.ClimbCards;
       const {
-        clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings,
+        activateFieldPreferences, clearFieldSettings, clearLocalFieldConditions, clearOneFieldSettings, createConditionsModel, defaultRecommendationSettings,
         fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated: siteIsLocated, matchingProfile,
-        parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings,
+        initializeFieldPreferences, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings,
         recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings,
-        setFieldSettings, timezone, withFilePreferences, withProfile, writeFieldSettings
+        setFieldSettings, timezone, withFilePreferences, withProfile, writeActiveFieldPreferences, writeFieldSettings
       } = window.ClimbConditions;
       let sites = [];
 
@@ -554,6 +554,7 @@
       let forecast;
       let forecastFetchedAt = null;
       let selectedDate;
+      let refreshRecommendationControls = () => {};
 
       // Feedback on today's forecast, with a Tally form opened by feedback.js.
       // The forecast travels in the form's hidden fields, named as in
@@ -562,7 +563,10 @@
       let detailsExpanded = false;
       let loadToken = 0;
 
-      const saveRecommendationSettings = () => storeRecommendationSettings(recommendationSettings, activeProfile);
+      const saveRecommendationSettings = () => {
+        writeActiveFieldPreferences(recommendationSettings, activeSite?.id, activeProfile);
+        storeRecommendationSettings(recommendationSettings, activeProfile);
+      };
       const isLocated = site => siteIsLocated(site, recommendationSettings);
       // Whether the user has moved the field from the field file's position.
       const hasOwnLocation = site => site.latitude !== site.defaultLatitude || site.longitude !== site.defaultLongitude;
@@ -595,6 +599,7 @@
         const longitude = activeSite.longitude.toFixed(6);
         $('area-title').textContent = activeSite.area;
         $('field-title').textContent = `${activeSite.name} · πρόγνωση για σήμερα και τις επόμενες έξι ημέρες`;
+        $('recommendation-settings').querySelector('summary').textContent = `Προσαρμογή ημερήσιας σύστασης · ${activeSite.name}`;
         $('location-coordinates-text').textContent = `${latitude}, ${longitude}`;
         $('location-own').hidden = !hasOwnLocation(activeSite) && isLocated(activeSite);
         $('location-own').textContent = isLocated(activeSite) ? 'δική σας θέση' : 'χωρίς θέση · κατά προσέγγιση';
@@ -612,8 +617,10 @@
       }
 
       function selectSite(site) {
+        saveRecommendationSettings();
         activeSite = site;
-        renderFieldDryingControl();
+        activeProfile = activateFieldPreferences(recommendationSettings, activeSite);
+        refreshRecommendationControls();
         if (isLocated(site)) renderLocationPanel(); else openUnlocatedField();
         $('day-details').hidden = true;
         $('forecast-content').hidden = true;
@@ -858,12 +865,18 @@
           input.addEventListener('input', () => {
             recommendationSettings[key] = toSlider(input, Number(input.value), options?.invert);
             activeProfile = 'custom';
+            writeActiveFieldPreferences(recommendationSettings, activeSite.id, activeProfile);
             renderValue(key, inputId, options);
             updateProfileButtons();
             saveRecommendationSettings();
             renderForecastView();
           });
         });
+        refreshRecommendationControls = () => {
+          controls.forEach(([key, inputId, options]) => renderValue(key, inputId, options));
+          renderFieldDryingControl();
+          updateProfileButtons();
+        };
         const dryingInput = $('field-drying-speed');
         dryingInput.addEventListener('input', () => {
           setFieldSettings(recommendationSettings, activeSite, { dryingSpeed: Number(dryingInput.value) });
@@ -874,7 +887,7 @@
         const applyProfile = (profileName, { resetFieldSettings = false } = {}) => {
           recommendationSettings = withProfile(recommendationSettings, profileName);
           if (resetFieldSettings) {
-            clearFieldSettings(recommendationSettings);
+            clearOneFieldSettings(recommendationSettings, activeSite);
             const requestChanged = activeSite.aspect !== activeSite.defaultAspect
               || activeSite.latitude !== activeSite.defaultLatitude || activeSite.longitude !== activeSite.defaultLongitude;
             applyFieldOverrides();
@@ -884,6 +897,7 @@
             if (requestChanged) loadForecast();
           }
           activeProfile = profileName;
+          writeActiveFieldPreferences(recommendationSettings, activeSite.id, activeProfile);
           controls.forEach(([key, inputId, options]) => renderValue(key, inputId, options));
           renderFieldDryingControl();
           updateProfileButtons();
@@ -1171,6 +1185,7 @@
         }
         const site = sites.find(item => item.id === content.field.id);
         if (!site) return fieldSettingsMessage(`Το πεδίο «${content.field.name || content.field.id}» του αρχείου δεν υπάρχει στη λίστα πεδίων.`, true);
+        activeProfile = activateFieldPreferences(recommendationSettings, site);
         const { aspect, exposureHalfAngle, latitude, longitude } = content.field;
         setFieldSettings(recommendationSettings, site, {
           aspect, exposureHalfAngle, dryingSpeed: content.settings.fieldDryingSpeed,
@@ -1180,8 +1195,10 @@
           if (Number.isFinite(content.settings[key])) recommendationSettings[key] = content.settings[key];
         });
         // The profile's name only if the loaded values are still that profile's.
-        activeProfile = matchingProfile(recommendationSettings);
-        saveRecommendationSettings();
+        activeProfile = ['strict', 'balanced', 'flexible', 'custom'].includes(content.settings.profile)
+          ? content.settings.profile : matchingProfile(recommendationSettings);
+        writeActiveFieldPreferences(recommendationSettings, site.id, activeProfile);
+        storeRecommendationSettings(recommendationSettings, activeProfile);
         reloadOnSite(site);
       }
 
@@ -1584,15 +1601,16 @@
           const changed = configuration.sites
             .filter(entry => writeFieldSettings(entry, sites.find(item => item.id === entry.id), recommendationSettings))
             .map(entry => entry.name);
-          configuration.preferences = preferencesForFile(recommendationSettings, activeProfile);
+          configuration.preferencesBySite = preferencesForFile(recommendationSettings, activeProfile, activeSite.id);
+          delete configuration.preferences;
           const link = document.createElement('a');
           link.href = URL.createObjectURL(new Blob([`${JSON.stringify(configuration, null, 2)}\n`], { type: 'application/json' }));
           link.download = 'field-conditions.json';
           link.click();
           setTimeout(() => URL.revokeObjectURL(link.href), 1000);
           say(changed.length
-            ? `Οι ρυθμίσεις κατέβηκαν, με τις ανοχές σας και δικές σας τιμές για: ${changed.join(', ')}.`
-            : 'Οι ρυθμίσεις κατέβηκαν, με τις ανοχές σας· για τα πεδία δεν έχετε δικές σας τιμές.');
+            ? `Οι ρυθμίσεις κατέβηκαν ανά πεδίο, μαζί με δικές σας τιμές θέσης και όψης για: ${changed.join(', ')}.`
+            : 'Οι ρυθμίσεις κατέβηκαν ανά πεδίο· δεν έχετε αλλάξει θέση ή όψη πεδίων.');
         });
 
         $('field-file-open').addEventListener('change', async event => {
@@ -1614,7 +1632,7 @@
           // the drying speeds twice.
           if (preferences) {
             recommendationSettings = preferences.settings;
-            activeProfile = preferences.profile;
+            activeProfile = activateFieldPreferences(recommendationSettings, activeSite);
           }
           clearFieldSettings(recommendationSettings);
           saveRecommendationSettings();
@@ -1645,6 +1663,8 @@
         // ?site=<id>&date=<YYYY-MM-DD>: open that field (and day), e.g. from the guide.
         const query = new URLSearchParams(location.search);
         activeSite = sites.find(site => site.id === query.get('site')) || sites[0];
+        initializeFieldPreferences(recommendationSettings, sites, storedRecommendation.profile);
+        activeProfile = activateFieldPreferences(recommendationSettings, activeSite);
         if (/^\d{4}-\d{2}-\d{2}$/.test(query.get('date') || '')) {
           selectedDate = query.get('date');
           detailsExpanded = true;

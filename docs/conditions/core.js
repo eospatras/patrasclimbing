@@ -72,9 +72,9 @@
         balanced: { ...recommendationDefaults },
         flexible: { sunSensitivity: 50, windTolerance: 125, windBreezeBenefit: 125, gustTolerance: 125, rainTolerance: 125, rockSensitivity: 75, minFeelsOK: 3, maxFeelsOK: 32, minWindowHours: 1, humiditySensitivity: 75 }
       };
-      // Personal settings, kept in this browser and shared by the full page and
-      // the guide: the sliders (the keys of recommendationDefaults) and, per
-      // field, what the user set on the full page:
+      // Settings, kept in this browser and shared by the full page and guide:
+      // preferencesBySite[id] holds every recommendation slider and profile;
+      // the maps below hold the remaining per-field values:
       //   orientationBySite[id] = { aspect, exposureHalfAngle }  (dial, map arc)
       //   locationBySite[id] = { latitude, longitude }           (map)
       //   fieldDryingSpeedBySite[id] = 50–150, in %              (drying slider)
@@ -82,7 +82,7 @@
       // below. A field's own value is dropped once it equals the field file's,
       // so a later change to the published file still reaches that field.
       function defaultRecommendationSettings() {
-        return { ...recommendationDefaults, orientationBySite: {}, locationBySite: {}, fieldDryingSpeedBySite: {} };
+        return { ...recommendationDefaults, preferencesBySite: {}, orientationBySite: {}, locationBySite: {}, fieldDryingSpeedBySite: {} };
       }
 
       // The name of the profile whose values `settings` has, or 'custom'.
@@ -104,6 +104,13 @@
         settings.locationBySite = Object.fromEntries(entries('locationBySite')
           .filter(([, value]) => Number.isFinite(value?.latitude) && Number.isFinite(value?.longitude)));
         settings.fieldDryingSpeedBySite = Object.fromEntries(entries('fieldDryingSpeedBySite').filter(([, value]) => Number.isFinite(value)));
+        settings.preferencesBySite = Object.fromEntries(entries('preferencesBySite').map(([id, value]) => {
+          const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
+            .filter(key => Number.isFinite(value?.[key])).map(key => [key, value[key]]));
+          const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(value?.profile)
+            ? value.profile : matchingProfile({ ...recommendationDefaults, ...preferences });
+          return [id, { ...preferences, profile }];
+        }));
         const savedProfile = stored?.profile;
         const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(savedProfile) ? savedProfile : matchingProfile(settings);
         return { settings, profile };
@@ -113,34 +120,84 @@
         try { localStorage.setItem(recommendationStorageKey, JSON.stringify({ ...settings, profile })); } catch (_) {}
       }
 
-      // `settings` with a profile's slider values; the per-field values are kept,
-      // since they describe the crags, not the climber.
+      // Upgrade the former shared sliders to one entry per field. Existing
+      // readers keep their previous choices for every field on first upgrade.
+      function initializeFieldPreferences(settings, sites, legacyProfile = 'balanced') {
+        const hasSavedFieldPreferences = Object.keys(settings.preferencesBySite || {}).length > 0;
+        const legacyValues = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]]));
+        const legacyCustomized = Object.keys(recommendationDefaults).some(key => settings[key] !== recommendationDefaults[key])
+          || legacyProfile !== 'balanced';
+        sites.forEach(site => {
+          if (!settings.preferencesBySite[site.id]) {
+            settings.preferencesBySite[site.id] = hasSavedFieldPreferences || !legacyCustomized
+              ? { ...recommendationDefaults, profile: 'balanced' }
+              : { ...legacyValues, profile: legacyProfile };
+          }
+        });
+      }
+
+      function activateFieldPreferences(settings, site) {
+        const saved = settings.preferencesBySite?.[site.id] || { ...recommendationDefaults, profile: 'balanced' };
+        Object.keys(recommendationDefaults).forEach(key => { settings[key] = saved[key] ?? recommendationDefaults[key]; });
+        return ['strict', 'balanced', 'flexible', 'custom'].includes(saved.profile)
+          ? saved.profile : matchingProfile(settings);
+      }
+
+      function writeActiveFieldPreferences(settings, siteId, profile) {
+        if (!siteId) return;
+        settings.preferencesBySite ||= {};
+        settings.preferencesBySite[siteId] = {
+          ...Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]])),
+          profile
+        };
+      }
+
+      // The active field's profile values; per-field maps stay intact.
       function withProfile(settings, profileName) {
         const profile = recommendationProfiles[profileName];
         return { ...settings, ...Object.fromEntries(Object.entries(recommendationDefaults).map(([key, value]) => [key, profile[key] ?? value])) };
       }
 
-      // A settings file is a field file with the reader's tolerances added
-      // under `preferences`: { profile, ...the keys of recommendationDefaults }.
-      // Field files ignore that key, so such a file still works as one.
-      function preferencesForFile(settings, profile) {
-        return { profile, ...Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]])) };
+      // A field-conditions file stores recommendation settings alongside each
+      // field, under preferencesBySite[id].
+      function preferencesForFile(settings, profile, activeSiteId) {
+        const preferencesBySite = structuredClone(settings.preferencesBySite || {});
+        if (activeSiteId) writeActiveFieldPreferences({ ...settings, preferencesBySite }, activeSiteId, profile);
+        return preferencesBySite;
       }
 
-      // `settings` with the tolerances and profile of a settings file's
-      // `preferences`, or null when the file has none. Invalid values are left
-      // as they were.
+      // `settings` with the per-field preferences from a settings file, or
+      // null when the file has none. Invalid values are left as they were.
       function withFilePreferences(settings, configuration) {
-        const preferences = configuration?.preferences;
-        if (!preferences || typeof preferences !== 'object') return null;
+        const preferencesBySite = configuration?.preferencesBySite;
+        const legacyPreferences = configuration?.preferences;
+        if ((!preferencesBySite || typeof preferencesBySite !== 'object') && (!legacyPreferences || typeof legacyPreferences !== 'object')) return null;
         const updated = { ...settings };
-        Object.keys(recommendationDefaults).forEach(key => {
-          if (Number.isFinite(preferences[key])) updated[key] = preferences[key];
-        });
-        const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(preferences.profile)
-          && (preferences.profile === 'custom' || matchingProfile(updated) === preferences.profile)
-          ? preferences.profile : matchingProfile(updated);
-        return { settings: updated, profile };
+        updated.preferencesBySite = {};
+        if (preferencesBySite && typeof preferencesBySite === 'object') {
+          Object.entries(preferencesBySite).forEach(([id, value]) => {
+            if (!id || !value || typeof value !== 'object') return;
+            const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
+              .filter(key => Number.isFinite(value[key])).map(key => [key, value[key]]));
+            updated.preferencesBySite[id] = {
+              ...recommendationDefaults,
+              ...preferences,
+              profile: ['strict', 'balanced', 'flexible', 'custom'].includes(value.profile)
+                ? value.profile : matchingProfile({ ...recommendationDefaults, ...preferences })
+            };
+          });
+        } else {
+          // Older field files held one shared preference set. Apply it to each
+          // field when upgrading the format.
+          const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
+            .filter(key => Number.isFinite(legacyPreferences[key])).map(key => [key, legacyPreferences[key]]));
+          const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(legacyPreferences.profile)
+            ? legacyPreferences.profile : matchingProfile({ ...recommendationDefaults, ...preferences });
+          (configuration.sites || []).forEach(site => {
+            updated.preferencesBySite[site.id] = { ...recommendationDefaults, ...preferences, profile };
+          });
+        }
+        return { settings: updated, profile: matchingProfile(updated) };
       }
 
       // Drops every field's own values, e.g. when a new field file is loaded.
@@ -148,6 +205,12 @@
         settings.orientationBySite = {};
         settings.locationBySite = {};
         settings.fieldDryingSpeedBySite = {};
+      }
+
+      function clearOneFieldSettings(settings, site) {
+        ['orientationBySite', 'locationBySite', 'fieldDryingSpeedBySite', 'preferencesBySite'].forEach(key => {
+          if (settings[key]) delete settings[key][site.id];
+        });
       }
 
       // Records the user's own values for a field: any of { aspect,
@@ -309,11 +372,14 @@
       // personal settings: the model sees the slider values and this field's
       // drying speed, not how the settings are kept.
       function createConditionsModel(forecast, site, settings) {
-        const sliders = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]]));
+        const fieldPreferences = settings.preferencesBySite?.[site.id];
+        const hasFieldPreferences = Object.keys(settings.preferencesBySite || {}).length > 0;
+        const source = fieldPreferences || (hasFieldPreferences ? recommendationDefaults : settings);
+        const sliders = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, source[key] ?? recommendationDefaults[key]]));
         return window.ClimbModel.createConditionsModel(forecast, site, { ...sliders, fieldDryingSpeed: fieldDryingSpeed(site, settings) });
       }
 
       // What the full page and the guide use; everything else stays inside.
-      const api = { clearFieldSettings, clearLocalFieldConditions, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withFilePreferences, withProfile, writeFieldSettings };
+      const api = { activateFieldPreferences, clearFieldSettings, clearLocalFieldConditions, clearOneFieldSettings, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldDryingSpeed, fieldConditionsText, getForecast, initializeFieldPreferences, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withFilePreferences, withProfile, writeActiveFieldPreferences, writeFieldSettings };
       window.ClimbConditions = api;
 })();
