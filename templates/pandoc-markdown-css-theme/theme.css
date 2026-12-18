@@ -1562,6 +1562,10 @@ img {
   display: flex;
 }
 
+.forecast-attribution {
+  font-size: .9em;
+}
+
 
 a.current {
   /* Your styles here */
