@@ -83,9 +83,8 @@
 .wx-precip { stroke: var(--blue-11); stroke-width: 1.8; }
 .wx-flakes { stroke-width: 2.6; }
 .wx-fog { stroke: var(--slate-9); }
-/* The compass keeps its own width; the label under it ("ΒΒΔ · 20 km/h") is
-   wider, so it is aligned to the compass's right edge and runs out to the
-   left, under the weather icon, instead of pushing past the card's edge. */
+/* Keep the direction and speed on separate lines below the compass, aligned
+   to its right edge so neither label crowds the card. */
 .wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: end; gap: 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
 .wind-compass svg { display: block; width: 52px; height: 52px; overflow: visible; }
 /* Card compass, readable on every card colour: a white outer band (wind
@@ -109,7 +108,7 @@
 .wind-key.wind-moderate { background: var(--amber-11); }
 .wind-key.wind-strong { background: var(--orange-11); }
 .wind-key.wind-very-strong { background: var(--red-11); }
-.wind-compass > span { white-space: nowrap; }
+.wind-compass-caption { display: grid; justify-items: end; gap: 2px; white-space: nowrap; }
 .day-window { display: block; margin-top: 1px; font-size: .74rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .day-card[data-rating="poor"] .day-window, .day-card[data-rating="wet"] .day-window { color: var(--card-muted); font-weight: 600; }
 .day-rating { display: block; margin-top: 2px; font-size: 1.02rem; font-weight: 800; line-height: 1.2; }
