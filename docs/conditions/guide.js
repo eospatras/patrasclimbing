@@ -327,6 +327,7 @@
     const contents = document.querySelector('nav#TOC');
     const heading = document.getElementById('conditions-overview');
     if (!overview || !contents || !heading) return;
+    const attribution = document.querySelector('.forecast-attribution');
     const home = document.createComment('conditions overview');
     heading.before(home);
     // Outside <main>; theme.css gives .overview-first main's side margins.
@@ -335,10 +336,12 @@
     const narrow = window.matchMedia('(max-width: 1363px)');
     const place = () => {
       if (narrow.matches) {
-        moved.append(heading, overview);
+        moved.append(heading);
+        if (attribution) moved.append(attribution);
+        moved.append(overview);
         contents.before(moved);
       } else {
-        home.after(heading, overview);
+        home.after(heading, ...(attribution ? [attribution] : []), overview);
         moved.remove();
       }
     };
