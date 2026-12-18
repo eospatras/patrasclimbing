@@ -5,13 +5,13 @@
   /* Radix Colors (light), https://www.radix-ui.com/colors. Steps: 3 subtle
      background, 4–5 stronger background, 6–7 border, 8–9 solid, 11 text,
      12 ink. Every colour on the page comes from these scales. Καλές use teal, not a
-     second green, so they read apart from Εξαιρετικές. Βρεγμένα take the red of Κακές:
-     both mean "not today", and the label says why. */
+     second green, so they read apart from Εξαιρετικές. Wet rock sits between
+     moderate amber and poor-weather red, while still marking a no-climbing day. */
   --slate-2: #f9f9fb; --slate-5: #e0e1e6; --slate-6: #d9d9e0; --slate-7: #cdced6; --slate-8: #b9bbc6; --slate-9: #8b8d98; --slate-11: #60646c; --slate-12: #1c2024;
   --green-3: #e6f6eb; --green-4: #d6f1df; --green-5: #c4e8d1; --green-6: #adddc0; --green-7: #8eceaa; --green-9: #30a46c; --green-11: #218358;
   --teal-3: #e0f8f3; --teal-4: #ccf3ea; --teal-8: #53b9ab; --teal-11: #008573;
   --amber-3: #fff7c2; --amber-6: #f3d673; --amber-10: #ffba18; --amber-11: #ab6400;
-  --orange-3: #ffefd6; --orange-6: #ffc182; --orange-9: #f76b15; --orange-11: #cc4e00;
+  --orange-3: #ffefd6; --orange-6: #ffc182; --orange-9: #f76b15; --orange-11: #cc4e00; --orange-12: #582d1d;
   --red-3: #feebec; --red-6: #fdbdbe; --red-9: #e5484d; --red-11: #ce2c31;
   --blue-3: #e6f4fe; --blue-6: #acd8fc; --blue-7: #8ec8f6; --blue-9: #0090ff; --blue-11: #0d74ce;
 
@@ -60,7 +60,7 @@
 .day-card[data-rating="good"] { background: var(--teal-3); --icon-bg: var(--teal-3); }
 .day-card[data-rating="mixed"] { background: var(--amber-3); --icon-bg: var(--amber-3); }
 .day-card[data-rating="poor"] { background: var(--red-3); --icon-bg: var(--red-3); }
-.day-card[data-rating="wet"] { background: var(--red-3); --icon-bg: var(--red-3); }
+.day-card[data-rating="wet"] { background: var(--orange-3); --icon-bg: var(--orange-3); }
 /* Day and date on two lines in every card, so that "Σήμερα" (longer than a
    weekday) does not push one card's contents lower than the others'. */
 .day-name { display: block; font-size: .86rem; font-weight: 750; line-height: 1.25; }
@@ -107,7 +107,7 @@
 .day-card[data-rating="good"] .day-rating { color: var(--teal-11); }
 .day-card[data-rating="mixed"] .day-rating { color: var(--amber-11); }
 .day-card[data-rating="poor"] .day-rating { color: var(--red-11); }
-.day-card[data-rating="wet"] .day-rating { color: var(--red-11); }
+.day-card[data-rating="wet"] .day-rating { color: var(--orange-12); }
 .day-summary { display: block; min-height: 1.4em; overflow: hidden; color: var(--muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
 .day-temps { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-top: 5px; font-weight: 700; }
 .day-temps small { color: var(--muted); font-size: .8rem; font-weight: 500; }
@@ -178,8 +178,8 @@ a.forecast-cell:hover { outline: 2px solid var(--accent); outline-offset: -2px; 
 .forecast-cell[data-rating="mixed"] .forecast-cell-window { color: var(--amber-11); }
 .forecast-cell[data-rating="poor"] { background: var(--red-3); }
 .forecast-cell[data-rating="poor"] .forecast-cell-window { color: var(--red-11); }
-.forecast-cell[data-rating="wet"] { background: var(--red-3); }
-.forecast-cell[data-rating="wet"] .forecast-cell-window { color: var(--red-11); }
+.forecast-cell[data-rating="wet"] { background: var(--orange-3); }
+.forecast-cell[data-rating="wet"] .forecast-cell-window { color: var(--orange-12); }
 .forecast-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 4px; margin: 8px 0 0; color: var(--muted); font-size: .72rem; }
 .forecast-legend-item { display: inline-flex; align-items: center; white-space: nowrap; }
 .forecast-legend-note { flex-basis: 100%; margin-top: 2px; }

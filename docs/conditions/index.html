@@ -24,8 +24,8 @@
   <meta name="twitter:description" content="Πρόγνωση συνθηκών αναρρίχησης για κάθε πεδίο του οδηγού της Πάτρας.">
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="preload" href="../fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css?v=316698a">
-  <link rel="stylesheet" href="conditions.css?v=316698a">
+  <link rel="stylesheet" href="../fonts/fonts.css?v=2cb0ad8">
+  <link rel="stylesheet" href="conditions.css?v=2cb0ad8">
   <style>
 
     * { box-sizing: border-box; }
@@ -158,7 +158,7 @@
     .condition-badge[data-rating="good"] { background: var(--teal-3); color: var(--teal-11); }
     .condition-badge[data-rating="mixed"] { background: var(--amber-3); color: var(--amber-11); }
     .condition-badge[data-rating="poor"] { background: var(--red-3); color: var(--red-11); }
-    .condition-badge[data-rating="wet"] { background: var(--red-3); color: var(--red-11); }
+    .condition-badge[data-rating="wet"] { background: var(--orange-3); color: var(--orange-12); }
     .chart-wrap { padding: 12px 10px 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
     .chart-title { margin: 0 0 4px; font-size: .86rem; font-weight: 700; }
     .weather-chart { display: block; width: 100%; height: auto; overflow: visible; }
@@ -497,7 +497,7 @@
           </ul>
           <h4>5. Ενδείξεις στις κάρτες</h4>
           <ul id="flag-list"></ul>
-          <p>Οι ενδείξεις <span id="info-flag-names"></span> είναι μόνο ενημερωτικές· τη σύσταση την αλλάζουν τα όρια του πίνακα. Το χρώμα της κάρτας ακολουθεί τη σύσταση: πράσινο για Εξαιρετικές, γαλαζοπράσινο για Καλές, κίτρινο για Μέτριες, κόκκινο για Κακές και Βρεγμένα: και οι δύο σημαίνουν «όχι σήμερα».</p>
+          <p>Οι ενδείξεις <span id="info-flag-names"></span> είναι μόνο ενημερωτικές· τη σύσταση την αλλάζουν τα όρια του πίνακα. Το χρώμα της κάρτας ακολουθεί τη σύσταση: πράσινο για Εξαιρετικές, γαλαζοπράσινο για Καλές, κίτρινο για Μέτριες, πορτοκαλί για Βρεγμένα και κόκκινο για Κακές. Τα Βρεγμένα σημαίνουν ότι ο βράχος δεν είναι έτοιμος, παρότι ο καιρός μπορεί να είναι κατάλληλος.</p>
           <h4>6. Όρια του μοντέλου</h4>
           <p>Οι συντελεστές είναι εκτιμήσεις και δεν έχουν ακόμη ελεγχθεί με παρατηρήσεις στα πεδία. Ο ήλιος υπολογίζεται για κατακόρυφο τοίχο με τον προσανατολισμό του πεδίου· σκιά από βουνά, βράχια ή βλάστηση δεν λαμβάνεται υπόψη, εκτός από τη σκιά του καλοκαιριού στην Παναγία μετά τις 16:00. Οι ρυθμίσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
           </div>
@@ -521,13 +521,13 @@
     <p class="analytics-settings"><button type="button">Cookies μέτρησης</button></p>
   </main>
 
-  <script src="../offline.js?v=316698a"></script>
-  <script src="../feedback.js?v=316698a"></script>
-  <script src="../analytics.js?v=316698a"></script>
-  <script src="forecast-data.js?v=316698a"></script>
-  <script src="model.js?v=316698a"></script>
-  <script src="cards.js?v=316698a"></script>
-  <script src="core.js?v=316698a"></script>
+  <script src="../offline.js?v=2cb0ad8"></script>
+  <script src="../feedback.js?v=2cb0ad8"></script>
+  <script src="../analytics.js?v=2cb0ad8"></script>
+  <script src="forecast-data.js?v=2cb0ad8"></script>
+  <script src="model.js?v=2cb0ad8"></script>
+  <script src="cards.js?v=2cb0ad8"></script>
+  <script src="core.js?v=2cb0ad8"></script>
   <script>
     (function () {
       const {
