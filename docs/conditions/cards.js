@@ -24,7 +24,7 @@
           cloudy: cloud(0),
           fog: `${cloud(-3.5)}<path class="wx-fog" d="M4 19h12M8 22h12"/>`,
           drizzle: `${cloud(-3.5)}<path class="wx-precip" d="M9 18.5v.6M13 19.5v.6M17 18.5v.6M11 21.6v.6M15 21.6v.6"/>`,
-          rain: `${cloud(-3.5)}<path class="wx-precip" d="M9 18l-1.2 3.5M13 18l-1.2 3.5M17 18l-1.2 3.5"/>`,
+          rainCloud: cloud(-3.5),
           snow: `${cloud(-3.5)}<path class="wx-precip wx-flakes" d="M8.5 19.5h.01M12.5 18.5h.01M16.5 19.5h.01M10.5 22h.01M14.5 22h.01"/>`,
           storm: `${cloud(-3.5)}<path class="wx-bolt" d="M13 16.5l-2.5 3.5h3l-2 3.5"/>`,
           unknown: '<path class="wx-cloud" d="M10 14.5V5a2 2 0 0 1 4 0v9.5a3.5 3.5 0 1 1-4 0z"/><path class="wx-precip" d="M12 9v7"/>'
@@ -97,7 +97,7 @@
       }
 
       function weatherInfo(code, cloudCover = null, precipitation = null) {
-        const icon = kind => `<svg class="wx-icon" style="--cloud-fill:${cloudFill(cloudCover)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${kind === 'rain' ? rainIcon(precipitation) : weatherIconParts[kind]}</svg>`;
+        const icon = kind => `<svg class="wx-icon" style="--cloud-fill:${cloudFill(cloudCover)}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${kind === 'rain' ? weatherIconParts.rainCloud + rainIcon(precipitation) : weatherIconParts[kind]}</svg>`;
         if (code === 0) return [icon('clear'), 'Αίθριος'];
         if (code === 1) return [icon('partly'), 'Κυρίως αίθριος'];
         if (code === 2) return [icon('partly'), 'Μερική συννεφιά'];
