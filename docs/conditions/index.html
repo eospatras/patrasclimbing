@@ -24,8 +24,8 @@
   <meta name="twitter:description" content="Πρόγνωση συνθηκών αναρρίχησης για κάθε πεδίο του οδηγού της Πάτρας.">
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="preload" href="../fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../fonts/fonts.css?v=9973ec9">
-  <link rel="stylesheet" href="conditions.css?v=9973ec9">
+  <link rel="stylesheet" href="../fonts/fonts.css?v=e98b86f">
+  <link rel="stylesheet" href="conditions.css?v=e98b86f">
   <style>
 
     * { box-sizing: border-box; }
@@ -81,7 +81,7 @@
     .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 10px; }
     .section-heading h2 { margin: 0; font-size: 1.05rem; }
     .section-heading span { color: var(--muted); font-size: .82rem; }
-    .forecast-strip { display: grid; grid-auto-columns: minmax(118px, 1fr); grid-auto-flow: column; gap: 10px; overflow-x: auto; padding: 2px 2px 12px; scroll-snap-type: x mandatory; }
+    .forecast-strip { display: grid; grid-auto-columns: minmax(160px, 1fr); grid-auto-flow: column; gap: 10px; overflow-x: auto; padding: 2px 2px 12px; scroll-snap-type: x mandatory; }
     .settings-panel { margin: 10px 0 14px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
     .settings-panel summary { font-weight: 750; cursor: pointer; }
     .settings-intro { margin: 7px 0 10px; color: var(--muted); font-size: .82rem; }
@@ -155,12 +155,14 @@
     .summary-group h3 { margin: 0 0 6px; color: var(--muted); font-size: .72rem; font-weight: 750; }
     .summary-group-items { display: flex; flex-wrap: wrap; gap: 5px; }
     .summary-item { display: flex; flex-direction: column; min-width: 76px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); line-height: 1.25; }
-    .summary-item[data-tone="good"] { border-color: var(--green-6); background: var(--green-3); }
-    .summary-item[data-tone="cool"] { border-color: var(--blue-6); background: var(--blue-3); }
-    .summary-item[data-tone="caution"] { border-color: var(--amber-6); background: var(--amber-3); }
-    .summary-item[data-tone="strong"] { border-color: var(--orange-6); background: var(--orange-3); }
-    .summary-item[data-tone="warning"] { border-color: var(--red-6); background: var(--red-3); }
+    .summary-item[data-tone="good"] { border-color: var(--green-7); background: var(--chart-green-soft); color: var(--green-12); }
+    .summary-item[data-tone="cool"] { border-color: var(--blue-7); background: var(--chart-blue-soft); color: var(--blue-12); }
+    .summary-item[data-tone="caution"] { border-color: var(--amber-6); background: var(--chart-yellow-soft); color: var(--amber-12); }
+    .summary-item[data-tone="strong"] { border-color: var(--orange-9); background: var(--chart-orange-soft); color: var(--orange-12); }
+    .summary-item[data-tone="warning"] { border-color: var(--red-9); background: var(--chart-red-soft); color: var(--red-12); }
     .summary-item span { color: var(--muted); font-size: .64rem; }
+    .summary-item[data-tone] span { color: inherit; opacity: .78; }
+    .summary-item[data-tone="strong"] span { opacity: 1; }
     .summary-item strong { margin-top: 2px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
     /* The rating badge in the day details uses the same colours as the cards. */
     .condition-badge { flex: 0 0 auto; padding: 5px 10px; border-radius: 6px; font-size: .78rem; font-weight: 750; }
@@ -210,7 +212,7 @@
       .page { padding: 22px 14px 40px; }
       .intro { align-items: start; flex-direction: column; gap: 10px; }
       .location { text-align: left; }
-      .forecast-strip { grid-auto-columns: minmax(124px, 38vw); margin-right: -14px; padding-right: 14px; }
+      .forecast-strip { grid-auto-columns: minmax(160px, 44vw); margin-right: -14px; padding-right: 14px; }
       .day-card { padding: 10px; }
       .day-card[aria-pressed="true"] { padding: 9px; }
       .day-rating { font-size: .94rem; }
@@ -541,13 +543,13 @@
     <p class="analytics-settings"><button type="button">Cookies μέτρησης</button></p>
   </main>
 
-  <script src="../offline.js?v=9973ec9"></script>
-  <script src="../feedback.js?v=9973ec9"></script>
-  <script src="../analytics.js?v=9973ec9"></script>
-  <script src="forecast-data.js?v=9973ec9"></script>
-  <script src="model.js?v=9973ec9"></script>
-  <script src="cards.js?v=9973ec9"></script>
-  <script src="core.js?v=9973ec9"></script>
+  <script src="../offline.js?v=e98b86f"></script>
+  <script src="../feedback.js?v=e98b86f"></script>
+  <script src="../analytics.js?v=e98b86f"></script>
+  <script src="forecast-data.js?v=e98b86f"></script>
+  <script src="model.js?v=e98b86f"></script>
+  <script src="cards.js?v=2026-12-19-min-temperature"></script>
+  <script src="core.js?v=e98b86f"></script>
   <script>
     (function () {
       const {
@@ -1477,7 +1479,7 @@
           humidity: evaluation.humidityFeel.label,
           humidity_score: Number.isFinite(evaluation.humidityFeel.score) ? String(evaluation.humidityFeel.score) : '',
           wind: Number.isFinite(wind.speed) ? `${Math.round(wind.speed)} km/h ${compassDirection(wind.direction)}` : '',
-          flags: evaluation.flags.map(flag => flag.label).join(', '),
+          flags: evaluation.flags.map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' ')).join(', '),
           rating_default: defaultEvaluation.rating.label,
           window_default: windowText(defaults, defaultEvaluation),
           profile: activeProfile,

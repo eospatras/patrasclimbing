@@ -70,14 +70,14 @@
 .day-card[data-rating="mixed"] { background: var(--chart-yellow-soft); --icon-bg: var(--chart-yellow-soft); }
 .day-card[data-rating="poor"] { background: var(--chart-red-soft); --icon-bg: var(--chart-red-soft); }
 .day-card[data-rating="wet"] { background: var(--chart-orange-soft); --icon-bg: var(--chart-orange-soft); }
-/* Day and date on two lines in every card, so that "Σήμερα" (longer than a
-   weekday) does not push one card's contents lower than the others'. */
-.day-name { display: block; font-size: .86rem; font-weight: 750; line-height: 1.25; }
+/* Keep weekday and date on one shared header line. */
+.day-name { display: flex; align-items: baseline; justify-content: space-between; gap: 5px; font-size: .86rem; font-weight: 750; line-height: 1.25; }
 .day-weekday, .day-date { display: block; white-space: nowrap; }
+.day-date { flex: 0 0 52px; text-align: center; }
 .day-date { color: var(--card-muted); font-size: .76rem; font-weight: 600; }
-.day-weather { display: flex; align-items: center; justify-content: space-between; min-height: 58px; margin: 5px 0 6px; }
-.day-icon { display: block; line-height: 0; }
-.wx-icon { display: block; width: 42px; height: 42px; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.day-weather { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; min-height: 58px; margin: 11px 0 6px; }
+.day-icon { display: block; justify-self: start; margin-left: -4px; line-height: 0; }
+.wx-icon { display: block; width: 52px; height: 52px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wx-sun, .wx-bolt { stroke: var(--orange-9); }
 .wx-cloud { stroke: var(--slate-11); fill: var(--cloud-fill, #fff); }
 .wx-precip { stroke: var(--blue-11); stroke-width: 1.8; }
@@ -85,7 +85,7 @@
 .wx-fog { stroke: var(--slate-9); }
 /* Keep the direction and speed on separate lines below the compass, aligned
    to its right edge so neither label crowds the card. */
-.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: center; gap: 4px 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
+.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-self: end; justify-items: center; gap: 4px 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
 .wind-compass svg { display: block; width: 52px; height: 52px; overflow: visible; }
 /* Card compass, readable on every card colour: a white outer band (wind
    arc), a dark inner disc (sheltered directions) with the exposure sector
@@ -117,10 +117,18 @@
 .day-card[data-rating="mixed"] .day-rating { color: var(--amber-12); }
 .day-card[data-rating="poor"] .day-rating { color: var(--red-12); }
 .day-card[data-rating="wet"] .day-rating { color: var(--orange-12); }
-.day-summary { display: block; min-height: 1.4em; overflow: hidden; color: var(--card-muted); font-size: .7rem; text-overflow: ellipsis; white-space: nowrap; }
-.day-temps { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 8px; margin-top: 5px; font-weight: 700; }
+.day-summary { display: block; min-height: 2.8em; overflow: visible; color: var(--card-muted); font-size: .7rem; text-overflow: clip; white-space: normal; }
+.day-summary > span { display: block; }
+.day-summary-amount { font-variant-numeric: tabular-nums; }
+.day-temps { display: grid; gap: 2px; margin-top: 5px; font-weight: 700; }
+.day-temp { display: grid; grid-template-columns: 52px 2.2em; align-items: baseline; gap: 4px; }
 .day-temps small { color: var(--card-muted); font-size: .8rem; font-weight: 600; }
-.day-temps > span, .day-temps > small { white-space: nowrap; }
+.day-temp small { white-space: nowrap; }
+.day-temp strong { display: block; font-weight: 750; text-align: center; white-space: nowrap; }
+.day-temp-feels small { color: inherit; font-size: .84rem; }
+.day-temp-feels strong { font-size: .94rem; }
+.day-temp-low small { font-size: .72rem; }
+.day-temp-low strong { font-size: .8rem; font-weight: 400; }
 .day-rock { display: block; margin-top: 5px; color: var(--card-rock-dry); font-size: .72rem; font-weight: 750; }
 .day-rock[data-rock="nearly-dry"] { color: var(--card-rock-nearly-dry); }
 .day-rock[data-rock="drying"] { color: var(--card-rock-drying); }
@@ -144,7 +152,7 @@
 .forecast-pin[aria-pressed="true"] { border-color: var(--accent); background: #fff; color: var(--accent-text); }
 .forecast-pin svg { flex: 0 0 auto; width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .forecast-pin[aria-pressed="true"] svg path:first-child { fill: currentColor; }
-.cc-strip { display: grid; grid-auto-columns: minmax(118px, 1fr); grid-auto-flow: column; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
+.cc-strip { display: grid; grid-auto-columns: minmax(160px, 1fr); grid-auto-flow: column; gap: 8px; overflow-x: auto; padding-bottom: 4px; scroll-snap-type: x proximity; }
 .cc a.day-card { color: var(--ink); text-decoration: none; }
 .cc a.day-card:visited { color: var(--ink); }
 
