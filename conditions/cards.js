@@ -163,7 +163,7 @@
       // Hover explanations for each part of a day card, as attribute-safe text.
       function cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow }) {
         const levelWord = evaluation.rating.label;
-        const otherFlags = evaluation.flags.slice(evaluation.wet ? 0 : 1).map(flag => flag.label);
+        const otherFlags = evaluation.flags.slice(evaluation.wet ? 0 : 1).map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' '));
         const feel = evaluation.humidityFeel;
         const tips = {
           name: `${dateFormatter.format(dateAtNoon(date))}. Πατήστε την κάρτα για τις λεπτομέρειες της ημέρας.`,
@@ -243,18 +243,21 @@
         const { low: dayLow, feelsHigh: dayFeelsHigh } = model.daylightTemperatureRange(index);
         const windLabel = compassDirection(wind.direction);
         // First flag that is not already said by the rating itself.
+        const noteFlag = evaluation.wet ? null : evaluation.flags[0];
         const note = evaluation.wet
           ? `Καιρός: ${evaluation.weatherRating.label}`
-          : evaluation.flags[0]?.label || '';
+          : noteFlag?.label || '';
+        const noteAmount = noteFlag?.key === 'rainAfterWindow' ? noteFlag.amountLabel : '';
         const tips = cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow });
-        const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${evaluation.flags.length ? ', ' + evaluation.flags.map(flag => flag.label).join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rock.text}, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
+        const ariaFlags = evaluation.flags.map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' '));
+        const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${ariaFlags.length ? ', ' + ariaFlags.join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rock.text}, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
         const html = `
             <span class="day-name" data-tip="${tips.name}"><span class="day-weekday">${date === todayDateString() ? 'Σήμερα' : dayFormatter.format(dateAtNoon(date))}</span><span class="day-date">${shortDateFormatter.format(dateAtNoon(date))}</span></span>
             <span class="day-weather"><span class="day-icon" aria-hidden="true" data-tip="${tips.weather}">${icon}</span><span data-tip="${tips.compass}">${compassMarkup(wind.direction, wind.speed, site)}</span></span>
             <span class="day-rating" data-tip="${tips.rating}">${evaluation.rating.label}</span>
             <span class="day-window" data-tip="${tips.window}">${climbWindow ? climbWindow.text : 'Χωρίς παράθυρο'}</span>
-            <span class="day-summary"${note ? ` data-tip="${tips.note}"` : ''}>${note}</span>
-            <span class="day-temps"><span data-tip="${tips.feels}"><small>Αισθητή</small> ${number(dayFeelsHigh)}°</span><small data-tip="${tips.low}">ελάχ. ${number(dayLow)}°</small></span>
+            <span class="day-summary"${note ? ` data-tip="${tips.note}"` : ''}><span>${note}</span>${noteAmount ? `<span class="day-summary-amount">${noteAmount}</span>` : ''}</span>
+            <span class="day-temps"><span class="day-temp day-temp-feels" data-tip="${tips.feels}"><small>Αισθητή</small><strong>${number(dayFeelsHigh)}°</strong></span><span class="day-temp day-temp-low" data-tip="${tips.low}"><small>Ελάχιστη</small><strong>${number(dayLow)}°</strong></span></span>
             <span class="day-rock" data-rock="${rock.tone}" data-tip="${tips.rock}">Βράχος: ${rock.text}</span>`;
         return { date, rating: evaluation.rating.key, climbWindow, evaluation, ariaLabel, html };
       }

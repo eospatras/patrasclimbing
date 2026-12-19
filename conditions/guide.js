@@ -176,7 +176,7 @@
           const day = date === today ? 'Σήμ.' : Cards.dayFormatter.format(Cards.dateAtNoon(date));
           const hours = card.climbWindow ? card.climbWindow.text.replace(/:00/g, '') : '—';
           cell.innerHTML = `<span class="forecast-cell-day">${day}</span><span class="forecast-cell-window">${hours}</span>`;
-          cell.title = `${Cards.dateFormatter.format(Cards.dateAtNoon(date))}: ${card.evaluation.rating.label}${card.climbWindow ? ' ' + card.climbWindow.text : ''}${card.evaluation.flags.length ? ' · ' + card.evaluation.flags.map(flag => flag.label).join(', ') : ''}`;
+          cell.title = `${Cards.dateFormatter.format(Cards.dateAtNoon(date))}: ${card.evaluation.rating.label}${card.climbWindow ? ' ' + card.climbWindow.text : ''}${card.evaluation.flags.length ? ' · ' + card.evaluation.flags.map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' ')).join(', ') : ''}`;
           cell.setAttribute('aria-label', cell.title);
           return cell;
         }));

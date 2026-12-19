@@ -24,6 +24,7 @@
         // keep it in step with weatherFlagKeys. `lowersRating` marks the flags that
         // explain a lower rating; the rest are informational.
         { key: 'wetRock', label: 'Υγρός βράχος', lowersRating: true, hint: 'Ο βράχος δεν έχει στεγνώσει αρκετά από πρόσφατη βροχή και χαμηλώνει τη σύσταση.' },
+        { key: 'rainAfterWindow', label: 'Βροχή μετά το παράθυρο', hint: 'Η βροχή αναμένεται μετά τις ώρες αναρρίχησης· η σύσταση αφορά το εμφανιζόμενο παράθυρο.' },
         { key: 'rainAtFace', label: 'Πιθανή βροχή', hint: 'Βροχή που φτάνει στο πεδίο: πιθανότητα ≥50% σε τουλάχιστον 2 ώρες ημέρας ή ≥0,5 mm συνολικά.' },
         { key: 'windOnFace', label: 'Άνεμος στην όψη', hint: 'Άνεμος που φυσά προς την όψη πάνω από 25 km/h σε τουλάχιστον 2 ώρες, ή ριπή πάνω από 40 km/h.' },
         { key: 'wind', label: 'Άνεμος', hint: 'Άνεμος στο πεδίο πάνω από 30 km/h σε τουλάχιστον 2 ώρες, ή ριπή πάνω από 45 km/h.' },
@@ -34,6 +35,8 @@
         { key: 'humidity', label: 'Αίσθηση υγρασίας', lowersRating: true, hint: 'Η υγρή αίσθηση στα πιασίματα κόβει ώρες από τα υψηλότερα επίπεδα· χωρίς αυτήν η σύσταση θα ήταν υψηλότερη.' },
         { key: 'rainInArea', label: 'Βροχή στην περιοχή', hint: 'Βρέχει στην περιοχή, αλλά το πεδίο είναι προστατευμένο και φτάνει λίγη βροχή στον βράχο.' }
       ];
+      // Reuse the same thresholds for a daytime rain flag and rain arriving after a window.
+      const rainFlagHours = 2, rainFlagChance = 50, rainFlagTotal = 0.5;
 
       // What an hour must meet for each level, at the default settings.
       // This is the only place the limits are written: the rating, the slider
@@ -173,7 +176,6 @@
           const indexes = daylightHourlyIndexes(dayIndex);
           // Rain: "at the face" uses the field's rain exposure, like the rating;
           // "in the area" is the raw regional forecast, shown only for sheltered fields.
-          const rainFlagHours = 2, rainFlagChance = 50, rainFlagTotal = 0.5;
           const faceRainHours = indexes.filter(index => exposedRainProbability(hourly.precipitation_probability[index]) >= rainFlagChance).length;
           const faceRainTotal = indexes.reduce((sum, index) => sum + exposedRainAmount(hourly.precipitation[index] || 0), 0);
           const areaRainHours = indexes.filter(index => hourly.precipitation_probability[index] >= rainFlagChance).length;
@@ -279,6 +281,28 @@
           return probability * site.rainExposure;
         }
 
+        // Keep the rating tied to its climbing window, but disclose meaningful
+        // rain later the same day. Hourly timestamps mark the end of each period.
+        function rainAfterWindow(dayIndex, windowRun) {
+          if (!windowRun.length) return null;
+          const date = forecast.daily.time[dayIndex];
+          const hourOf = index => Number(hourly.time[index].slice(11, 13)) + Number(hourly.time[index].slice(14, 16)) / 60;
+          const windowEnd = hourOf(windowRun[windowRun.length - 1]) + 1;
+          const windowRainHours = windowRun.filter(index => exposedRainProbability(hourly.precipitation_probability[index]) >= rainFlagChance).length;
+          const windowRainAmount = windowRun.reduce((sum, index) => sum + exposedRainAmount(hourly.precipitation[index] || 0), 0);
+          if (windowRainHours >= rainFlagHours || windowRainAmount >= rainFlagTotal) return null;
+          const afterWindow = hourly.time.map((time, index) => ({ time, index }))
+            .filter(({ time, index }) => time.startsWith(date) && hourOf(index) >= windowEnd);
+          const rainHours = afterWindow.filter(({ index }) => exposedRainProbability(hourly.precipitation_probability[index]) >= rainFlagChance);
+          const amount = afterWindow.reduce((sum, { index }) => sum + exposedRainAmount(hourly.precipitation[index] || 0), 0);
+          if (rainHours.length < rainFlagHours && amount < rainFlagTotal) return null;
+          const firstRain = rainHours[0] || afterWindow.find(({ index }) => exposedRainAmount(hourly.precipitation[index] || 0) > 0);
+          if (!firstRain) return null;
+          const dailyAmount = Number.isFinite(forecast.daily.precipitation_sum?.[dayIndex])
+            ? exposedRainAmount(forecast.daily.precipitation_sum[dayIndex]) : amount;
+          return { time: firstRain.time.slice(11, 16), amount, dailyAmount };
+        }
+
         // Everything shown for a day: { rating, weatherRating (ratings entries),
         // wet, rockLimited (the rock lowered the rating), flags (dayFlags entries,
         // most important first), humidityFeel ({ score, label }
@@ -324,8 +348,17 @@
           const humidityFeel = holdHumidityFeel(humidityIndexes);
           // Hold humidity is shown on the "Βράχος" line (rockLine); as a note it
           // appears only when it lowered the rating (result.adjustments).
-          const flagKeys = new Set([...weatherFlagKeys(dayIndex), ...result.adjustments, rockLimited && 'wetRock']);
-          const flags = dayFlags.filter(flag => flagKeys.has(flag.key));
+          const rainWindowRun = result.windowRun.length ? result.windowRun : weather.windowRun;
+          const rainAfter = rainAfterWindow(dayIndex, rainWindowRun);
+          const flagKeys = new Set([...weatherFlagKeys(dayIndex), ...result.adjustments, rockLimited && 'wetRock', rainAfter && 'rainAfterWindow']);
+          const flags = dayFlags.filter(flag => flagKeys.has(flag.key)
+            && !(rainAfter && ['rainAtFace', 'rainInArea'].includes(flag.key)))
+            .map(flag => flag.key === 'rainAfterWindow' ? {
+              ...flag,
+              label: `Βροχή από ${rainAfter.time}`,
+              amountLabel: `~${rainAfter.dailyAmount.toFixed(1).replace('.', ',')} mm`,
+              hint: `Το παράθυρο αναρρίχησης είναι ${windowTimes(rainWindowRun, dayIndex).text}. Η βροχή αναμένεται μετά από αυτό, από περίπου ${rainAfter.time}. Υπολογίζονται περίπου ${rainAfter.amount.toFixed(1).replace('.', ',')} mm μετά το παράθυρο και ${rainAfter.dailyAmount.toFixed(1).replace('.', ',')} mm συνολικά μέσα στην ημέρα.`
+            } : flag);
           const referenceIndex = result.windowRun[0] ?? weather.windowRun[0] ?? daylightIndexes[0];
           return {
             rating: wet ? ratings.wet : ratingsByLevel[result.ratingLevel],
