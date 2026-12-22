@@ -25,7 +25,7 @@
   <meta name="twitter:image" content="https://patrasclimbing.eospatras.gr/favicon.png">
   <link rel="preload" href="../fonts/NotoSans-greek.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../fonts/fonts.css">
-  <link rel="stylesheet" href="conditions.css">
+  <link rel="stylesheet" href="conditions.css?v=2026-12-20-card-footer-ink">
   <style>
 
     * { box-sizing: border-box; }
@@ -47,9 +47,12 @@
     .eyebrow { margin: 0 0 4px; color: var(--muted); font-size: .82rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; }
     h1, h2, .detail-title h2 { font-family: var(--font-heading); font-weight: 600; }
     h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.35rem); line-height: 1.15; }
-    .intro { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 22px; }
-    .intro p:last-child { margin: 8px 0 0; color: var(--muted); }
-    .location { flex: 0 0 auto; color: var(--muted); font-size: .9rem; text-align: right; }
+    .intro { display: grid; grid-template-columns: minmax(0, min(360px, 45%)) minmax(0, 1fr); align-items: end; gap: 12px 20px; margin-bottom: 22px; }
+    .intro-heading { grid-column: 1 / -1; }
+    #recommendation-settings { grid-column: 1 / -1; margin: 0; }
+    #current-profile-label { margin-inline-start: 8px; color: var(--muted); font-size: .82rem; font-weight: 600; }
+    #field-title { margin: 8px 0 0; color: var(--muted); }
+    .location { color: var(--muted); font-size: .9rem; text-align: right; }
     .location a { color: var(--accent-text); }
     /* Opens the map below like an accordion: a bordered button with a chevron
        that turns when the map is open. */
@@ -75,12 +78,13 @@
     .sector-handle { box-sizing: border-box; width: 18px !important; height: 18px !important; margin: -9px 0 0 -9px !important; border: 3px solid #fff; border-radius: 50%; background: #30a46c; box-shadow: 0 1px 4px rgba(0,0,0,.5); cursor: grab; }
     .sector-handle.middle { background: #fff; border-color: #30a46c; }
     .location-message.error { color: var(--red-11) !important; }
-    .field-picker { display: grid; gap: 4px; width: min(100%, 360px); margin-top: 12px; color: var(--muted); font-size: .82rem; font-weight: 650; }
+    .field-picker { display: grid; gap: 4px; width: min(100%, 360px); color: var(--muted); font-size: .82rem; font-weight: 650; }
     .field-picker select { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); color: var(--ink); font: inherit; }
 
     .section-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 0 0 10px; }
     .section-heading h2 { margin: 0; font-size: 1.05rem; }
     .section-heading span { color: var(--muted); font-size: .82rem; }
+    .forecast-window-hint { margin: -4px 0 8px; color: var(--muted); font-size: .82rem; }
     .forecast-strip { display: grid; grid-auto-columns: minmax(160px, 1fr); grid-auto-flow: column; gap: 10px; overflow-x: auto; padding: 2px 2px 12px; scroll-snap-type: x mandatory; }
     .settings-panel { margin: 10px 0 14px; padding: 11px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
     .settings-panel summary { font-weight: 750; cursor: pointer; }
@@ -110,22 +114,27 @@
     .setting-group-controls { display: grid; gap: 10px; }
     .setting-control { display: grid; gap: 3px; }
     .setting-control label { display: flex; justify-content: space-between; gap: 8px; font-size: .84rem; font-weight: 650; }
-    .setting-control output { color: var(--accent-text); font-variant-numeric: tabular-nums; }
+    .setting-control output { flex: 0 0 7.5rem; text-align: end; white-space: nowrap; color: var(--accent-text); font-variant-numeric: tabular-nums; }
     .setting-control input { width: 100%; accent-color: var(--accent); }
+    .setting-control > details > summary { cursor: pointer; }
     .setting-help { color: var(--muted); font-size: .72rem; }
     .setting-now { margin: 0; color: var(--ink); font-size: .76rem; }
     .setting-now::before { content: "Τώρα: "; font-weight: 750; }
     .threshold-markers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
     .threshold-marker { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 3px 7px; border: 1px solid var(--border); border-left: 3px solid var(--marker-color); border-radius: 6px; background: var(--surface-raised); color: var(--muted); font-size: .68rem; line-height: 1.3; text-align: left; }
     .threshold-marker strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .threshold-marker[data-rating] { border-left-color: currentColor; }
+    .threshold-marker[data-rating] strong { color: inherit; }
     .settings-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 8px; }
-    .settings-actions .file-button { padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); font-size: .78rem; cursor: pointer; }
-    .settings-actions .file-button input { display: none; }
-    .settings-file-message { margin: 6px 0 0; font-size: .8rem; text-align: right; color: var(--muted); }
-    .settings-file-message.error { color: var(--red-11); }
+    .field-reset { margin-top: 12px; }
+    .field-reset-note, .temperature-conflict { padding: 8px 10px; border: 1px solid var(--amber-6); border-radius: 8px; background: var(--chart-yellow-soft); color: var(--amber-12); font-size: .8rem; }
+    .temperature-conflict { margin: 0; }
+    .field-file { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+    .field-file h3 { margin: 0; font-size: .85rem; }
     .field-file-actions { display: flex; flex-wrap: wrap; gap: 6px; }
     .field-file-actions button, .field-file-actions label { padding: 6px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); color: var(--ink); font: inherit; font-size: .78rem; cursor: pointer; }
-    .field-file-actions input[type=file] { display: none; }
+    .field-file-actions input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .field-file-actions label:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
     .field-file-status { margin: 6px 0 0; font-size: .82rem; color: var(--muted); }
     .field-file-status.local { color: var(--amber-11); font-weight: 600; }
     .field-file-message { margin: 6px 0 0; font-size: .8rem; }
@@ -145,14 +154,29 @@
     .forecast-help summary { color: var(--muted); font-size: .82rem; font-weight: 700; cursor: pointer; }
     .forecast-help .notice { margin-top: 6px; }
     .detail-date-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .detail-window-label { color: var(--muted); font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums; }
     .detail-title h2 { margin: 0; font-size: 1.25rem; line-height: 1.2; }
-    .forecast-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "temperature precipitation" "humidity wind"; align-items: start; gap: 8px; margin-top: 9px; }
+    .rating-explanation { margin: 12px 0; padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
+    .rating-explanation h3, .detail-section h3 { margin: 0 0 5px; font-size: .9rem; }
+    .rating-explanation > .setting-group-controls { margin-top: 10px; }
+    .rating-explanation p { margin: 4px 0 0; font-size: .82rem; }
+    .rating-explanation ul { margin: 4px 0 8px; padding-left: 1.25em; font-size: .82rem; }
+    .rating-explanation details { margin-top: 8px; font-size: .78rem; }
+    .rating-controls { display: block; margin-top: 2px; font-size: .79rem; }
+    .rating-controls a { margin: 3px 8px 0 0; padding: 3px 0; border: 0; background: transparent; color: var(--accent-text); text-decoration: underline; font: inherit; cursor: pointer; }
+    .active-day-bar { position: sticky; top: 0; z-index: 2; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--surface); color: var(--ink); font-size: .85rem; }
+    #active-day-result { margin: 0; font-weight: 650; }
+    .active-day-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .active-day-actions button { padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); color: var(--accent-text); font: inherit; font-size: .75rem; cursor: pointer; }
+    .active-day-actions button[inert] { visibility: hidden; }
+    .slider-impact { margin: 4px 0; padding: 6px 8px; border-inline-start: 2px solid var(--accent); font-size: .8rem; }
+    .rating-explanation summary { cursor: pointer; }
+    .detail-section { margin: 12px 0; }
+    .forecast-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 8px; }
     .summary-group { min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
-    .summary-group[data-group="temperature"] { grid-area: temperature; }
-    .summary-group[data-group="humidity"] { grid-area: humidity; }
-    .summary-group[data-group="precipitation"] { grid-area: precipitation; }
-    .summary-group[data-group="wind"] { grid-area: wind; }
-    .summary-group h3 { margin: 0 0 6px; color: var(--muted); font-size: .72rem; font-weight: 750; }
+    .summary-group h4 { margin: 0 0 6px; color: var(--muted); font-size: .72rem; font-weight: 750; }
+    .summary-group .setting-group-controls { margin-top: 12px; }
+    .summary-help { margin: 7px 0 0; font-size: .77rem; line-height: 1.45; color: var(--ink); }
     .summary-group-items { display: flex; flex-wrap: wrap; gap: 5px; }
     .summary-item { display: flex; flex-direction: column; min-width: 76px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-raised); line-height: 1.25; }
     .summary-item[data-tone="good"] { border-color: var(--green-7); background: var(--chart-green-soft); color: var(--green-12); }
@@ -163,12 +187,12 @@
     .summary-item span { color: var(--muted); font-size: .64rem; }
     .summary-item[data-tone] span { color: inherit; opacity: .78; }
     .summary-item[data-tone="strong"] span { opacity: 1; }
-    .summary-item strong { margin-top: 2px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
+    .summary-item strong { margin-top: 2px; font-size: .8rem; font-weight: 700; overflow-wrap: anywhere; }
     /* The rating badge in the day details uses the same colours as the cards. */
     .condition-badge { flex: 0 0 auto; padding: 5px 10px; border-radius: 6px; font-size: .78rem; font-weight: 750; }
-    .condition-badge[data-rating="excellent"] { background: var(--chart-green-soft); color: var(--green-12); }
-    .condition-badge[data-rating="good"] { background: var(--chart-blue-soft); color: var(--blue-12); }
-    .condition-badge[data-rating="mixed"] { background: var(--chart-yellow-soft); color: var(--amber-12); }
+    .condition-badge[data-rating="excellent"], .threshold-marker[data-rating="excellent"] { background: var(--chart-green-soft); color: var(--green-12); }
+    .condition-badge[data-rating="good"], .threshold-marker[data-rating="good"] { background: var(--chart-blue-soft); color: var(--blue-12); }
+    .condition-badge[data-rating="mixed"], .threshold-marker[data-rating="mixed"] { background: var(--chart-yellow-soft); color: var(--amber-12); }
     .condition-badge[data-rating="poor"] { background: var(--chart-red-soft); color: var(--red-12); }
     .condition-badge[data-rating="wet"] { background: var(--chart-orange-soft); color: var(--orange-12); }
     .chart-wrap { padding: 12px 10px 6px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
@@ -182,18 +206,17 @@
     .temp-line { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
     .feels-line { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; stroke-linecap: round; stroke-linejoin: round; }
     .rain-bar { fill: var(--blue-6); }
-    .chart-legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 2px 0 0; color: var(--muted); font-size: .8rem; }
+    .rain-chance-line { fill: none; stroke: var(--accent-text); stroke-width: 1.5; stroke-dasharray: 4 3; }
+    .rain-chance-axis { fill: var(--accent-text); }
+    .chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 0; color: var(--muted); font-size: .8rem; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .legend-swatch { display: inline-block; width: 18px; height: 3px; border-radius: 2px; background: var(--accent); }
     .legend-swatch.feels { height: 0; border-top: 2px dashed var(--muted); background: transparent; }
     .legend-swatch.rain { width: 10px; height: 10px; background: var(--blue-6); }
+    .legend-swatch.rain-chance { height: 0; border-top: 2px dashed var(--accent-text); background: transparent; }
     .legend-swatch.window { width: 12px; height: 12px; border: 1px solid var(--green-7); background: var(--green-4); }
     .legend-swatch.no-sun { width: 12px; height: 12px; border: 1px solid var(--slate-7); background: var(--slate-5); }
 
-    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
-    .metric { min-width: 0; padding: 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-raised); }
-    .metric-label { display: block; color: var(--muted); font-size: .76rem; }
-    .metric-value { display: block; margin-top: 3px; font-size: 1.02rem; font-weight: 750; overflow-wrap: anywhere; }
     .source { margin: 16px 0 0; color: var(--muted); font-size: .78rem; }
     .source a { color: var(--accent); }
     .notice { margin-top: 10px; color: var(--muted); font-size: .78rem; }
@@ -206,24 +229,28 @@
     .method thead th, .method tbody th { color: var(--ink); font-weight: 650; }
     .message { margin: 14px 0; padding: 12px 14px; border-radius: 10px; background: var(--surface); color: var(--muted); }
     .message.error { color: var(--wet); }
+    #forecast-retry { margin-top: 8px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-raised); color: var(--accent-text); font: inherit; cursor: pointer; }
+    #forecast-retry:disabled { opacity: .6; cursor: wait; }
     [hidden] { display: none !important; }
 
     @media (max-width: 620px) {
       .page { padding: 22px 14px 40px; }
-      .intro { align-items: start; flex-direction: column; gap: 10px; }
+      .intro { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 10px; }
       .location { text-align: left; }
       .forecast-strip { grid-auto-columns: minmax(160px, 44vw); margin-right: -14px; padding-right: 14px; }
-      .day-card { padding: 10px; }
-      .day-card[aria-pressed="true"] { padding: 9px; }
+      .day-card { --card-padding: 10px; }
+      .day-card[aria-pressed="true"] { --card-padding: 9px; }
       .day-rating { font-size: .94rem; }
+      .forecast-strip :is(.day-date, .day-summary, .day-dew-point, .day-card-action) { font-size: .78rem; }
+      .forecast-strip :is(.day-window, .day-temp-low small, .day-rock, .day-humidity) { font-size: .8rem; }
+      .forecast-strip .wind-compass { font-size: .74rem; }
       .settings-grid { grid-template-columns: minmax(0, 1fr); }
       .day-card { min-height: 142px; }
       .detail-head { align-items: start; }
       .condition-badge { text-align: center; }
-      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 520px) {
-      .forecast-summary { grid-template-columns: minmax(0, 1fr); grid-template-areas: "temperature" "humidity" "precipitation" "wind"; }
+      .forecast-summary { grid-template-columns: minmax(0, 1fr); }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
@@ -235,19 +262,60 @@
     <p class="site-link"><a href="../">← Πάτρα - Αναρριχητικός Οδηγός</a><a href="../" aria-hidden="true" tabindex="-1"><img class="site-logo" src="../logo.webp" width="72" height="72" alt=""></a></p>
     <p class="offline-status" id="offline-status" role="status" aria-live="polite" hidden></p>
     <header class="intro">
-      <div>
+      <div class="intro-heading">
         <p class="eyebrow">Συνθήκες αναρρίχησης</p>
         <h1 id="area-title">Καλόγρια</h1>
         <p id="field-title">Σχολείο · πρόγνωση για σήμερα και τις επόμενες έξι ημέρες</p>
-        <label class="field-picker" for="site-select">Περιοχή και πεδίο
-          <select id="site-select" aria-label="Επιλογή περιοχής και αναρριχητικού πεδίου"></select>
-        </label>
       </div>
+      <label class="field-picker" for="site-select">Περιοχή και πεδίο
+        <select id="site-select" aria-label="Επιλογή περιοχής και αναρριχητικού πεδίου"></select>
+      </label>
       <div class="location">
         <div><button type="button" class="location-button" id="location-coordinates" aria-expanded="false" aria-controls="location-panel" title="Δείτε και αλλάξτε τη θέση και τον προσανατολισμό του πεδίου στον χάρτη"><span class="location-button-label">Θέση και όψη</span><span class="location-button-coords" id="location-coordinates-text">38.160135, 21.393467</span><svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button><span class="location-own" id="location-own" hidden>δική σας θέση</span></div>
         <div id="location-aspect">Κατακόρυφη όψη · άνεμος και ηλιασμός προσαρμοσμένα στον προσανατολισμό</div>
         <div><a id="guide-section" href="../">Το πεδίο στον οδηγό</a></div>
       </div>
+      <details class="settings-panel" id="recommendation-settings">
+        <summary>Ρυθμίσεις πεδίου <span id="current-profile-label">Ισορροπημένο</span></summary>
+        <details class="settings-copy" id="settings-copy">
+          <summary>Εφαρμογή ρυθμίσεων και σε άλλα πεδία της περιοχής</summary>
+          <div class="settings-copy-content">
+            <p class="settings-copy-intro">Επιλέξτε πού θα αντιγραφούν το προφίλ και οι ανοχές από το πεδίο <strong id="settings-copy-source"></strong>. Η ταχύτητα στεγνώματος, η θέση και η όψη διατηρούνται όπως έχουν σε κάθε πεδίο.</p>
+            <div class="settings-copy-targets" id="settings-copy-targets" aria-label="Άλλα πεδία της ίδιας περιοχής"></div>
+            <p class="settings-copy-empty" id="settings-copy-empty" hidden></p>
+            <button class="settings-copy-apply" id="settings-copy-apply" type="button" disabled>Εφαρμογή στα επιλεγμένα πεδία</button>
+            <p class="settings-copy-message" id="settings-copy-message" role="status" aria-live="polite"></p>
+          </div>
+        </details>
+        <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
+          <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
+          <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
+          <button type="button" data-profile="flexible" aria-pressed="false">Ελαστικό</button>
+        </div>
+        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Η θέση και ο προσανατολισμός του πεδίου αλλάζουν από το «Θέση και όψη».</p>
+        <details class="field-reset" id="field-reset-panel">
+          <summary id="reset-recommendation-settings">Επαναφορά ρυθμίσεων αυτού του πεδίου</summary>
+          <p class="field-reset-note" id="field-reset-note">Θα επανέλθουν στις προεπιλεγμένες τιμές το προφίλ, οι ανοχές, η ταχύτητα στεγνώματος, η θέση και η όψη αυτού του πεδίου.</p>
+          <div class="settings-actions">
+            <button id="cancel-field-reset" type="button">Ακύρωση</button>
+            <button id="confirm-field-reset" type="button" aria-describedby="field-reset-note">Επαναφορά πεδίου</button>
+          </div>
+        </details>
+        <div class="settings-actions" id="undo-field-reset-row" hidden>
+          <button type="button" id="undo-field-reset">Αναίρεση επαναφοράς πεδίου</button>
+        </div>
+        <section class="field-file" aria-labelledby="field-file-title">
+          <h3 id="field-file-title">Αντίγραφο ασφαλείας όλων των πεδίων</h3>
+          <p class="settings-intro">Το αρχείο περιλαμβάνει τα προφίλ, τις ανοχές, τη θέση, την όψη και την ταχύτητα στεγνώματος ανά πεδίο. Η φόρτωση εφαρμόζει τις ρυθμίσεις του αρχείου σε αυτή τη συσκευή.</p>
+          <div class="field-file-actions">
+            <button type="button" id="field-file-download">Λήψη όλων των ρυθμίσεων</button>
+            <label>Φόρτωση αρχείου ρυθμίσεων…<input type="file" id="field-file-open" accept=".json,application/json"></label>
+            <button type="button" id="field-file-reset" hidden>Χρήση αρχείου πεδίων του οδηγού</button>
+          </div>
+          <p class="field-file-status" id="field-file-status" role="status"></p>
+          <p class="field-file-message" id="field-file-message" role="alert"></p>
+        </section>
+      </details>
     </header>
 
     <section class="location-panel" id="location-panel" aria-label="Θέση και όψη του πεδίου" hidden>
@@ -261,229 +329,268 @@
           <button type="button" id="location-close">Κλείσιμο</button>
           <a class="location-navigate" id="location-map" href="https://www.google.com/maps/dir/?api=1&amp;destination=38.160135,21.393467" target="_blank" rel="noopener">Πλοήγηση με Google Maps ↗</a>
         </div>
-        <p class="location-message" id="location-message" role="status"></p>
+        <p class="location-message" id="location-message" role="status" tabindex="-1"></p>
       </div>
     </section>
 
     <div id="loading" class="message" role="status">Φόρτωση πρόγνωσης…</div>
-    <div id="error" class="message error" role="alert" hidden></div>
+    <div id="error" class="message error" hidden>
+      <div id="forecast-error-message" role="alert"></div>
+      <button type="button" id="forecast-retry" hidden>Δοκιμάστε ξανά</button>
+    </div>
 
     <section aria-labelledby="forecast-heading" id="forecast-content" hidden>
       <div class="section-heading">
-        <h2 id="forecast-heading">Συνθήκες αυτή την εβδομάδα</h2>
+        <h2 id="forecast-heading" tabindex="-1">Συνθήκες αυτή την εβδομάδα</h2>
         <span id="updated-at"></span>
       </div>
-      <div class="forecast-strip" id="forecast-strip" role="group" aria-label="Επιλογή ημέρας"></div>
-      <div class="feedback-prompt" id="feedback-prompt" hidden>
-        <span id="feedback-question"></span>
-        <button type="button" id="feedback-button">Πείτε μας πώς ήταν</button>
-        <span class="feedback-thanks" id="feedback-thanks" role="status" hidden>Ευχαριστούμε! Η απάντησή σας καταγράφηκε.</span>
-      </div>
-      <details class="forecast-help" id="card-help">
-        <summary>Τι δείχνουν οι κάρτες</summary>
-        <p class="notice" id="forecast-note"></p>
-      </details>
-
-      <details class="settings-panel" id="recommendation-settings">
-        <summary>Προσαρμογή ημερήσιας σύστασης</summary>
-        <p class="settings-intro">Οι ρυθμίσεις και το προφίλ ισχύουν μόνο για το επιλεγμένο πεδίο. Αλλάξτε πεδίο από την επιλογή στην κορυφή για να προσαρμόσετε άλλο. Οι κάρτες ενημερώνονται αμέσως και οι επιλογές αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
-        <details class="settings-copy" id="settings-copy">
-          <summary>Εφαρμογή ρυθμίσεων και σε άλλα πεδία της περιοχής</summary>
-          <div class="settings-copy-content">
-            <p class="settings-copy-intro">Πηγή: <strong id="settings-copy-source"></strong>. Επιλέξτε σε ποια πεδία θα αντιγραφούν το προφίλ και οι ρυθμίσεις των sliders.</p>
-            <div class="settings-copy-targets" id="settings-copy-targets" aria-label="Άλλα πεδία της ίδιας περιοχής"></div>
-            <p class="settings-copy-empty" id="settings-copy-empty" hidden></p>
-            <button class="settings-copy-apply" id="settings-copy-apply" type="button" disabled>Εφαρμογή στα επιλεγμένα πεδία</button>
-            <p class="settings-copy-message" id="settings-copy-message" role="status" aria-live="polite"></p>
-          </div>
-        </details>
-        <div class="profile-buttons" role="group" aria-label="Προεπιλεγμένα προφίλ συνθηκών">
-          <button type="button" data-profile="strict" aria-pressed="false">Συντηρητικό</button>
-          <button type="button" data-profile="balanced" aria-pressed="true">Ισορροπημένο</button>
-          <button type="button" data-profile="flexible" aria-pressed="false">Ελαστικό</button>
-        </div>
-        <p class="profile-help"><strong>Συντηρητικό:</strong> αυστηρότερα όρια και μεγαλύτερο παράθυρο. <strong>Ισορροπημένο:</strong> οι αρχικές τιμές. <strong>Ελαστικό:</strong> πιο ανεκτικά όρια και μικρότερο παράθυρο. Η θέση και ο προσανατολισμός του πεδίου αλλάζουν από το «Θέση και όψη».</p>
-        <div class="settings-grid">
-          <details class="setting-group" data-group="temperature" open>
-            <summary><h3>Θερμοκρασία</h3></summary>
-            <div class="setting-group-controls">
-              <div class="setting-control">
-                <label for="sun-sensitivity">Ευαισθησία στον ήλιο <output id="sun-sensitivity-value" for="sun-sensitivity">Κανονική</output></label>
-                <input id="sun-sensitivity" type="range" min="0" max="300" step="10" value="100">
-                <div class="threshold-markers" aria-label="Θερμοκρασία από την οποία μια ώρα με πλήρη ήλιο στην όψη είναι πολύ ζεστή">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες <strong id="sun-limit-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="sun-limit-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="sun-limit-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="sun-sensitivity-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σας ζεσταίνει ο ήλιος στην όψη. Κάθε ώρα με ήλιο στην όψη και ζέστη κρίνεται χωριστά· αν είναι πολύ ζεστή για ένα επίπεδο, δεν μπαίνει στο παράθυρό του. <strong>Σημεία:</strong> θερμοκρασία αέρα από την οποία μια ώρα με πλήρη ήλιο στην όψη και άπνοια είναι πολύ ζεστή· με αέρα ή λιγότερο ήλιο τα όρια ανεβαίνουν.</span>
-              </div>
-              <div class="setting-control">
-                <label for="min-feels">Ανοχή στο κρύο <output id="min-feels-value" for="min-feels">Κανονική</output></label>
-                <input id="min-feels" type="range" min="2" max="12" step="1" value="9">
-                <div class="threshold-markers" aria-label="Ελάχιστη αισθητή θερμοκρασία ανά σύσταση" aria-live="polite">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες ≥ <strong id="min-feels-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές ≥ <strong id="min-feels-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές ≥ <strong id="min-feels-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="min-feels-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο κρύο δέχεστε για να σκαρφαλώσετε. Μετακινεί μαζί τα κατώτερα όρια όλων των επιπέδων· η ένδειξη «Κρύο» στις κάρτες δεν αλλάζει.</span>
-              </div>
-              <div class="setting-control">
-                <label for="max-feels">Ανοχή στη ζέστη <output id="max-feels-value" for="max-feels">Κανονική</output></label>
-                <input id="max-feels" type="range" min="24" max="36" step="1" value="30">
-                <div class="threshold-markers" aria-label="Μέγιστη αισθητή θερμοκρασία ανά σύσταση" aria-live="polite">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες ≤ <strong id="max-feels-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές ≤ <strong id="max-feels-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές ≤ <strong id="max-feels-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="max-feels-now" aria-live="polite"></p>
-                <span class="setting-help">Πόση ζέστη δέχεστε. Μετακινεί μαζί τα ανώτερα όρια όλων των επιπέδων.</span>
-              </div>
-              <div class="setting-control">
-                <label for="min-window">Ελάχιστο παράθυρο συνθηκών <output id="min-window-value" for="min-window">Κανονικό</output></label>
-                <input id="min-window" type="range" min="1" max="6" step="1" value="2">
-                <div class="threshold-markers" aria-label="Συνεχόμενες κατάλληλες ώρες ανά σύσταση" aria-live="polite">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες <strong id="window-hours-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="window-hours-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="window-hours-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="min-window-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσες συνεχόμενες κατάλληλες ώρες χρειάζεστε για να αξίζει η μέρα. Τις κοντές μέρες του χειμώνα το μέγιστο μικραίνει, ώστε να χωράει στο φως της ημέρας.</span>
-              </div>
-            </div>
-          </details>
-          <details class="setting-group" data-group="precipitation" open>
-            <summary><h3>Βροχή &amp; βράχος</h3></summary>
-            <div class="setting-group-controls">
-              <div class="setting-control">
-                <label for="rain-tolerance">Ανοχή στη βροχή <output id="rain-tolerance-value" for="rain-tolerance">Κανονική</output></label>
-                <input id="rain-tolerance" type="range" min="50" max="150" step="5" value="100">
-                <div class="threshold-markers" aria-label="Μέγιστη πιθανότητα και ποσότητα βροχής ανά ώρα, ανά σύσταση">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες <strong id="rain-limit-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="rain-limit-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="rain-limit-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="rain-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο ρίσκο βροχής δέχεστε στις ώρες αναρρίχησης. <strong>Σημεία:</strong> μέγιστη πιθανότητα βροχής / μέγιστη βροχή ανά ώρα στο πεδίο.</span>
-              </div>
-              <div class="setting-control">
-                <label for="rock-sensitivity">Ευαισθησία βράχου στη βροχή <output id="rock-sensitivity-value" for="rock-sensitivity">Κανονική</output></label>
-                <input id="rock-sensitivity" type="range" min="50" max="150" step="5" value="100">
-                <div class="threshold-markers" aria-label="Βροχή μίας ημέρας που χαμηλώνει αμέσως τη σύσταση">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες ↓ Κακές <strong id="rock-limit-moderate">≥5,4 mm</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές ↓ Μέτριες <strong id="rock-limit-good">≥2,3 mm</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές ↓ Καλές <strong id="rock-limit-excellent">≥0,7 mm</strong></span>
-                </div>
-                <p class="setting-now" id="rock-sensitivity-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο εύκολα βρέχεται ο βράχος· με υψηλότερη τιμή αρκεί λιγότερη βροχή. <strong>Σημεία:</strong> βροχή μίας ημέρας στην περιοχή που χαμηλώνει αμέσως κάθε επίπεδο στο επιλεγμένο πεδίο.</span>
-              </div>
-              <div class="setting-control">
-                <label for="field-drying-speed">Ταχύτητα στεγνώματος πεδίου <output id="field-drying-speed-value" for="field-drying-speed">Κανονική</output></label>
-                <input id="field-drying-speed" type="range" min="50" max="150" step="5" value="100">
-                <div class="threshold-markers" aria-label="Ώρες ώσπου να επιτραπεί ξανά κάθε σύσταση μετά από 10 mm βροχής σε δύο ημέρες">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες σε <strong id="dry-limit-moderate">~25 ώρες</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές σε <strong id="dry-limit-good">~38 ώρες</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές σε <strong id="dry-limit-excellent">~55 ώρες</strong></span>
-                </div>
-                <p class="setting-now" id="field-drying-speed-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο γρήγορα στεγνώνει το επιλεγμένο πεδίο. Είναι ιδιότητα του πεδίου: αποθηκεύεται χωριστά για κάθε πεδίο και δεν αλλάζει με τα προφίλ. <strong>Σημεία:</strong> ώρες μετά από 10 mm βροχής σε δύο ημέρες, με μέσες συνθήκες (15°C, λίγος ήλιος, ελαφρύς άνεμος, υγρασία 65% τη μέρα και 85% τη νύχτα).</span>
-              </div>
-            </div>
-          </details>
-          <details class="setting-group" data-group="humidity" open>
-            <summary><h3>Υγρασία αέρα</h3></summary>
-            <div class="setting-group-controls">
-              <div class="setting-control">
-                <label for="humidity-sensitivity">Ευαισθησία στην υγρασία <output id="humidity-sensitivity-value" for="humidity-sensitivity">Κανονική</output></label>
-                <input id="humidity-sensitivity" type="range" min="0" max="200" step="10" value="100">
-                <div class="threshold-markers" aria-label="Όριο δείκτη αίσθησης υγρασίας ανά επίπεδο">
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="humidity-limit-excellent"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="humidity-limit-good"></strong></span>
-                </div>
-                <p class="setting-now" id="humidity-sensitivity-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σας ενοχλεί η υγρασία στο πιάσιμο. Ο δείκτης αίσθησης υγρασίας (0–100) εκτιμά πόσο υγρά «πιάνει» ο βράχος· κρίνεται ώρα προς ώρα, όπως ο άνεμος και η θερμοκρασία. Ώρες με υγρή αίσθηση δεν μετρούν για Εξαιρετικές, και πολύ υγρές ούτε για Καλές. Η γραμμή «Βράχος» της κάρτας γράφει «ξηρή αίσθηση» ή «υγρή αίσθηση» όταν ισχύει. Σημεία: ο δείκτης κάτω από τον οποίο μετρά μια ώρα σε κάθε επίπεδο.</span>
-              </div>
-            </div>
-          </details>
-          <details class="setting-group" data-group="wind" open>
-            <summary><h3>Άνεμος</h3></summary>
-            <div class="setting-group-controls">
-              <div class="setting-control">
-                <label for="wind-tolerance">Ανοχή στον άνεμο <output id="wind-tolerance-value" for="wind-tolerance">Κανονική</output></label>
-                <input id="wind-tolerance" type="range" min="50" max="150" step="5" value="100">
-                <div class="threshold-markers" aria-label="Μέγιστος άνεμος στο πεδίο ανά σύσταση">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες <strong id="wind-limit-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="wind-limit-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="wind-limit-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="wind-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σταθερό άνεμο δέχεστε στο πεδίο.</span>
-              </div>
-              <div class="setting-control">
-                <label for="gust-tolerance">Ανοχή στις ριπές <output id="gust-tolerance-value" for="gust-tolerance">Κανονική</output></label>
-                <input id="gust-tolerance" type="range" min="50" max="150" step="5" value="100">
-                <div class="threshold-markers" aria-label="Μέγιστη ριπή στο πεδίο ανά σύσταση">
-                  <span class="threshold-marker" style="--marker-color:var(--amber-10)">Μέτριες <strong id="gust-limit-moderate"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--teal-8)">Καλές <strong id="gust-limit-good"></strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--green-11)">Εξαιρετικές <strong id="gust-limit-excellent"></strong></span>
-                </div>
-                <p class="setting-now" id="gust-tolerance-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο δυνατές ριπές δέχεστε στο πεδίο.</span>
-              </div>
-              <div class="setting-control">
-                <label for="wind-breeze-benefit">Δροσιά από ελαφρύ άνεμο <output id="wind-breeze-benefit-value" for="wind-breeze-benefit">Κανονική</output></label>
-                <input id="wind-breeze-benefit" type="range" min="0" max="200" step="10" value="100">
-                <div class="threshold-markers" aria-label="Μείωση της ηλιακής επιβάρυνσης ανά ένταση ανέμου">
-                  <span class="threshold-marker" style="--marker-color:var(--blue-7)">5 km/h <strong id="breeze-effect-5">−15%</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--blue-9)">10 km/h <strong id="breeze-effect-10">−53%</strong></span>
-                  <span class="threshold-marker" style="--marker-color:var(--blue-11)">15 km/h <strong id="breeze-effect-15">−86%</strong></span>
-                </div>
-                <p class="setting-now" id="wind-breeze-benefit-now" aria-live="polite"></p>
-                <span class="setting-help">Πόσο σας δροσίζει ένα αεράκι όταν ο ήλιος καίει. Αλλάζει μόνο την ηλιακή επιβάρυνση, όχι τα όρια ανέμου. <strong>Σημεία:</strong> μείωση της ηλιακής επιβάρυνσης με αυτόν τον άνεμο στο πεδίο, σε σχέση με την άπνοια.</span>
-              </div>
-            </div>
-          </details>
-        </div>
-        <div class="settings-actions">
-          <button id="save-field-settings" type="button">Αποθήκευση σε αρχείο</button>
-          <label class="file-button">Φόρτωση από αρχείο…<input type="file" id="load-field-settings" accept=".json,application/json"></label>
-          <button id="reset-recommendation-settings" type="button">Επαναφορά ρυθμίσεων πεδίου</button>
-        </div>
-        <p class="settings-file-message" id="field-settings-message" role="status"></p>
-      </details>
-
+      <p class="forecast-window-hint" id="forecast-window-hint">Οι ώρες στις κάρτες δείχνουν το παράθυρο αναρρίχησης για κάθε ημέρα.</p>
+      <div class="forecast-strip" id="forecast-strip" role="group" aria-label="Επιλογή ημέρας" aria-describedby="forecast-window-hint"></div>
       <div id="day-details" hidden>
-      <article class="detail-card" aria-live="polite" aria-atomic="false">
+      <article class="detail-card">
         <header class="detail-head">
           <div class="detail-title">
             <span class="detail-icon" id="detail-icon" aria-hidden="true"></span>
             <div>
               <div class="detail-date-row">
-                <h2 id="detail-date"></h2>
+                <h2 id="detail-date" tabindex="-1"></h2>
                 <span class="condition-badge" id="condition-badge"></span>
+                <span class="detail-window-label" id="detail-window-label"></span>
               </div>
-              <div id="detail-summary" class="forecast-summary" aria-label="Σύνοψη καιρού"></div>
             </div>
           </div>
         </header>
 
+        <div class="active-day-bar">
+          <p id="active-day-result" role="status"></p>
+          <div class="active-day-actions">
+            <button type="button" id="show-slider-impact" aria-label="Δες γιατί έμειναν ίδια η σύσταση και οι ώρες" inert>Δες γιατί έμεινε ίδια</button>
+            <button type="button" id="undo-slider-change" inert>Αναίρεση τελευταίας αλλαγής</button>
+          </div>
+        </div>
+        <p class="settings-intro">Τα ρυθμιστικά ισχύουν για όλες τις ημέρες του πεδίου και οι επιλογές αποθηκεύονται στη συσκευή σας.</p>
+        <section class="rating-explanation" aria-labelledby="rating-explanation-title">
+          <h3 id="rating-explanation-title">Γιατί αυτή η σύσταση;</h3>
+          <p id="rating-reason"></p>
+          <details>
+            <summary>Ώρες και όρια αναλυτικά</summary>
+            <div id="rating-explanation"></div>
+          </details>
+          <div class="setting-group-controls">
+            <div class="setting-control">
+              <label for="min-window">Ελάχιστο παράθυρο συνθηκών <output id="min-window-value" for="min-window">2 ώρες</output></label>
+              <input id="min-window" type="range" min="1" max="6" step="1" value="2">
+              <details class="notice"><summary>Πόσες συνεχόμενες ώρες χρειάζονται</summary>
+              <div class="threshold-markers" aria-label="Συνεχόμενες κατάλληλες ώρες ανά σύσταση" aria-live="polite">
+                <span class="threshold-marker" data-rating="mixed">Μέτριες <strong id="window-hours-moderate"></strong></span>
+                <span class="threshold-marker" data-rating="good">Καλές <strong id="window-hours-good"></strong></span>
+                <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="window-hours-excellent"></strong></span>
+              </div>
+              <p class="setting-now" id="min-window-now" aria-live="polite"></p>
+              <span class="setting-help">Πόσες συνεχόμενες κατάλληλες ώρες χρειάζεστε για να αξίζει η μέρα. Τις κοντές μέρες του χειμώνα το μέγιστο μικραίνει, ώστε να χωράει στο φως της ημέρας.</span>
+              </details>
+            </div>
+          </div>
+        </section>
         <div class="chart-wrap">
           <p class="chart-title">Πρόγνωση ανά ώρα</p>
-          <svg class="weather-chart" id="weather-chart" viewBox="0 0 1000 270" role="img" aria-labelledby="chart-title chart-desc">
-            <title id="chart-title">Ωριαία θερμοκρασία και πιθανότητα βροχής</title>
+          <svg class="weather-chart" id="weather-chart" viewBox="0 0 1000 188" role="img" aria-labelledby="chart-title chart-desc">
+            <title id="chart-title">Ωριαία θερμοκρασία, ύψος υετού και πιθανότητα βροχής</title>
             <desc id="chart-desc"></desc>
           </svg>
           <div class="chart-legend" aria-hidden="true">
             <span class="legend-item"><span class="legend-swatch"></span>Θερμοκρασία</span>
             <span class="legend-item"><span class="legend-swatch feels"></span>Αισθητή</span>
-            <span class="legend-item"><span class="legend-swatch rain"></span>Πιθανότητα βροχής</span>
+            <span class="legend-item"><span class="legend-swatch rain"></span>Ωριαίος υετός στην περιοχή</span>
+            <span class="legend-item"><span class="legend-swatch rain-chance"></span>Πιθανότητα βροχής στην περιοχή</span>
             <span class="legend-item"><span class="legend-swatch window"></span>Παράθυρο αναρρίχησης</span>
-            <span class="legend-item"><span class="legend-swatch no-sun"></span>Χωρίς ήλιο</span>
+            <span class="legend-item"><span class="legend-swatch no-sun"></span>Πριν την ανατολή / μετά τη δύση</span>
           </div>
         </div>
+        <section class="detail-section" id="detail-window" aria-labelledby="detail-window-title">
+          <h3 id="detail-window-title"></h3>
+          <p class="notice" id="detail-window-comparison" hidden></p>
+          <div id="detail-window-summary" class="forecast-summary">
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="min-feels">Ανοχή στο κρύο <output id="min-feels-value" for="min-feels">Κανονική</output></label>
+                  <input id="min-feels" type="range" min="2" max="12" step="1" value="9">
+                  <details class="notice"><summary>Ελάχιστη αισθητή θερμοκρασία ανά βαθμίδα</summary>
+                  <div class="threshold-markers" aria-label="Ελάχιστη αισθητή θερμοκρασία ανά σύσταση" aria-live="polite">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες ≥ <strong id="min-feels-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές ≥ <strong id="min-feels-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές ≥ <strong id="min-feels-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="min-feels-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο κρύο δέχεστε για να σκαρφαλώσετε. Μετακινεί μαζί τα κατώτερα όρια όλων των επιπέδων· η ένδειξη «Κρύο» στις κάρτες δεν αλλάζει.</span>
+                  </details>
+                </div>
+                <div class="setting-control">
+                  <label for="max-feels">Ανοχή στη ζέστη <output id="max-feels-value" for="max-feels">Κανονική</output></label>
+                  <input id="max-feels" type="range" min="16" max="36" step="1" value="30">
+                  <details class="notice"><summary>Μέγιστη αισθητή θερμοκρασία ανά βαθμίδα</summary>
+                  <div class="threshold-markers" aria-label="Μέγιστη αισθητή θερμοκρασία ανά σύσταση" aria-live="polite">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες ≤ <strong id="max-feels-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές ≤ <strong id="max-feels-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές ≤ <strong id="max-feels-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="max-feels-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόση ζέστη δέχεστε. Μετακινεί μαζί τα ανώτερα όρια όλων των επιπέδων.</span>
+                  </details>
+                </div>
+                <p class="temperature-conflict" id="temperature-conflict" role="status" hidden></p>
+              </div>
+            </section>
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="rock-sensitivity">Ευαισθησία βράχου στη βροχή <output id="rock-sensitivity-value" for="rock-sensitivity">Κανονική</output></label>
+                  <input id="rock-sensitivity" type="range" min="25" max="175" step="5" value="100">
+                  <details class="notice"><summary>Πόση βροχή αρκεί για να βραχεί ο βράχος</summary>
+                  <div class="threshold-markers" aria-label="Βροχή μίας ημέρας που χαμηλώνει αμέσως τη σύσταση">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες ↓ Κακές <strong id="rock-limit-moderate">≥5,4 mm</strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές ↓ Μέτριες <strong id="rock-limit-good">≥2,3 mm</strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές ↓ Καλές <strong id="rock-limit-excellent">≥0,7 mm</strong></span>
+                  </div>
+                  <p class="setting-now" id="rock-sensitivity-now" aria-live="polite"></p>
+                  <span class="setting-help">Αν λίγη βροχή βρέχει τον βράχο περισσότερο από όσο προβλέπει η κάρτα, αυξήστε την ευαισθησία. <strong>Σημεία:</strong> βροχή μίας ημέρας στην περιοχή που χαμηλώνει αμέσως κάθε επίπεδο στο επιλεγμένο πεδίο.</span>
+                  </details>
+                </div>
+                <div class="setting-control">
+                  <label for="field-drying-speed">Ταχύτητα στεγνώματος πεδίου <output id="field-drying-speed-value" for="field-drying-speed">Κανονική</output></label>
+                  <input id="field-drying-speed" type="range" min="25" max="175" step="5" value="100">
+                  <details class="notice"><summary>Πόσο αργεί να στεγνώσει ο βράχος</summary>
+                  <div class="threshold-markers" aria-label="Ώρες ώσπου να επιτραπεί ξανά κάθε σύσταση μετά από 10 mm βροχής σε δύο ημέρες">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες σε <strong id="dry-limit-moderate">~25 ώρες</strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές σε <strong id="dry-limit-good">~38 ώρες</strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές σε <strong id="dry-limit-excellent">~55 ώρες</strong></span>
+                  </div>
+                  <p class="setting-now" id="field-drying-speed-now" aria-live="polite"></p>
+                  <span class="setting-help">Αν ο βράχος έχει ήδη στεγνώσει ενώ η κάρτα τον δείχνει ακόμη υγρό, αυξήστε την ταχύτητα στεγνώματος. Είναι ιδιότητα του πεδίου: αποθηκεύεται χωριστά για κάθε πεδίο και δεν αλλάζει με τα προφίλ. <strong>Σημεία:</strong> ώρες μετά από 10 mm βροχής σε δύο ημέρες, με μέσες συνθήκες (15°C, λίγος ήλιος, ελαφρύς άνεμος, υγρασία 65% τη μέρα και 85% τη νύχτα).</span>
+                  </details>
+                </div>
+              </div>
+            </section>
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="humidity-sensitivity">Ευαισθησία στην υγρασία <output id="humidity-sensitivity-value" for="humidity-sensitivity">Κανονική</output></label>
+                  <input id="humidity-sensitivity" type="range" min="0" max="200" step="10" value="100">
+                  <details class="notice"><summary>Πότε η υγρή αίσθηση περιορίζει τη σύσταση</summary>
+                  <div class="threshold-markers" aria-label="Όριο δείκτη αίσθησης υγρασίας ανά επίπεδο">
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="humidity-limit-excellent"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές <strong id="humidity-limit-good"></strong></span>
+                  </div>
+                  <p class="setting-now" id="humidity-sensitivity-now" aria-live="polite"></p>
+                  <span class="setting-help">Αν τα στεγνά πιασίματα σας δυσκολεύουν όταν έχουν υγρή αίσθηση, αυξήστε την ευαισθησία ώστε αυτό να επηρεάζει περισσότερο τη σύσταση. Ο δείκτης αίσθησης υγρασίας (0–100) εκτιμά πόσο υγρά «πιάνει» ο βράχος· κρίνεται ώρα προς ώρα, όπως ο άνεμος και η θερμοκρασία. Ώρες με υγρή αίσθηση δεν μετρούν για Εξαιρετικές, και πολύ υγρές ούτε για Καλές. Σημεία: ο δείκτης κάτω από τον οποίο μετρά μια ώρα σε κάθε επίπεδο.</span>
+                  </details>
+                </div>
+              </div>
+            </section>
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="rain-tolerance">Ανοχή στη βροχή <output id="rain-tolerance-value" for="rain-tolerance">Κανονική</output></label>
+                  <input id="rain-tolerance" type="range" min="25" max="125" step="5" value="100">
+                  <details class="notice"><summary>Όρια πιθανότητας και ποσότητας βροχής</summary>
+                  <div class="threshold-markers" aria-label="Μέγιστη πιθανότητα και ποσότητα βροχής ανά ώρα, ανά σύσταση">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες <strong id="rain-limit-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές <strong id="rain-limit-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="rain-limit-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="rain-tolerance-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο ρίσκο βροχής δέχεστε στις ώρες αναρρίχησης. <strong>Σημεία:</strong> μέγιστη πιθανότητα βροχής / μέγιστη βροχή ανά ώρα στο πεδίο.</span>
+                  </details>
+                </div>
+              </div>
+            </section>
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="wind-tolerance">Ανοχή στον άνεμο <output id="wind-tolerance-value" for="wind-tolerance">Κανονική</output></label>
+                  <input id="wind-tolerance" type="range" min="25" max="125" step="5" value="100">
+                  <details class="notice"><summary>Όρια σταθερού ανέμου</summary>
+                  <div class="threshold-markers" aria-label="Μέγιστος άνεμος στο πεδίο ανά σύσταση">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες <strong id="wind-limit-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές <strong id="wind-limit-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="wind-limit-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="wind-tolerance-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο σταθερό άνεμο δέχεστε στο πεδίο.</span>
+                  </details>
+                </div>
+                <div class="setting-control">
+                  <label for="gust-tolerance">Ανοχή στις ριπές <output id="gust-tolerance-value" for="gust-tolerance">Κανονική</output></label>
+                  <input id="gust-tolerance" type="range" min="25" max="125" step="5" value="100">
+                  <details class="notice"><summary>Όρια ριπών</summary>
+                  <div class="threshold-markers" aria-label="Μέγιστη ριπή στο πεδίο ανά σύσταση">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες <strong id="gust-limit-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές <strong id="gust-limit-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="gust-limit-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="gust-tolerance-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο δυνατές ριπές δέχεστε στο πεδίο.</span>
+                  </details>
+                </div>
+              </div>
+            </section>
+            <section class="summary-group">
+              <h4></h4>
+              <div class="summary-group-items"></div>
+              <p class="summary-help"></p>
+              <div class="setting-group-controls">
+                <div class="setting-control">
+                  <label for="sun-sensitivity">Ευαισθησία στον ήλιο <output id="sun-sensitivity-value" for="sun-sensitivity">Κανονική</output></label>
+                  <input id="sun-sensitivity" type="range" min="0" max="300" step="10" value="100">
+                  <details class="notice"><summary>Πότε ο ήλιος περιορίζει τη σύσταση</summary>
+                  <div class="threshold-markers" aria-label="Θερμοκρασία από την οποία μια ώρα με πλήρη ήλιο στην όψη είναι πολύ ζεστή">
+                    <span class="threshold-marker" data-rating="mixed">Μέτριες <strong id="sun-limit-moderate"></strong></span>
+                    <span class="threshold-marker" data-rating="good">Καλές <strong id="sun-limit-good"></strong></span>
+                    <span class="threshold-marker" data-rating="excellent">Εξαιρετικές <strong id="sun-limit-excellent"></strong></span>
+                  </div>
+                  <p class="setting-now" id="sun-sensitivity-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο σας ζεσταίνει ο ήλιος στην όψη. Κάθε ώρα με ήλιο στην όψη και ζέστη κρίνεται χωριστά· αν είναι πολύ ζεστή για ένα επίπεδο, δεν μπαίνει στο παράθυρό του. <strong>Σημεία:</strong> θερμοκρασία αέρα από την οποία μια ώρα με πλήρη ήλιο στην όψη και άπνοια είναι πολύ ζεστή· με αέρα ή λιγότερο ήλιο τα όρια ανεβαίνουν.</span>
+                  </details>
+                </div>
+                <div class="setting-control">
+                  <label for="wind-breeze-benefit">Δροσιά από ελαφρύ άνεμο <output id="wind-breeze-benefit-value" for="wind-breeze-benefit">Κανονική</output></label>
+                  <input id="wind-breeze-benefit" type="range" min="0" max="200" step="10" value="100">
+                  <details class="notice"><summary>Πόσο μειώνει ο άνεμος τη ζέστη από τον ήλιο</summary>
+                  <div class="threshold-markers" aria-label="Μείωση της ηλιακής επιβάρυνσης ανά ένταση ανέμου">
+                    <span class="threshold-marker" style="--marker-color:var(--blue-7)">5 km/h <strong id="breeze-effect-5">−15%</strong></span>
+                    <span class="threshold-marker" style="--marker-color:var(--blue-9)">10 km/h <strong id="breeze-effect-10">−53%</strong></span>
+                    <span class="threshold-marker" style="--marker-color:var(--blue-11)">15 km/h <strong id="breeze-effect-15">−86%</strong></span>
+                  </div>
+                  <p class="setting-now" id="wind-breeze-benefit-now" aria-live="polite"></p>
+                  <span class="setting-help">Πόσο σας δροσίζει ένα αεράκι όταν ο ήλιος καίει. Αλλάζει μόνο την ηλιακή επιβάρυνση, όχι τα όρια ανέμου. <strong>Σημεία:</strong> μείωση της ηλιακής επιβάρυνσης με αυτόν τον άνεμο στο πεδίο, σε σχέση με την άπνοια.</span>
+                  </details>
+                </div>
+              </div>
+            </section>
+          </div>
+          <p class="notice" id="detail-rock-feel" hidden></p>
+        </section>
 
-        <div class="metrics" id="metrics"></div>
+        <section class="detail-section" aria-labelledby="detail-day-title">
+          <h3 id="detail-day-title">Στοιχεία ημέρας</h3>
+          <div id="detail-day-summary" class="forecast-summary"></div>
+        </section>
         <p class="notice"><strong>Τι δείχνει:</strong> εκτίμηση συνθηκών από την πρόγνωση καιρού. <strong>Τι δεν δείχνει:</strong> δεν μετρά την υγρασία ή την κατάσταση του βράχου.</p>
         <p class="notice"><strong>Ήλιος:</strong> η ακτινοβολία εκτιμάται για κατακόρυφη επιφάνεια και προσαρμόζεται στον προσανατολισμό. Η σκιά από κοντινούς βράχους ή βλάστηση δεν υπολογίζεται ακόμη.</p>
         <details class="notice">
@@ -510,7 +617,7 @@
           <ul>
             <li><strong>Βρεγμένα:</strong> ο καιρός θα επέτρεπε αναρρίχηση, αλλά ο βράχος ρίχνει τη σύσταση σε Κακές. Δίπλα φαίνεται η σύσταση μόνο βάσει καιρού.</li>
             <li><strong>Υγρός βράχος:</strong> ο βράχος χαμηλώνει τη σύσταση, όχι όμως ως τις Κακές.</li>
-            <li><strong>Βράχος (στην κάρτα):</strong> η κατάσταση του βράχου στις ώρες αναρρίχησης. Αν η μέρα έχει κατάλληλο παράθυρο, δείχνει τη χειρότερη κατάσταση μέσα σε αυτό. Αν ο βράχος χαλάει τη μέρα, δείχνει την κατάστασή του τις ώρες που ο καιρός θα επέτρεπε αναρρίχηση. Αλλιώς δείχνει πόσο στεγνώνει ο βράχος στην καλύτερη στιγμή της ημέρας. Αν ο βράχος δεν είναι έτοιμος από το πρωί, γράφει και από ποια ώρα, π.χ. «Στεγνός από 12:00». Προστίθεται και η αίσθηση υγρασίας στις ίδιες ώρες, μόνο στις δύο άκρες: «ξηρή αίσθηση» σε στεγνό ή σχεδόν στεγνό βράχο (π.χ. με βοριά), «υγρή αίσθηση» (π.χ. με νοτιά), που χρωματίζει τη γραμμή όπως το «Στεγνώνει».</li>
+            <li><strong>Βράχος (στην κάρτα):</strong> η κατάσταση του βράχου στις ώρες αναρρίχησης. Αν η μέρα έχει κατάλληλο παράθυρο, δείχνει τη χειρότερη κατάσταση μέσα σε αυτό. Αν ο βράχος χαλάει τη μέρα, δείχνει την κατάστασή του τις ώρες που ο καιρός θα επέτρεπε αναρρίχηση. Αλλιώς δείχνει πόσο στεγνώνει ο βράχος στην καλύτερη στιγμή της ημέρας. Αν ο βράχος δεν είναι έτοιμος από το πρωί, γράφει και από ποια ώρα, π.χ. «Στεγνός από 12:00». Η αίσθηση υγρασίας εμφανίζεται χωριστά και αφορά τις ώρες του παραθύρου ή τις ώρες φωτός όταν δεν υπάρχει παράθυρο.</li>
           </ul>
           <h4>4. Άνεμος και βροχή στο πεδίο</h4>
           <ul>
@@ -520,24 +627,23 @@
           <h4>5. Ενδείξεις στις κάρτες</h4>
           <ul id="flag-list"></ul>
           <p>Οι ενδείξεις <span id="info-flag-names"></span> είναι μόνο ενημερωτικές· τη σύσταση την αλλάζουν τα όρια του πίνακα. Το χρώμα της κάρτας ακολουθεί τη σύσταση: πράσινο για Εξαιρετικές, γαλάζιο για Καλές, κίτρινο για Μέτριες, πορτοκαλί για Βρεγμένα και κόκκινο για Κακές. Τα Βρεγμένα σημαίνουν ότι ο βράχος δεν είναι έτοιμος, παρότι ο καιρός μπορεί να είναι κατάλληλος.</p>
-          <h4>6. Όρια του μοντέλου</h4>
+          <h4>6. Όρια της εκτίμησης του οδηγού</h4>
           <p>Οι συντελεστές είναι εκτιμήσεις και δεν έχουν ακόμη ελεγχθεί με παρατηρήσεις στα πεδία. Ο ήλιος υπολογίζεται για κατακόρυφο τοίχο με τον προσανατολισμό του πεδίου· σκιά από βουνά, βράχια ή βλάστηση δεν λαμβάνεται υπόψη, εκτός από τη σκιά του καλοκαιριού στην Παναγία μετά τις 16:00. Οι ρυθμίσεις αποθηκεύονται μόνο σε αυτή τη συσκευή.</p>
           </div>
         </details>
       </article>
       <p class="source">Μετεωρολογικά δεδομένα: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </div>
-      <details class="settings-panel field-file" id="field-file">
-        <summary>Αποθήκευση και φόρτωση ρυθμίσεων πεδίων</summary>
-        <p class="settings-intro">Κατεβάστε ή φορτώστε σε αρχείο το προφίλ, τις ανοχές, τη θέση, την όψη και την ταχύτητα στεγνώματος που έχετε ορίσει για κάθε πεδίο, για να τις κρατήσετε ή να τις μεταφέρετε σε άλλη συσκευή. Με τη <strong>φόρτωση</strong> εφαρμόζετε τις ρυθμίσεις ανά πεδίο σε αυτόν τον browser· με την <strong>επαναφορά</strong> επιστρέφετε στα δεδομένα πεδίων του οδηγού.</p>
-        <p class="field-file-status" id="field-file-status" role="status"></p>
-        <div class="field-file-actions">
-          <button type="button" id="field-file-download">Λήψη ρυθμίσεων σε αρχείο</button>
-          <label>Φόρτωση ρυθμίσεων από αρχείο…<input type="file" id="field-file-open" accept=".json,application/json"></label>
-          <button type="button" id="field-file-reset" hidden>Επαναφορά στις ρυθμίσεις του οδηγού</button>
-        </div>
-        <p class="field-file-message" id="field-file-message" role="alert"></p>
+      <div class="feedback-prompt" id="feedback-prompt" hidden>
+        <span id="feedback-question"></span>
+        <button type="button" id="feedback-button">Πείτε μας πώς ήταν</button>
+        <span class="feedback-thanks" id="feedback-thanks" role="status" hidden>Ευχαριστούμε! Η απάντησή σας καταγράφηκε.</span>
+      </div>
+      <details class="forecast-help" id="card-help">
+        <summary>Τι δείχνουν οι κάρτες</summary>
+        <p class="notice" id="forecast-note"></p>
       </details>
+
     </section>
     <!-- analytics.js: lets the reader change their choice; in the page from the start so it does not move anything when the script runs. -->
     <p class="analytics-settings"><button type="button">Cookies μέτρησης</button></p>
@@ -547,23 +653,23 @@
   <script src="../feedback.js"></script>
   <script src="../analytics.js"></script>
   <script src="forecast-data.js"></script>
-  <script src="model.js"></script>
-  <script src="cards.js?v=2026-12-19-min-temperature"></script>
-  <script src="core.js"></script>
+  <script src="model.js?v=2026-12-20-excellent-rain"></script>
+  <script src="cards.js?v=2026-12-20-guide-help"></script>
+  <script src="core.js?v=2026-12-22-forecast-retry"></script>
   <script>
     (function () {
       const {
         dayFlags, rockLine, rockStates, rockStateText, sunLimitTemperature
       } = window.ClimbModel;
       const {
-        attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayWeatherCode, hoursText, number,
+        fieldEstimateHelp, attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayWeatherCode, hoursText, number,
         shortNumber, todayDateString, weatherInfo
       } = window.ClimbCards;
       const {
         activateFieldPreferences, clearFieldSettings, clearLocalFieldConditions, clearOneFieldSettings, createConditionsModel, defaultRecommendationSettings,
         fieldAsSet, fieldConditionsText, fieldDryingSpeed, getForecast, isLocated: siteIsLocated, matchingProfile,
         initializeFieldPreferences, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings,
-        recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings,
+        recommendationDefaults, recommendationSliderBounds, saveLocalFieldConditions, saveRecommendationSettings: storeRecommendationSettings,
         setFieldSettings, timezone, withFilePreferences, withProfile, writeActiveFieldPreferences, writeFieldSettings
       } = window.ClimbConditions;
       let sites = [];
@@ -577,6 +683,7 @@
       let forecastFetchedAt = null;
       let selectedDate;
       let refreshRecommendationControls = () => {};
+      let settingsChange = null;
 
       // Feedback on today's forecast, with a Tally form opened by feedback.js.
       // The forecast travels in the form's hidden fields, named as in
@@ -585,9 +692,11 @@
       let detailsExpanded = false;
       let loadToken = 0;
 
-      const saveRecommendationSettings = () => {
+      const saveRecommendationSettings = ({ keepUndo = false } = {}) => {
+        if (!keepUndo) clearSettingsChange();
         writeActiveFieldPreferences(recommendationSettings, activeSite?.id, activeProfile);
         storeRecommendationSettings(recommendationSettings, activeProfile);
+        updateFieldFileStatus();
         const message = $('settings-copy-message');
         if (message) message.textContent = '';
       };
@@ -626,7 +735,6 @@
         const targets = sites.filter(site => site.area === activeSite.area && site.id !== activeSite.id);
         const container = $('settings-copy-targets');
         const empty = $('settings-copy-empty');
-        const button = $('settings-copy-apply');
         $('settings-copy-source').textContent = `${activeSite.name} · ${activeSite.area}`;
         container.replaceChildren();
         $('settings-copy-message').textContent = '';
@@ -644,7 +752,7 @@
           label.append(checkbox, name);
           container.append(label);
         });
-        button.disabled = targets.length === 0;
+        updateSettingsCopyButton();
       }
 
       function applySettingsToSelectedFields() {
@@ -665,7 +773,6 @@
         const longitude = activeSite.longitude.toFixed(6);
         $('area-title').textContent = activeSite.area;
         $('field-title').textContent = `${activeSite.name} · πρόγνωση για σήμερα και τις επόμενες έξι ημέρες`;
-        $('recommendation-settings').querySelector('summary').textContent = `Προσαρμογή ημερήσιας σύστασης · ${activeSite.name}`;
         $('location-coordinates-text').textContent = `${latitude}, ${longitude}`;
         $('location-own').hidden = !hasOwnLocation(activeSite) && isLocated(activeSite);
         $('location-own').textContent = isLocated(activeSite) ? 'δική σας θέση' : 'χωρίς θέση · κατά προσέγγιση';
@@ -679,12 +786,13 @@
         const windNote = localWind > 1 ? 'Στο πεδίο ο άνεμος εκτιμάται ισχυρότερος από την πρόγνωση.' : localWind < 1 ? 'Στο πεδίο ο άνεμος εκτιμάται ασθενέστερος από την πρόγνωση.' : 'Δεν εφαρμόζεται πρόσθετη τοπική μεταβολή στην ένταση του ανέμου.';
         const rainNote = activeSite.rainExposure < 1 ? 'Το πεδίο προστατεύεται εν μέρει από τη βροχή.' : 'Δεν έχει οριστεί πρόσθετη προστασία από τη βροχή.';
         const scaleNote = activeSite.windScale !== 1 ? 'Οι τοπικές μεταβολές ανέμου είναι προσωρινές εκτιμήσεις.' : '';
-        $('forecast-note').innerHTML = `<strong>Πυξίδα:</strong> ο χρωματιστός τομέας στον εσωτερικό κύκλο δείχνει την όψη ${compassDirection(activeSite.aspect)} και το εύρος έκθεσης ${shortNumber(activeSite.exposureHalfAngle * 2)}°· οι υπόλοιπες διευθύνσεις είναι προστατευμένες. Το τόξο στον εξωτερικό κύκλο δείχνει από πού φυσά ο άνεμος στο πεδίο· αν είναι στην ίδια μεριά με τον τομέα, φυσά προς την όψη.<br><strong>Άνεμος:</strong> η εκτίμηση στο πεδίο προσαρμόζεται στη διεύθυνση και στην τοπική έκθεση. Το χρώμα του τόξου δείχνει την ένταση:<span class="wind-key wind-calm"></span>ασθενής ≤10<span class="wind-key wind-moderate"></span>μέτριος &gt;10–20<span class="wind-key wind-strong"></span>δυνατός &gt;20–30<span class="wind-key wind-very-strong"></span>πολύ δυνατός &gt;30 km/h. ${windNote} ${scaleNote}<br><strong>Βροχή:</strong> ${rainNote}<br><strong>Στέγνωμα βράχου:</strong> εκτιμάται από τον υετό των προηγούμενων ημερών, την ακτινοβολία στην όψη, την υγρασία του αέρα και τον άνεμο, μαζί με τη δρόσο των υγρών νυχτών. Είναι μοντέλο, όχι μέτρηση της υγρασίας του βράχου.`;
+        $('forecast-note').innerHTML = `<strong>Πυξίδα:</strong> ο χρωματιστός τομέας στον εσωτερικό κύκλο δείχνει την όψη ${compassDirection(activeSite.aspect)} και το εύρος έκθεσης ${shortNumber(activeSite.exposureHalfAngle * 2)}°· οι υπόλοιπες διευθύνσεις είναι προστατευμένες. Το τόξο στον εξωτερικό κύκλο δείχνει από πού φυσά ο άνεμος στο πεδίο· αν είναι στην ίδια μεριά με τον τομέα, φυσά προς την όψη.<br><strong>Άνεμος:</strong> η εκτίμηση στο πεδίο προσαρμόζεται στη διεύθυνση και στην τοπική έκθεση. Το χρώμα του τόξου δείχνει την ένταση:<span class="wind-key wind-calm"></span>ασθενής ≤10<span class="wind-key wind-moderate"></span>μέτριος &gt;10–20<span class="wind-key wind-strong"></span>δυνατός &gt;20–30<span class="wind-key wind-very-strong"></span>πολύ δυνατός &gt;30 km/h. ${windNote} ${scaleNote}<br><strong>Βροχή:</strong> ${rainNote}<br><strong>Στέγνωμα βράχου:</strong> εκτιμάται από τον υετό των προηγούμενων ημερών, την ακτινοβολία στην όψη, την υγρασία του αέρα και τον άνεμο, μαζί με τη δρόσο των υγρών νυχτών. Η ένδειξη είναι εκτίμηση του οδηγού.`;
       }
 
       function selectSite(site) {
         saveRecommendationSettings();
         activeSite = site;
+        $('field-reset-panel').open = false;
         activeProfile = activateFieldPreferences(recommendationSettings, activeSite);
         renderSettingsCopyTargets();
         refreshRecommendationControls();
@@ -748,9 +856,36 @@
           button.setAttribute('aria-controls', 'day-details');
           button.setAttribute('aria-label', card.ariaLabel);
           button.innerHTML = card.html;
-          button.addEventListener('click', () => toggleDay(date));
+          button.querySelector('.day-card-chevron').textContent = detailsExpanded && date === selectedDate ? '↑' : '↓';
+          button.addEventListener('click', event => toggleDay(date, { keyboard: event.detail === 0 }));
           strip.append(button);
           if (date === focusedDate) button.focus({ preventScroll: true });
+        });
+      }
+
+      function initializeDayNavigation() {
+        const strip = $('forecast-strip');
+        strip.addEventListener('focusin', event => {
+          const card = event.target;
+          if (!card.matches('.day-card:focus-visible')) return;
+          const bounds = card.getBoundingClientRect();
+          const frame = strip.getBoundingClientRect();
+          if (bounds.left < frame.left || bounds.right > frame.right) {
+            strip.scrollBy({ left: bounds.left - frame.left - 2, behavior: 'instant' });
+          }
+        });
+        strip.addEventListener('keydown', event => {
+          const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+          if (!step || !event.target.matches('.day-card') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+          event.preventDefault();
+          const target = step < 0 ? event.target.previousElementSibling : event.target.nextElementSibling;
+          target?.focus({ preventScroll: true });
+        });
+        $('day-details').addEventListener('keydown', event => {
+          if (event.key !== 'Escape' || event.defaultPrevented) return;
+          event.preventDefault();
+          toggleDay(selectedDate);
+          strip.querySelector(`.day-card[data-date="${selectedDate}"]`)?.focus();
         });
       }
 
@@ -760,7 +895,6 @@
         sunSensitivity: { scale: feminineScale, zero: 'Καθόλου' },
         minFeelsOK: { scale: feminineScale },
         maxFeelsOK: { scale: feminineScale },
-        minWindowHours: { scale: ['Πολύ μικρό', 'Μικρό', 'Κανονικό', 'Μεγάλο', 'Πολύ μεγάλο'] },
         rainTolerance: { scale: feminineScale },
         rockSensitivity: { scale: feminineScale },
         fieldDryingSpeed: { scale: ['Πολύ αργή', 'Αργή', 'Κανονική', 'Γρήγορη', 'Πολύ γρήγορη'] },
@@ -782,6 +916,13 @@
         if (value === defaultValue) return scale[2];
         if (value < defaultValue) return (defaultValue - value) / (defaultValue - min) > 0.5 ? scale[0] : scale[1];
         return (value - defaultValue) / (max - defaultValue) > 0.5 ? scale[4] : scale[3];
+      }
+
+      function updateSliderLabel(input, key, defaultValue) {
+        const label = key === 'minWindowHours' ? hoursText(Number(input.value))
+          : sliderLabel(key, Number(input.value), defaultValue, Number(input.min), Number(input.max));
+        $(`${input.id}-value`).value = label;
+        input.setAttribute('aria-valuetext', label);
       }
 
       // The limits table in "Πώς υπολογίζονται", built from the same limits as
@@ -813,8 +954,12 @@
         }));
       }
 
-      function updateSliderThresholdMarkers() {
-        const model = currentModel();
+      function updateSliderThresholdMarkers(settings = recommendationSettings, previewControl = null) {
+        const model = previewControl ? createConditionsModel(forecast, activeSite, settings) : currentModel();
+        const setText = (id, value) => {
+          const node = $(id);
+          if ((!previewControl || previewControl.contains(node)) && node.textContent !== value) node.textContent = value;
+        };
         // Every number below comes from model.effectiveLimits(selectedDate || todayDateString()) or from the model's
         // own functions, never from a copy of a limit.
         const limits = model.effectiveLimits(selectedDate || todayDateString());
@@ -833,32 +978,43 @@
         };
         Object.entries(levelIds).forEach(([level, id]) => {
           const l = limits[level];
-          $(`min-feels-${id}`).textContent = text.feelsMin(l);
-          $(`max-feels-${id}`).textContent = text.feelsMax(l);
-          $(`window-hours-${id}`).textContent = hoursText(l.minHours);
-          $(`sun-limit-${id}`).textContent = text.sun(l);
-          $(`rain-limit-${id}`).textContent = `${text.chance(l)} / ${text.rain(l)}`;
-          $(`wind-limit-${id}`).textContent = text.wind(l);
-          $(`gust-limit-${id}`).textContent = text.gust(l);
+          setText(`min-feels-${id}`, text.feelsMin(l));
+          setText(`max-feels-${id}`, text.feelsMax(l));
+          setText(`window-hours-${id}`, hoursText(l.minHours));
+          setText(`sun-limit-${id}`, text.sun(l));
+          setText(`rain-limit-${id}`, `${text.chance(l)} / ${text.rain(l)}`);
+          setText(`wind-limit-${id}`, text.wind(l));
+          setText(`gust-limit-${id}`, text.gust(l));
         });
-        renderLimitsTable(limits, text);
+        if (!previewControl) {
+          renderLimitsTable(limits, text);
+          const warning = $('temperature-conflict');
+          const ratingNames = { 3: 'Εξαιρετικές', 2: 'Καλές', 1: 'Μέτριες' };
+          const conflicts = [3, 2, 1].filter(level => limits[level].minFeels > limits[level].maxFeels);
+          const details = conflicts.map(level => `«${ratingNames[level]}» (≥${text.feelsMin(limits[level])} και ≤${text.feelsMax(limits[level])})`).join(', ');
+          const message = conflicts.length
+            ? `Ασύμβατα όρια αισθητής θερμοκρασίας αποκλείουν τις βαθμίδες ${details}. Μειώστε το κατώτατο όριο ή αυξήστε το ανώτατο.`
+            : '';
+          warning.hidden = !message;
+          if (warning.textContent !== message) warning.textContent = message;
+        }
 
         // Both rock markers come from the same model as the rating (rockReference).
         const rock = model.rockReference();
         ['rock-limit-excellent', 'rock-limit-good', 'rock-limit-moderate'].forEach((id, index) => {
           const mm = rock.rainMm[index];
-          $(id).textContent = Number.isFinite(mm) ? `≥${shortNumber(mm)} mm` : '—';
+          setText(id, Number.isFinite(mm) ? `≥${shortNumber(mm)} mm` : '—');
         });
         ['dry-limit-excellent', 'dry-limit-good', 'dry-limit-moderate'].forEach((id, index) => {
           const hours = rock.dryingHours[index];
-          $(id).textContent = hours > 0 ? `~${Math.round(hours)} ώρες` : 'αμέσως';
+          setText(id, hours > 0 ? `~${Math.round(hours)} ώρες` : 'αμέσως');
         });
 
-        $('humidity-limit-excellent').textContent = text.humidity(limits[3]);
-        $('humidity-limit-good').textContent = text.humidity(limits[2]);
+        setText('humidity-limit-excellent', text.humidity(limits[3]));
+        setText('humidity-limit-good', text.humidity(limits[2]));
         [5, 10, 15].forEach(speed => {
           const reduction = Math.round((1 - model.sunLoadWindFactor(speed)) * 100);
-          $(`breeze-effect-${speed}`).textContent = reduction > 0 ? `−${reduction}%` : '0%';
+          setText(`breeze-effect-${speed}`, reduction > 0 ? `−${reduction}%` : '0%');
         });
 
 
@@ -879,20 +1035,20 @@
           'min-window': `η μέρα χρειάζεται τουλάχιστον ${hoursText(limits[1].minHours)} στη σειρά για Μέτριες`
             + (limits[2].minHours === limits[1].minHours ? ' ή Καλές' : `, ${hoursText(limits[2].minHours)} για Καλές`)
             + ` και ${hoursText(limits[3].minHours)} για Εξαιρετικές.`
-            + (minWindow < recommendationSettings.minWindowHours ? ` Η επιλεγμένη μέρα είναι κοντή, οπότε ισχύουν ${hoursText(minWindow)} αντί για ${hoursText(recommendationSettings.minWindowHours)}.` : ''),
+            + (minWindow < settings.minWindowHours ? ` Η επιλεγμένη μέρα είναι κοντή, οπότε ισχύουν ${hoursText(minWindow)} αντί για ${hoursText(settings.minWindowHours)}.` : ''),
           'rain-tolerance': `Εξαιρετικές θέλουν ώρες ${limits[3].maxRain > 0 ? '' : 'χωρίς βροχή και '}με πιθανότητα βροχής ${chanceWords(limits[3])}, Καλές ${chanceWords(limits[2])} και Μέτριες ${chanceWords(limits[1])}. Ώρες με πιθανότητα ${shortNumber(limits[1].maxRainChance)}% ή μεγαλύτερη θεωρούνται ακατάλληλες για αναρρίχηση.`,
           'rock-sensitivity': `στο πεδίο «${activeSite.name}», ${rockMm[0]} mm βροχής μίας ημέρας στην περιοχή ${rockMm[0] === '1' ? 'αρκεί' : 'αρκούν'} για να χαθούν οι Εξαιρετικές και ${rockMm[2]} mm για να θεωρηθεί ο βράχος υγρός.`,
           'field-drying-speed': `μετά από 10 mm βροχής σε δύο ημέρες, το πεδίο «${activeSite.name}» ξαναδίνει Μέτριες ${dryText(dryHours[2])} και Εξαιρετικές ${dryText(dryHours[0])}.`,
           'humidity-sensitivity': limits[3].maxHoldHumidity <= 100
             ? `Εξαιρετικές θέλουν δείκτη αίσθησης υγρασίας κάτω από ${Math.ceil(limits[3].maxHoldHumidity)}`
               + (limits[2].maxHoldHumidity <= 100 ? ` και Καλές κάτω από ${Math.ceil(limits[2].maxHoldHumidity)}. Πιο υγρές ώρες δεν μετρούν για αυτά τα επίπεδα· οι Μέτριες δεν έχουν όριο.` : '· οι Καλές και οι Μέτριες δεν έχουν όριο.')
-            : 'η αίσθηση υγρασίας δεν επηρεάζει τη σύσταση· φαίνεται μόνο στη γραμμή «Βράχος».',
+            : 'η αίσθηση υγρασίας εμφανίζεται χωριστά και δεν περιορίζει τη σύσταση.',
           'wind-tolerance': `Εξαιρετικές θέλουν άνεμο στο πεδίο έως ${shortNumber(limits[3].maxWind, 0)} km/h, Καλές έως ${shortNumber(limits[2].maxWind, 0)} και Μέτριες έως ${shortNumber(limits[1].maxWind, 0)} km/h. Ώρες με περισσότερο άνεμο θεωρούνται ακατάλληλες για αναρρίχηση.`,
           'gust-tolerance': `Εξαιρετικές θέλουν ριπές στο πεδίο έως ${shortNumber(limits[3].maxGust, 0)} km/h, Καλές έως ${shortNumber(limits[2].maxGust, 0)} και Μέτριες έως ${shortNumber(limits[1].maxGust, 0)} km/h. Ώρες με δυνατότερες ριπές θεωρούνται ακατάλληλες για αναρρίχηση.`,
           'wind-breeze-benefit': `με αεράκι 10 km/h στο πεδίο, η ηλιακή επιβάρυνση είναι ${breeze10}% μικρότερη από ό,τι σε άπνοια.`
-            + (recommendationSettings.windBreezeBenefit === 0 ? ' Η επιπλέον δροσιά είναι κλειστή· μένει μόνο η βασική ψύξη του βράχου από τον άνεμο.' : '')
+            + (settings.windBreezeBenefit === 0 ? ' Η επιπλέον δροσιά είναι κλειστή· μένει μόνο η βασική ψύξη του βράχου από τον άνεμο.' : '')
         };
-        Object.entries(now).forEach(([id, text]) => { $(`${id}-now`).textContent = text; });
+        Object.entries(now).forEach(([id, text]) => setText(`${id}-now`, text));
       }
 
       function initializeRecommendationControls() {
@@ -913,30 +1069,31 @@
         const toSlider = (input, value, invert) => invert ? Number(input.min) + Number(input.max) - value : value;
         const renderValue = (key, inputId, { invert = false } = {}) => {
           const input = $(inputId);
-          const output = $(`${inputId}-value`);
           const min = Number(input.min);
           const max = Number(input.max);
           if (key !== 'minWindowHours') recommendationSettings[key] = Math.max(min, Math.min(max, recommendationSettings[key]));
           const shownValue = key === 'minWindowHours' ? currentModel().minWindowHoursFor(selectedDate || todayDateString()) : recommendationSettings[key];
           const sliderValue = toSlider(input, shownValue, invert);
           input.value = String(sliderValue);
-          const outputText = sliderLabel(key, sliderValue, toSlider(input, recommendationDefaults[key], invert), min, max);
-          output.value = outputText;
-          output.textContent = outputText;
-          input.setAttribute('aria-valuetext', outputText);
+          updateSliderLabel(input, key, toSlider(input, recommendationDefaults[key], invert));
           updateSliderThresholdMarkers();
         };
         controls.forEach(([key, inputId, options]) => {
           const input = $(inputId);
+          Object.assign(input, recommendationSliderBounds?.[key]);
           renderValue(key, inputId, options);
-          input.addEventListener('input', () => {
+          const preview = () => {
+            updateSliderLabel(input, key, toSlider(input, recommendationDefaults[key], options?.invert));
+            const value = toSlider(input, Number(input.value), options?.invert);
+            const settings = { ...recommendationSettings, [key]: value, preferencesBySite: { ...recommendationSettings.preferencesBySite } };
+            writeActiveFieldPreferences(settings, activeSite.id, activeProfile);
+            updateSliderThresholdMarkers(settings, input.closest('.setting-control'));
+          };
+          bindRecommendationSlider(input, preview, () => {
             recommendationSettings[key] = toSlider(input, Number(input.value), options?.invert);
             activeProfile = 'custom';
-            writeActiveFieldPreferences(recommendationSettings, activeSite.id, activeProfile);
             renderValue(key, inputId, options);
             updateProfileButtons();
-            saveRecommendationSettings();
-            renderForecastView();
           });
         });
         refreshRecommendationControls = () => {
@@ -945,45 +1102,45 @@
           updateProfileButtons();
         };
         const dryingInput = $('field-drying-speed');
-        dryingInput.addEventListener('input', () => {
-          setFieldSettings(recommendationSettings, activeSite, { dryingSpeed: Number(dryingInput.value) });
-          renderFieldDryingControl();
-          saveRecommendationSettings();
-          renderForecastView();
-        });
-        const applyProfile = (profileName, { resetFieldSettings = false } = {}) => {
-          recommendationSettings = withProfile(recommendationSettings, profileName);
-          if (resetFieldSettings) {
-            clearOneFieldSettings(recommendationSettings, activeSite);
-            const requestChanged = activeSite.aspect !== activeSite.defaultAspect
-              || activeSite.latitude !== activeSite.defaultLatitude || activeSite.longitude !== activeSite.defaultLongitude;
-            applyFieldOverrides();
-            updateSiteHeader();
-            locationMap.proposed = null;
-            renderLocationPanel();
-            if (requestChanged) loadForecast();
-          }
-          activeProfile = profileName;
-          writeActiveFieldPreferences(recommendationSettings, activeSite.id, activeProfile);
-          controls.forEach(([key, inputId, options]) => renderValue(key, inputId, options));
-          renderFieldDryingControl();
-          updateProfileButtons();
-          saveRecommendationSettings();
-          renderForecastView();
+        Object.assign(dryingInput, recommendationSliderBounds?.fieldDryingSpeed);
+        const setDryingSpeed = settings => setFieldSettings(settings, activeSite, { dryingSpeed: Number(dryingInput.value) });
+        const previewDryingSpeed = () => {
+          updateSliderLabel(dryingInput, 'fieldDryingSpeed', 100);
+          const settings = { ...recommendationSettings, fieldDryingSpeedBySite: { ...recommendationSettings.fieldDryingSpeedBySite } };
+          setDryingSpeed(settings);
+          updateSliderThresholdMarkers(settings, dryingInput.closest('.setting-control'));
         };
+        bindRecommendationSlider(dryingInput, previewDryingSpeed, () => {
+          setDryingSpeed(recommendationSettings);
+          renderFieldDryingControl();
+        });
+        $('undo-slider-change').addEventListener('click', undoSettingsChange);
+        $('show-slider-impact').addEventListener('click', openSliderImpact);
+        $('undo-field-reset').addEventListener('click', undoSettingsChange);
         document.querySelectorAll('[data-profile]').forEach(button => {
-          button.addEventListener('click', () => applyProfile(button.dataset.profile));
+          button.addEventListener('click', () => {
+            activeProfile = button.dataset.profile;
+            recommendationSettings = withProfile(recommendationSettings, activeProfile);
+            saveRecommendationSettings();
+            refreshRecommendationControls();
+            renderForecastView();
+          });
         });
         $('settings-copy-apply').addEventListener('click', applySettingsToSelectedFields);
         updateProfileButtons();
-        $('reset-recommendation-settings').addEventListener('click', () => {
-          applyProfile('balanced', { resetFieldSettings: true });
-        });
-        $('save-field-settings').addEventListener('click', saveFieldSettingsFile);
-        $('load-field-settings').addEventListener('change', async event => {
-          const file = event.target.files[0];
-          event.target.value = '';
-          if (file) loadFieldSettingsFile(await file.text(), file.name);
+        const closeResetPanel = () => {
+          $('field-reset-panel').open = false;
+          $('reset-recommendation-settings').focus({ preventScroll: true });
+        };
+        $('cancel-field-reset').addEventListener('click', closeResetPanel);
+        $('confirm-field-reset').addEventListener('click', () => {
+          rememberSettingsChange();
+          activeProfile = 'balanced';
+          recommendationSettings = withProfile(recommendationSettings, activeProfile);
+          clearOneFieldSettings(recommendationSettings, activeSite);
+          closeResetPanel();
+          $('undo-field-reset-row').hidden = false;
+          refreshAfterFieldReset();
         });
         renderFieldDryingControl();
       }
@@ -1171,7 +1328,9 @@
 
       function closeLocationPanel() {
         $('location-panel').hidden = true;
-        $('location-coordinates').setAttribute('aria-expanded', 'false');
+        const toggle = $('location-coordinates');
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
       }
 
       function setSiteLocation(location) {
@@ -1189,6 +1348,18 @@
       function initializeLocationPanel() {
         $('location-coordinates').addEventListener('click', () => ($('location-panel').hidden ? openLocationPanel() : closeLocationPanel()));
         $('location-close').addEventListener('click', closeLocationPanel);
+        const closeOnEscape = event => {
+          if (event.key !== 'Escape' || event.defaultPrevented || $('location-panel').hidden) return;
+          event.preventDefault();
+          closeLocationPanel();
+        };
+        $('location-panel').addEventListener('keydown', closeOnEscape);
+        $('location-coordinates').addEventListener('keydown', closeOnEscape);
+        $('location-input').addEventListener('input', event => {
+          const location = parseLocation(event.target.value);
+          $('location-save').disabled = !location
+            || (location.latitude === activeSite.latitude && location.longitude === activeSite.longitude);
+        });
         $('location-input').addEventListener('change', () => {
           const location = parseLocation($('location-input').value);
           if (!location) return setLocationMessage('Γράψτε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
@@ -1200,59 +1371,24 @@
           if (!location) return setLocationMessage('Γράψτε πλάτος και μήκος σε δεκαδικές μοίρες, π.χ. 38.162313, 21.388792.', true);
           setSiteLocation(location);
           setLocationMessage(`Η θέση του πεδίου «${activeSite.name}» αποθηκεύτηκε.`);
+          $('location-message').focus({ preventScroll: true });
         });
         $('location-reset').addEventListener('click', () => {
           setSiteLocation({ latitude: activeSite.defaultLatitude, longitude: activeSite.defaultLongitude,
             aspect: activeSite.defaultAspect, exposureHalfAngle: activeSite.defaultExposureHalfAngle });
           setLocationMessage('Το πεδίο επέστρεψε στη θέση και την όψη του οδηγού.');
+          $('location-message').focus({ preventScroll: true });
         });
       }
 
-      // Settings file: everything set for the active field, kept as a file the
-      // user can store and load again (or send to the guide's maintainers).
-      //   field: the field as an entry of field-conditions.json, with the
-      //          orientation from the map and the drying speed folded into
-      //          dryingScale, so it can replace the field's line in that file;
-      //   settings: the profile, every personal slider and the field's drying
-      //          speed (%), as on the page.
+      // Older single-field exports are still accepted by the shared file picker.
       const fieldSettingsKind = 'patras-climbing-field-settings';
-      function fieldSettingsMessage(text, isError = false) {
-        $('field-settings-message').textContent = text;
-        $('field-settings-message').classList.toggle('error', isError);
-      }
-
-      function saveFieldSettingsFile() {
-        const { defaultAspect, defaultExposureHalfAngle, defaultLatitude, defaultLongitude, ...merged } = activeSite;
-        const { id, area, name, latitude, longitude, aspect, exposureHalfAngle } = merged;
-        const field = { id, area, name, latitude, longitude, aspect, exposureHalfAngle, ...merged };
-        writeFieldSettings(field, activeSite, recommendationSettings);
-        const dryingSpeed = fieldDryingSpeed(activeSite, recommendationSettings);
-        const settings = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, recommendationSettings[key]]));
-        const content = {
-          kind: fieldSettingsKind,
-          version: 1,
-          savedAt: new Date().toISOString(),
-          field,
-          settings: { profile: activeProfile, ...settings, fieldDryingSpeed: dryingSpeed }
-        };
-        const link = document.createElement('a');
-        link.href = URL.createObjectURL(new Blob([`${JSON.stringify(content, null, 2)}\n`], { type: 'application/json' }));
-        link.download = `ρυθμίσεις-${activeSite.id}.json`;
-        link.click();
-        setTimeout(() => URL.revokeObjectURL(link.href), 1000);
-        fieldSettingsMessage(`Οι ρυθμίσεις για «${activeSite.name}» αποθηκεύτηκαν στο ${link.download}.`);
-      }
-
-      // Applies a settings file to its field (switching to it) and reloads, so
-      // every part of the page starts from the loaded values.
-      function loadFieldSettingsFile(text, fileName) {
-        let content;
-        try { content = JSON.parse(text); } catch (_) { content = null; }
-        if (content?.kind !== fieldSettingsKind || !content.field || !content.settings) {
-          return fieldSettingsMessage(`Το «${fileName}» δεν είναι αρχείο ρυθμίσεων πεδίου αυτής της σελίδας.`, true);
+      function loadLegacyFieldSettingsFile(content, fileName, say) {
+        if (!content.field || !content.settings) {
+          return say(`Το «${fileName}» δεν περιέχει τις ρυθμίσεις του πεδίου.`, true);
         }
         const site = sites.find(item => item.id === content.field.id);
-        if (!site) return fieldSettingsMessage(`Το πεδίο «${content.field.name || content.field.id}» του αρχείου δεν υπάρχει στη λίστα πεδίων.`, true);
+        if (!site) return say(`Το πεδίο «${content.field.name || content.field.id}» του αρχείου δεν υπάρχει στη λίστα πεδίων.`, true);
         activeProfile = activateFieldPreferences(recommendationSettings, site);
         const { aspect, exposureHalfAngle, latitude, longitude } = content.field;
         setFieldSettings(recommendationSettings, site, {
@@ -1304,22 +1440,22 @@
       // keeps its own), so it is redrawn whenever the field changes.
       function renderFieldDryingControl() {
         const input = $('field-drying-speed');
-        const output = $('field-drying-speed-value');
         const min = Number(input.min);
         const max = Number(input.max);
         const value = Math.max(min, Math.min(max, fieldDryingSpeed(activeSite, recommendationSettings)));
         input.value = String(value);
-        const outputText = sliderLabel('fieldDryingSpeed', value, 100, min, max);
-        output.value = outputText;
-        output.textContent = outputText;
-        input.setAttribute('aria-valuetext', outputText);
+        updateSliderLabel(input, 'fieldDryingSpeed', 100);
         updateSliderThresholdMarkers();
       }
 
       function updateProfileButtons() {
+        let label = 'Προσαρμοσμένο';
         document.querySelectorAll('[data-profile]').forEach(button => {
-          button.setAttribute('aria-pressed', String(button.dataset.profile === activeProfile));
+          const selected = button.dataset.profile === activeProfile;
+          button.setAttribute('aria-pressed', String(selected));
+          if (selected) label = button.textContent;
         });
+        $('current-profile-label').textContent = label;
       }
 
       function updateMinWindowSliderLimit(date = selectedDate || todayDateString()) {
@@ -1329,26 +1465,25 @@
         input.max = String(model.maxWindowHoursForDate(date));
         const shownValue = Math.min(recommendationSettings.minWindowHours, Number(input.max));
         input.value = String(shownValue);
-        const output = $('min-window-value');
-        const outputText = sliderLabel('minWindowHours', shownValue, recommendationDefaults.minWindowHours, Number(input.min), 6);
-        output.value = outputText;
-        output.textContent = outputText;
-        input.setAttribute('aria-valuetext', outputText);
+        updateSliderLabel(input, 'minWindowHours', recommendationDefaults.minWindowHours);
         updateSliderThresholdMarkers();
       }
 
 
       function drawChart(indexes, date, climbWindow) {
         const svg = $('weather-chart');
+        const width = svg.clientWidth;
+        if (!width || !indexes.length) return;
+        svg.setAttribute('viewBox', `0 0 ${width} 188`);
         const old = svg.querySelectorAll('.chart-generated');
         old.forEach(node => node.remove());
-        const left = 52, right = 990, top = 14, tempBottom = 186, rainTop = 207, rainBottom = 245;
+        const left = 40, right = width - 49, top = 10, tempBottom = 103, rainTop = 118, rainBottom = 165;
         const hourly = forecast.hourly;
         const values = indexes.flatMap(i => [hourly.temperature_2m[i], hourly.apparent_temperature[i]]).filter(Number.isFinite);
-        let min = Math.floor((Math.min(...values) - 2) / 5) * 5;
-        let max = Math.ceil((Math.max(...values) + 2) / 5) * 5;
-        if (max === min) max = min + 5;
-        const x = (n) => left + (indexes.length < 2 ? 0 : n * (right - left) / (indexes.length - 1));
+        const min = values.length ? Math.floor((Math.min(...values) - 2) / 5) * 5 : 0;
+        const max = values.length ? Math.ceil((Math.max(...values) + 2) / 5) * 5 : 5;
+        const hourWidth = (right - left) / indexes.length;
+        const x = n => left + (n + 0.5) * hourWidth;
         const y = (value) => tempBottom - (value - min) * (tempBottom - top) / (max - min);
         const add = (name, attrs, parent = svg) => {
           const node = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -1361,7 +1496,7 @@
         const dayIndex = forecast.daily.time.indexOf(date);
         const sunrise = forecast.daily.sunrise[dayIndex].slice(11, 16).split(':').map(Number);
         const sunset = forecast.daily.sunset[dayIndex].slice(11, 16).split(':').map(Number);
-        const hourX = (clock) => left + (clock / 23) * (right - left);
+        const hourX = clock => left + (clock / 24) * (right - left);
         const sunriseX = hourX(sunrise[0] + sunrise[1] / 60);
         const sunsetX = hourX(sunset[0] + sunset[1] / 60);
         add('rect', { x: left, y: top, width: sunriseX - left, height: rainBottom - top, class: 'no-sun' });
@@ -1385,52 +1520,374 @@
           const label = add('text', { x: left - 9, y: y(value) + 4, 'text-anchor': 'end', class: 'chart-axis' });
           label.textContent = `${value}°`;
         }
-        const daylightPositions = indexes.map((hourIndex, position) => ({ hourIndex, position }))
-          .filter(({ hourIndex }) => {
-            const time = hourly.time[hourIndex].slice(11, 16);
-            return time >= sunriseTime && time < sunsetTime;
-          });
-        const noonPosition = indexes.findIndex(hourIndex => hourly.time[hourIndex].slice(11, 16) === '12:00');
-        const labelPositions = [...new Set([
-          daylightPositions[0]?.position,
-          noonPosition >= 0 && noonPosition < indexes.length && daylightPositions.some(item => item.position === noonPosition) ? noonPosition : undefined,
-          daylightPositions[daylightPositions.length - 1]?.position
-        ].filter(position => Number.isInteger(position)))].sort((a, b) => a - b);
-        labelPositions.forEach(position => {
-          const label = add('text', { x: x(position), y: 198, 'text-anchor': 'middle', class: 'chart-axis' });
-          label.textContent = hourly.time[indexes[position]].slice(11, 16);
+        const amounts = indexes.map(i => Math.max(0, hourly.precipitation[i] || 0));
+        const peakAmount = Math.max(...amounts);
+        const rainStep = peakAmount <= 2 ? 0.5 : peakAmount <= 5 ? 1 : 5;
+        const rainMax = Math.max(rainStep, Math.ceil(peakAmount / rainStep) * rainStep);
+        const rainHeight = rainBottom - rainTop;
+        const barWidth = hourWidth * 0.76;
+        add('line', { x1: right, x2: right, y1: rainTop, y2: rainBottom, class: 'chart-grid' });
+        for (const fraction of [0, 0.5, 1]) {
+          const tickY = rainBottom - fraction * rainHeight;
+          add('line', { x1: left, x2: right + 4, y1: tickY, y2: tickY, class: 'chart-grid' });
+          add('text', { x: right + 7, y: tickY + 4, class: 'chart-axis rain-amount-axis' }).textContent =
+            shortNumber(rainMax * fraction, 2) + (fraction === 1 ? ' mm' : '');
+          if (fraction !== 0.5) {
+            add('text', { x: left - 5, y: tickY + 4, 'text-anchor': 'end', class: 'chart-axis rain-chance-axis' }).textContent = `${fraction * 100}%`;
+          }
+        }
+        amounts.forEach((amount, position) => {
+          if (amount === 0) return;
+          const barHeight = amount / rainMax * rainHeight;
+          add('rect', { x: x(position) - barWidth / 2, y: rainBottom - barHeight, width: barWidth, height: barHeight, rx: 1, class: 'rain-bar' });
         });
+        const chancePoints = indexes.map((i, n) => `${x(n)},${rainBottom - (hourly.precipitation_probability[i] || 0) / 100 * rainHeight}`).join(' ');
+        add('polyline', { points: chancePoints, class: 'rain-chance-line' });
         indexes.forEach((hourIndex, position) => {
-          const chance = Number(hourly.precipitation_probability[hourIndex]) || 0;
-          const barWidth = Math.max(2, (right - left) / indexes.length - 3);
-          const barHeight = Math.max(1, chance / 100 * (rainBottom - rainTop));
-          add('rect', { x: x(position) - barWidth / 2, y: rainBottom - barHeight, width: barWidth, height: barHeight, rx: 2, class: 'rain-bar' });
+          const time = hourly.time[hourIndex].slice(11, 16);
+          if (Number(time.slice(0, 2)) % 6 !== 0) return;
+          add('text', { x: x(position), y: rainBottom + 17, 'text-anchor': 'middle', class: 'chart-axis chart-clock' }).textContent = time;
         });
         const tempPoints = indexes.map((i, n) => `${x(n)},${y(hourly.temperature_2m[i])}`).join(' ');
         const feelsPoints = indexes.map((i, n) => `${x(n)},${y(hourly.apparent_temperature[i])}`).join(' ');
         add('polyline', { points: feelsPoints, class: 'feels-line' });
         add('polyline', { points: tempPoints, class: 'temp-line' });
-        $('chart-desc').textContent = `Ωριαία θερμοκρασία, αισθητή θερμοκρασία και πιθανότητα βροχής για ${dateFormatter.format(dateAtNoon(date))}. Οι σκιασμένες ώρες είναι πριν την ανατολή και μετά τη δύση.${climbWindow ? ' Παράθυρο αναρρίχησης ' + climbWindow.text + '.' : ''}`;
+        $('chart-desc').textContent = `Πρόγνωση για ${dateFormatter.format(dateAtNoon(date))}. Πάνω φαίνεται η θερμοκρασία και η αισθητή. Κάτω οι μπάρες δείχνουν τον ωριαίο υετό στην περιοχή σε mm (δεξιά κλίμακα), και η διακεκομμένη γραμμή την πιθανότητα βροχής (αριστερή κλίμακα). Οι σκιασμένες ώρες είναι πριν την ανατολή και μετά τη δύση.${climbWindow ? ' Παράθυρο αναρρίχησης ' + climbWindow.text + '.' : ''}`;
       }
 
-      function renderMetrics(dayIndex, evaluation) {
-        const model = currentModel();
-        const daily = forecast.daily;
-        const wind = model.peakWindForDay(dayIndex);
-        const daylightIndexes = model.daylightHourlyIndexes(dayIndex);
-        const maxFieldGust = daylightIndexes.map(index => model.fieldWindAt(index).gust).filter(Number.isFinite).reduce((max, value) => Math.max(max, value), -Infinity);
-        const rainExposure = activeSite.rainExposure;
-        const localRain = daily.precipitation_sum[dayIndex] * rainExposure;
-        const { rain24, rain48, rain72 } = evaluation.recentRain;
-        const metrics = [
-          ['Σύσταση βάσει καιρού', evaluation.weatherRating.label],
-          ['Υετός περιοχής / εκτίμηση πεδίου', `${number(daily.precipitation_sum[dayIndex], 1)} / ${number(localRain, 1)} mm · ${number(daily.precipitation_probability_max[dayIndex])}%`],
-          ['Άνεμος περιοχής → πεδίου', `${number(wind.regionalSpeed)} → ${number(wind.speed)} km/h`],
-          ['Μέγιστες ριπές στο πεδίο', `${number(maxFieldGust)} km/h`],
-          ['Υετός στο πεδίο πριν από το παράθυρο (24 / 48 / 72 ώρες)', `${number(rain24, 1)} / ${number(rain48, 1)} / ${number(rain72, 1)} mm`],
-          ['Βράχος στις ώρες αναρρίχησης', rockStateText(evaluation.climbingRock) + (evaluation.rockLimited ? ' · περιορίζει τη σύσταση' : '')]
-        ];
-        $('metrics').innerHTML = metrics.map(([label, value]) => `<div class="metric"><span class="metric-label">${label}</span><span class="metric-value">${value}</span></div>`).join('');
+      function criterionText({ key, value, operator, limit }) {
+        if (key === 'rock') {
+          const minimum = rockStates[limit].label.toLowerCase();
+          const better = limit < rockStates.length - 1 ? ' ή σε καλύτερη κατάσταση' : '';
+          return `Βράχος: ${rockStates[value].label.toLowerCase()} (χρειάζεται να είναι ${minimum}${better})`;
+        }
+        const [label, unit] = {
+          temperature: ['Αισθητή θερμοκρασία', '°C'],
+          rainChance: ['Πιθανότητα βροχής στο πεδίο', '%'],
+          rainAmount: ['Ωριαίος υετός στο πεδίο', ' mm'],
+          windSpeed: ['Άνεμος στο πεδίο', ' km/h'],
+          gust: ['Ριπές στο πεδίο', ' km/h'],
+          sun: ['Ηλιακή επιβάρυνση', ''],
+          humidity: ['Ωριαίος δείκτης αίσθησης υγρασίας', '/100']
+        }[key];
+        if (!Number.isFinite(value)) return `${label}: ανεπαρκή δεδομένα`;
+        const bound = { '≤': 'έως', '≥': 'τουλάχιστον', '<': 'κάτω από' }[operator];
+        return `${label}: ${shortNumber(value, 3)}${unit} (όριο ${bound} ${shortNumber(limit, 3)}${unit})`;
+      }
+
+      function appendSettingLinks(parent, ids) {
+        if (!ids.length) return;
+        const buttons = document.createElement('span');
+        buttons.className = 'rating-controls';
+        for (const id of ids) {
+          const input = $(id);
+          const link = document.createElement('a');
+          link.href = '#' + id;
+          link.textContent = input.labels[0].firstChild.textContent.trim();
+          link.addEventListener('click', event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            for (let ancestor = input.parentElement; ancestor; ancestor = ancestor.parentElement) {
+              if (ancestor.tagName === 'DETAILS') ancestor.open = true;
+            }
+            input.focus({ preventScroll: true });
+            input.closest('.setting-control').scrollIntoView({ block: 'center' });
+          });
+          buttons.append(link);
+        }
+        parent.append(buttons);
+      }
+
+      let initialDayResult = null;
+
+      function currentDayResult() {
+        return `${$('condition-badge').textContent} · ${$('detail-window-label').textContent}`;
+      }
+
+      function clearSettingsChange() {
+        settingsChange?.input?.parentElement.querySelector('.slider-impact')?.remove();
+        settingsChange = null;
+        $('show-slider-impact').inert = true;
+        $('undo-slider-change').inert = true;
+        $('undo-field-reset-row').hidden = true;
+      }
+
+      function rememberSettingsChange(input = null, keyboardSequence = null) {
+        clearSettingsChange();
+        settingsChange = {
+          input, keyboardSequence, date: selectedDate, before: currentDayResult(),
+          rating: $('condition-badge').textContent, windowText: $('detail-window-label').textContent,
+          settings: structuredClone(recommendationSettings), profile: activeProfile
+        };
+      }
+
+      function bindRecommendationSlider(input, preview, apply) {
+        let keyboardSequence = null;
+        input.addEventListener('keydown', event => {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End'].includes(event.key)) {
+            keyboardSequence ??= {};
+          }
+        });
+        input.addEventListener('pointerdown', () => { keyboardSequence = null; });
+        input.addEventListener('blur', () => { keyboardSequence = null; });
+        input.addEventListener('input', preview);
+        input.addEventListener('change', () => {
+          if (!keyboardSequence || settingsChange?.keyboardSequence !== keyboardSequence || settingsChange.date !== selectedDate) {
+            rememberSettingsChange(input, keyboardSequence);
+          }
+          apply();
+          saveRecommendationSettings({ keepUndo: true });
+          renderForecastView();
+        });
+      }
+
+      function refreshAfterFieldReset() {
+        const { latitude, longitude, aspect } = activeSite;
+        applyFieldOverrides();
+        updateSiteHeader();
+        locationMap.proposed = null;
+        renderLocationPanel();
+        saveRecommendationSettings({ keepUndo: true });
+        refreshRecommendationControls();
+        renderForecastView();
+        if (latitude !== activeSite.latitude || longitude !== activeSite.longitude || aspect !== activeSite.aspect) loadForecast();
+      }
+
+      function undoSettingsChange() {
+        if (!settingsChange) return;
+        const { input, settings, profile } = settingsChange;
+        recommendationSettings = settings;
+        activeProfile = profile;
+        clearSettingsChange();
+        if (!input) {
+          $('reset-recommendation-settings').focus();
+          refreshAfterFieldReset();
+          return;
+        }
+        input.focus();
+        saveRecommendationSettings();
+        refreshRecommendationControls();
+        renderForecastView();
+      }
+
+      function updateSettingsResult(evaluation) {
+        const rating = $('condition-badge').textContent;
+        const windowText = $('detail-window-label').textContent;
+        const key = activeSite.id + '/' + selectedDate;
+        if (initialDayResult?.key !== key) {
+          initialDayResult = { key, rating, windowText };
+        }
+        const previous = settingsChange?.date === selectedDate ? settingsChange : initialDayResult;
+        const ratingChange = previous.rating === rating ? rating : `${previous.rating} → ${rating}`;
+        const windowChanged = previous.windowText !== windowText;
+        const windowChange = windowChanged ? `Πριν ${previous.windowText} → τώρα ${windowText}` : windowText;
+        const message = `${dateFormatter.format(dateAtNoon(selectedDate))} · ${ratingChange} · ${windowChange}`;
+        const status = $('active-day-result');
+        if (status.textContent !== message) status.textContent = message;
+        const comparison = $('detail-window-comparison');
+        comparison.hidden = !windowChanged;
+        if (windowChanged) {
+          const hours = evaluation.windowRun.length ? 'τις νέες ώρες του παραθύρου' : 'τις ώρες φωτός';
+          comparison.textContent = `Οι μέσοι όροι και τα μέγιστα παρακάτω αφορούν ${hours}, με την ίδια ωριαία πρόγνωση.`;
+        }
+        $('undo-slider-change').inert = !settingsChange?.input;
+      }
+
+      function renderSliderImpact(evaluation) {
+        if (!settingsChange?.input) return;
+        const { input, date, before } = settingsChange;
+        let feedback = input.parentElement.querySelector('.slider-impact');
+        const unchanged = date === selectedDate && currentDayResult() === before;
+        $('show-slider-impact').inert = !unchanged;
+        if (!unchanged) {
+          feedback?.remove();
+          return;
+        }
+        if (!feedback) {
+          feedback = document.createElement('p');
+          feedback.className = 'slider-impact';
+          feedback.setAttribute('role', 'status');
+          input.nextElementSibling.querySelector('summary').after(feedback);
+        }
+        const { rating, levelResults } = evaluation;
+        const selected = levelResults.find(level => level.rating.level === rating.level);
+        const next = levelResults.find(level => level.rating.level === rating.level + 1);
+        let message = 'Η ρύθμιση αποθηκεύτηκε. Η σύσταση και το παράθυρο μένουν ίδια.';
+        const endHour = selected?.afterRun;
+        const rejected = endHour ?? next?.example;
+        if ((input.id === 'min-window' || !endHour) && next?.failedWinterSunRule) {
+          message += ' Για «Εξαιρετικές» χρειάζονται δύο ώρες άμεσου ήλιου με βάση τον χειμερινό κανόνα.';
+        } else if (input.id === 'min-window' && next) {
+          const available = next.run.length ? hoursText(next.run.length) : 'καμία';
+          message += ` Για «${next.rating.label}» χρειάζονται ${hoursText(next.minHours)} στη σειρά. Διαθέσιμες: ${available}.`;
+        } else if (rejected) {
+          const level = endHour ? rating : next.rating;
+          message += ` Στις ${rejected.time}, για «${level.label}», παραμένουν εκτός ορίων: ${rejected.criteria.map(criterionText).join(' · ')}.`;
+        } else if (selected?.endsWithDaylight) {
+          message += ' Το παράθυρο φτάνει ήδη στο τέλος των ωρών φωτός που αξιολογούνται.';
+        }
+        if (feedback.textContent !== message) feedback.textContent = message;
+      }
+
+      function openSliderImpact() {
+        const help = settingsChange?.input?.nextElementSibling;
+        if (!help?.querySelector('.slider-impact')) return;
+        help.open = true;
+        const summary = help.querySelector('summary');
+        summary.focus({ preventScroll: true });
+        summary.scrollIntoView({ block: 'center' });
+      }
+
+      const criteriaLabels = {
+        rock: 'κατάσταση βράχου',
+        temperature: 'αισθητή θερμοκρασία',
+        rain: 'βροχή',
+        wind: 'άνεμος ή ριπές',
+        sun: 'ζέστη από ήλιο στην όψη',
+        humidity: 'αίσθηση υγρασίας'
+      };
+
+      function shortRatingReason(evaluation, selected, next) {
+        if (evaluation.wet) {
+          return `Ο καιρός επιτρέπει «${evaluation.weatherRating.label}», αλλά ο βράχος παραμένει πολύ υγρός στις διαθέσιμες ώρες.`;
+        }
+        if (next?.failedWinterSunRule) {
+          return 'Στο δροσερό παράθυρο η όψη δέχεται λιγότερες από τις δύο ώρες άμεσου ήλιου που χρειάζονται για «Εξαιρετικές».';
+        }
+        const factorsAt = hour => [...new Set(hour.criteria.map(c => criteriaLabels[c.group]))].join(', ');
+        const endHour = selected?.afterRun;
+        const end = endHour ? ` Στις ${endHour.time} το παράθυρο κλείνει (${factorsAt(endHour)}).` : '';
+        if (!next) return `Για ${hoursText(selected.run.length)} στη σειρά πληρούνται όλα τα όρια για «Εξαιρετικές».` + end;
+
+        const available = next.run.length;
+        const duration = available === 1 ? 'βρέθηκε μόνο μία ώρα'
+          : available ? `βρέθηκαν έως ${hoursText(available)}` : 'καμία ώρα δεν πληροί όλα τα όρια';
+        const reason = `Για «${next.rating.label}» απαιτούνται ${hoursText(next.minHours)} στη σειρά και ${duration}.`;
+        if (end || !next.example) return reason + end;
+        return reason + ` Π.χ. στις ${next.example.time} εκτός ορίων ήταν ${factorsAt(next.example)}.`;
+      }
+
+      function renderRatingExplanation(model, dayIndex, evaluation, climbWindow) {
+        const explanation = $('rating-explanation');
+        explanation.replaceChildren();
+        const addParagraph = (message, label, related = []) => {
+          const paragraph = document.createElement('p');
+          if (label) {
+            const heading = document.createElement('strong');
+            heading.textContent = label;
+            paragraph.append(heading, ' ');
+          }
+          paragraph.append(message);
+          appendSettingLinks(paragraph, related);
+          explanation.append(paragraph);
+        };
+        const controlsFor = {
+          rainChance: ['rain-tolerance'], rainAmount: ['rain-tolerance'],
+          windSpeed: ['wind-tolerance'], gust: ['gust-tolerance'],
+          rock: ['rock-sensitivity', 'field-drying-speed'], humidity: ['humidity-sensitivity'],
+          sun: ['sun-sensitivity', 'wind-breeze-benefit']
+        };
+        const addReasons = criteria => {
+          if (!criteria.length) return;
+          const list = document.createElement('ul');
+          for (const criterion of criteria) {
+            const item = document.createElement('li');
+            const related = criterion.key === 'temperature'
+              ? [criterion.operator === '≥' ? 'min-feels' : 'max-feels']
+              : controlsFor[criterion.key];
+            item.textContent = criterionText(criterion);
+            appendSettingLinks(item, related);
+            list.append(item);
+          }
+          explanation.append(list);
+        };
+        const { rating, weatherRating, weatherWindowRun, levelResults, rainAfter } = evaluation;
+        const selected = levelResults.find(level => level.rating.level === rating.level);
+        const next = levelResults.find(level => level.rating.level === rating.level + 1);
+        $('rating-reason').textContent = shortRatingReason(evaluation, selected, next);
+        if (evaluation.flags.some(flag => flag.key === 'sunHeat')) {
+          addParagraph('Η θέρμανση από τον ήλιο στην όψη περιόρισε τη βαθμίδα. Στην εκτίμηση συνυπολογίζεται η δροσιά από τον άνεμο στο πεδίο.', null, controlsFor.sun);
+        }
+        if (climbWindow) {
+          const endHour = selected.afterRun;
+          const note = evaluation.flags[0];
+          const rainAtEnd = note?.key === 'rainAfterWindow' && rainAfter && endHour?.time === rainAfter.time
+            ? endHour.criteria.find(criterion => criterion.key === 'rainChance') : null;
+          if (rainAtEnd) {
+            const bound = rainAtEnd.operator === '<' ? 'κάτω από' : 'έως';
+            addParagraph(`Στις ${rainAfter.time} η πιθανότητα βροχής στο πεδίο φτάνει το ${shortNumber(rainAtEnd.value)}%, με όριο ${bound} ${shortNumber(rainAtEnd.limit)}% για «${rating.label}». Εκεί τελειώνει το παράθυρο.`, null, controlsFor.rainChance);
+            const maxChance = rainAtEnd.limit * Number($('rain-tolerance').max) / recommendationSettings.rainTolerance;
+            if (rainAtEnd.operator === '<' ? rainAtEnd.value >= maxChance : rainAtEnd.value > maxChance) {
+              addParagraph(`Ακόμη και στη μέγιστη ανοχή (όριο ${bound} ${shortNumber(maxChance)}%), η ώρα που αρχίζει στις ${rainAfter.time} παραμένει εκτός «${rating.label}».`);
+            }
+            addReasons(endHour.criteria.filter(criterion => criterion !== rainAtEnd));
+          } else {
+            if (note?.key === 'wetRock') {
+              addParagraph(`Με στεγνό βράχο, ο καιρός θα έδινε «${weatherRating.label}». Ο βράχος δεν έχει στεγνώσει αρκετά για αυτή τη βαθμίδα.`, 'Υγρός βράχος.', controlsFor.rock);
+            } else if (rainAfter) {
+              addParagraph(`Η βροχή στο πεδίο αναμένεται από περίπου ${rainAfter.time}, μετά το παράθυρο αναρρίχησης.`);
+            } else if (['windOnFace', 'wind'].includes(note?.key)) {
+              const windAtEnd = endHour?.criteria.some(criterion => criterion.group === 'wind');
+              addParagraph(windAtEnd
+                ? `Ο άνεμος ή οι ριπές ξεπερνούν το όριο για «${rating.label}» στην πρώτη ώρα μετά το παράθυρο, στις ${endHour.time}.`
+                : `Η ένδειξη αφορά τις ώρες φωτός. Μέσα στο παράθυρο ο άνεμος και οι ριπές μένουν εντός των ορίων για «${rating.label}».`,
+              `${note.label}.`);
+            } else if (note) {
+              addParagraph(note.hint, `${note.label}.`, note.key === 'humidity' ? controlsFor.humidity : []);
+            }
+            if (endHour) {
+              addParagraph(`Στις ${endHour.time} η επόμενη ώρα μένει εκτός ορίων για «${rating.label}».`, 'Γιατί τελειώνει εκεί;');
+              addReasons(endHour.criteria);
+            } else if (selected.endsWithDaylight) {
+              addParagraph('Το παράθυρο φτάνει ως το τέλος των ωρών φωτός που αξιολογεί ο οδηγός.', 'Γιατί τελειώνει εκεί;');
+            }
+          }
+          if (selected.beforeRun?.criteria.some(c => c.key === 'temperature' && c.operator === '≥')) {
+            addParagraph(`Στις ${selected.beforeRun.time} η αισθητή θερμοκρασία ήταν κάτω από το όριο για «${rating.label}». Η πρώτη ώρα του παραθύρου είναι στις ${climbWindow.text.split('–')[0]}.`);
+            addReasons(selected.beforeRun.criteria);
+          }
+        } else if (evaluation.wet) {
+          const weatherWindow = model.windowTimes(weatherWindowRun, dayIndex);
+          addParagraph(`Με στεγνό βράχο, ο καιρός θα έδινε «${weatherRating.label}» στις ${weatherWindow.text}. Η εκτιμώμενη υγρασία του βράχου κόβει αρκετές ώρες ώστε να μη μένει κατάλληλο παράθυρο.`, null, controlsFor.rock);
+          const { lastRain, rain24 } = evaluation.recentRain;
+          if (lastRain) {
+            const [date, time] = lastRain.split('T');
+            addParagraph(`Τελευταία προβλεπόμενη βροχή πριν από αυτές τις ώρες: ${dateFormatter.format(dateAtNoon(date))}, ${time}. Στο προηγούμενο 24ωρο υπολογίζονται ${shortNumber(rain24, 2)} mm στο πεδίο.`);
+          }
+          const [first, last] = evaluation.weatherWindowRock;
+          addParagraph(`Στις ${first.time} ο βράχος εκτιμάται ως «${first.state}».` + (first.time === last.time ? '' : ` Στις ${last.time} η εκτίμηση είναι «${last.state}».`));
+        } else {
+          addParagraph('Δεν βρέθηκε αρκετά μεγάλο συνεχόμενο παράθυρο ούτε για «Μέτριες».');
+        }
+        if (!next) return;
+        const question = `Γιατί όχι «${next.rating.label}»;`;
+        if (next.failedWinterSunRule) {
+          addParagraph('Το δροσερό παράθυρο στη νότια όψη έχει λιγότερες από τις δύο ώρες άμεσου ήλιου που απαιτεί ο χειμερινός κανόνας.', question);
+          return;
+        }
+        const bestWindow = model.windowTimes(next.run, dayIndex);
+        const best = bestWindow
+          ? `Το μεγαλύτερο διάστημα που πληροί τα ωριαία όρια είναι ${bestWindow.text} (${hoursText(next.run.length)}).`
+          : 'Καμία ώρα δεν πληροί όλα τα ωριαία όρια.';
+        const required = next.minHours === 1 ? 'Χρειάζεται τουλάχιστον 1 συνεχόμενη ώρα.' : `Χρειάζονται τουλάχιστον ${next.minHours} συνεχόμενες ώρες.`;
+        addParagraph(`${best} ${required}`, question, next.run.length ? ['min-window'] : []);
+
+        if (next.example) {
+          addParagraph(`Για παράδειγμα, στις ${next.example.time} η ώρα έμεινε εκτός «${next.rating.label}» για τους εξής λόγους.`);
+          addReasons(next.example.criteria);
+        }
+        const excluded = Object.entries(next.excludedHours)
+          .sort((a, b) => b[1] - a[1])
+          .map(([criterion, count]) => `${criteriaLabels[criterion]} (${hoursText(count)})`);
+        if (excluded.length) {
+          const details = document.createElement('details');
+          const summary = document.createElement('summary');
+          summary.textContent = `Κριτήρια εκτός ορίων για «${next.rating.label}» στις ώρες φωτός`;
+          const counts = document.createElement('p');
+          counts.textContent = `${excluded.join(', ')}. Μια ώρα μπορεί να αποκλείεται για περισσότερους από έναν λόγους.`;
+          details.append(summary, counts);
+          explanation.append(details);
+        }
       }
 
       // Page state for the forecast view: selectedDate (a day of the forecast, or
@@ -1438,10 +1895,22 @@
       // showForecast change them; renderForecastView draws whatever they say.
 
       // A click on a day card: open its details, or close them if already open.
-      function toggleDay(date) {
+      function toggleDay(date, { keyboard = false } = {}) {
+        initialDayResult = null;
         detailsExpanded = !(date === selectedDate && detailsExpanded);
         selectedDate = date;
         renderForecastView();
+        if (detailsExpanded) {
+          const heading = $('detail-date');
+          const banner = document.querySelector('.analytics-notice');
+          const bannerTop = banner?.getBoundingClientRect().top ?? window.innerHeight;
+          const visibleBottom = Math.min(window.innerHeight, bannerTop);
+          const bounds = heading.closest('.detail-head').getBoundingClientRect();
+          if (keyboard) heading.focus({ preventScroll: true });
+          if (bounds.top < 0 || bounds.bottom + 12 > visibleBottom) {
+            window.scrollBy({ top: bounds.top - 12, behavior: 'instant' });
+          }
+        }
       }
 
       // Redraws everything that depends on the forecast, the settings or the
@@ -1453,7 +1922,11 @@
         $('day-details').hidden = !showDetails;
         buildDayCards();
         renderFeedbackPrompt();
-        if (showDetails) renderDayDetails(selectedDate);
+        if (showDetails) {
+          const evaluation = renderDayDetails(selectedDate);
+          updateSettingsResult(evaluation);
+          renderSliderImpact(evaluation);
+        }
       }
 
       // Fills the details panel for one day; changes no page state.
@@ -1507,63 +1980,20 @@
         });
       }
 
-      function renderDayDetails(date) {
-        const model = currentModel();
-        const dayIndex = forecast.daily.time.indexOf(date);
-        const [icon] = weatherInfo(dayWeatherCode(forecast, dayIndex), dayCloudCover(forecast, dayIndex), forecast.daily.precipitation_sum?.[dayIndex]);
-        const evaluation = model.dayEvaluation(dayIndex);
-        const indexes = model.selectedHourlyIndexes(date);
-        $('detail-icon').innerHTML = icon;
-        $('detail-date').textContent = dateFormatter.format(dateAtNoon(date));
-        const daylightIndexes = model.daylightHourlyIndexes(dayIndex);
-        const { high: dayHigh, low: dayLow, feelsHigh: dayFeelsHigh } = model.daylightTemperatureRange(dayIndex);
-        const mean = key => model.meanOf(daylightIndexes, key);
-        const precipitation = forecast.daily.precipitation_sum[dayIndex];
-        const localPrecipitation = precipitation * activeSite.rainExposure;
-        const rainChance = forecast.daily.precipitation_probability_max[dayIndex];
-        const localRainChance = model.exposedRainProbability(rainChance);
-        const rainSummary = precipitation < 0.1 && rainChance < 20 ? 'Καμία' : `${number(precipitation, 1)} mm · ${number(rainChance)}% στην περιοχή` + (activeSite.rainExposure < 1 ? ` · πεδίο ~${number(localPrecipitation, 1)} mm / ${number(localRainChance)}%` : '');
-        const wind = model.peakWindForDay(dayIndex);
-        // Humidity is shown for the same hours the rating uses: the window, or daylight without one.
-        const humidityFeel = evaluation.humidityFeel;
-        const humidityMean = key => model.meanOf(evaluation.humidityIndexes, key);
-        const climbWindow = model.windowTimes(evaluation.windowRun, dayIndex);
-        const windowSummary = climbWindow ? `${climbWindow.text} · ${number(evaluation.windowMin)}–${number(evaluation.windowMax)}°C` : 'Χωρίς παράθυρο';
-        const humidityTone = humidityFeel.label === 'Ξηρή' ? 'cool' : humidityFeel.label === 'Μέτρια' ? 'caution' : humidityFeel.label === 'Υγρή' ? 'strong' : '';
-        const windTone = !Number.isFinite(wind.speed) ? '' : wind.speed <= 10 ? 'good' : wind.speed <= 20 ? 'caution' : wind.speed <= 30 ? 'strong' : 'warning';
-        const rainTone = localPrecipitation >= 2 || localRainChance >= 70 ? 'warning' : localPrecipitation >= 0.1 || localRainChance >= 30 ? 'caution' : 'good';
-        const rock = rockLine(evaluation.climbingRock, evaluation.humidityFeel);
-        const summaryGroups = [
-          ['temperature', 'Θερμοκρασία', [
-            ['Μέγιστη ημέρας', `${number(dayHigh)}°C`, 'cool'],
-            ['Μέγιστη αισθητή', `${number(dayFeelsHigh)}°C`, 'cool'],
-            ['Ελάχιστη ημέρας', `${number(dayLow)}°C`, 'cool'],
-            ['Παράθυρο αναρρίχησης', windowSummary, climbWindow ? 'good' : '']
-          ]],
-          ['humidity', `Υγρασία · ${climbWindow ? climbWindow.text : 'ώρες ημέρας'}`, [
-            ['Σχετική υγρασία', `${number(humidityMean('relative_humidity_2m'))}%`, humidityTone],
-            ['Σημείο δρόσου', `${number(humidityMean('dew_point_2m'))}°C`, 'cool'],
-            ['Αίσθηση υγρασίας', humidityFeel.label, humidityTone]
-          ]],
-          ['precipitation', 'Βροχή & νέφωση', [
-            ['Υετός περιοχής / εκτίμηση πεδίου', rainSummary, rainTone],
-            ['Βράχος', rock.text, rock.tone === 'dry' || rock.tone === 'nearly-dry' ? 'good' : rock.tone === 'drying' ? 'caution' : 'warning'],
-            ['Μέση νέφωση ημέρας', `${number(mean('cloud_cover'))}%`, 'cool']
-          ]],
-          ['wind', 'Άνεμος', [
-            ['Στο πεδίο', `${compassDirection(wind.direction)} · ${number(wind.speed)} km/h`, windTone],
-            ['Στην περιοχή', `${number(wind.regionalSpeed)} km/h`, 'cool']
-          ]]
-        ];
-        const summary = $('detail-summary');
-        summary.replaceChildren(...summaryGroups.map(([groupName, title, parts]) => {
-          const group = document.createElement('section');
-          group.className = 'summary-group';
-          group.dataset.group = groupName;
-          const heading = document.createElement('h3');
+      function renderSummaryGroups(container, groups) {
+        groups.forEach(([title, parts, help], index) => {
+          // Reuse the group so recalculating never detaches an active slider.
+          let group = container.children[index];
+          if (!group) {
+            group = document.createElement('section');
+            group.className = 'summary-group';
+            group.append(document.createElement('h4'), document.createElement('div'));
+            group.children[1].className = 'summary-group-items';
+            container.append(group);
+          }
+          const [heading, items] = group.children;
           heading.textContent = title;
-          const items = document.createElement('div');
-          items.className = 'summary-group-items';
+          items.replaceChildren();
           parts.forEach(([label, value, tone]) => {
             const item = document.createElement('span');
             item.className = 'summary-item';
@@ -1575,13 +2005,117 @@
             item.append(itemLabel, itemValue);
             items.append(item);
           });
-          group.append(heading, items);
-          return group;
-        }));
+          if (help) group.querySelector('.summary-help').textContent = help;
+        });
+        while (container.children.length > groups.length) container.lastElementChild.remove();
+      }
+
+      function renderDayDetails(date) {
+        const model = currentModel();
+        const dayIndex = forecast.daily.time.indexOf(date);
+        const daily = forecast.daily;
+        const hourly = forecast.hourly;
+        const cloudCover = dayCloudCover(forecast, dayIndex);
+        const precipitation = daily.precipitation_sum[dayIndex];
+        const [icon] = weatherInfo(dayWeatherCode(forecast, dayIndex), cloudCover, precipitation);
+        const evaluation = model.dayEvaluation(dayIndex);
+        const climbWindow = model.windowTimes(evaluation.windowRun, dayIndex);
+        $('detail-icon').innerHTML = icon;
+        $('detail-date').textContent = dateFormatter.format(dateAtNoon(date));
         $('condition-badge').dataset.rating = evaluation.rating.key;
         $('condition-badge').textContent = evaluation.rating.label;
-        drawChart(indexes, date, climbWindow);
-        renderMetrics(dayIndex, evaluation);
+        $('detail-window-label').textContent = climbWindow?.text || 'Χωρίς παράθυρο';
+        renderRatingExplanation(model, dayIndex, evaluation, climbWindow);
+
+        const peak = values => Math.max(...values.filter(Number.isFinite));
+        const humidityMean = key => model.meanOf(evaluation.humidityIndexes, key);
+        const feel = evaluation.humidityFeel;
+        const humidityTone = { 'Ξηρή': 'cool', 'Μέτρια': 'caution', 'Υγρή': 'strong' }[feel.label];
+        const airHumidityItems = [
+          ['Σχετική υγρασία αέρα', `${number(humidityMean('relative_humidity_2m'))}%`],
+          ['Σημείο δρόσου', `${number(humidityMean('dew_point_2m'), 1)}°C`],
+        ];
+        const feelItem = [climbWindow ? 'Μέσος δείκτης παραθύρου' : 'Αίσθηση στα πιασίματα · μέσος δείκτης ωρών φωτός', Number.isFinite(feel.score) ? `${feel.label} · ${feel.score}/100` : feel.label, humidityTone];
+        const rock = evaluation.climbingRock;
+        const rockTone = { dry: 'good', 'nearly-dry': 'good', drying: 'caution', wet: 'warning' }[rock.tone];
+        const rockItem = ['Βράχος', rockStateText(rock), rockTone];
+
+        {
+          const hours = climbWindow ? evaluation.windowRun : model.daylightHourlyIndexes(dayIndex);
+          const scope = climbWindow ? 'μέσα στο παράθυρο' : 'στις ώρες φωτός';
+          const daylightWindow = climbWindow ? null : model.windowTimes(hours, dayIndex);
+          $('detail-window-title').textContent = climbWindow ? `Τιμές για το παράθυρο ${climbWindow.text}`
+            : `Τιμές για τις ώρες φωτός${daylightWindow ? ` (${daylightWindow.text})` : ''}`;
+          const note = $('detail-rock-feel');
+          let description = '';
+          if (feel.label === 'Υγρή') {
+            description = rock.level === 3
+              ? 'Ο βράχος αναμένεται στεγνός, αλλά τα πιασίματα μπορεί να δίνουν υγρή αίσθηση μέσα στο παράθυρο.'
+              : 'Ακόμη και στα σημεία που έχουν στεγνώσει, τα πιασίματα αναμένεται να δίνουν υγρή αίσθηση μέσα στο παράθυρο.';
+          } else if (feel.label === 'Ξηρή' && rock.level < 3) {
+            description = 'Τα στεγνά σημεία αναμένεται να έχουν ξηρή αίσθηση, αν και σε τμήματα του βράχου μπορεί να παραμένει νερό.';
+          } else if (feel.label === 'Μέτρια' && rock.level >= 2) {
+            description = 'Στα στεγνά σημεία αναμένεται μέτρια αίσθηση υγρασίας μέσα στο παράθυρο.';
+          }
+          note.textContent = description;
+          note.hidden = !climbWindow || !description;
+          const feels = hours.map(index => hourly.apparent_temperature[index]).filter(Number.isFinite);
+          const airTemps = hours.map(index => hourly.temperature_2m[index]).filter(Number.isFinite);
+          const wind = hours.map(index => model.fieldWindAt(index));
+          const rain = hours.reduce((sum, index) => sum + model.exposedRainAmount(hourly.precipitation[index] || 0), 0);
+          const rainChance = peak(hours.map(index => model.exposedRainProbability(hourly.precipitation_probability[index])));
+          renderSummaryGroups($('detail-window-summary'), [
+            ['Ωριαία πρόγνωση Open-Meteo', [
+              ['Αισθητή θερμοκρασία', `${number(Math.min(...feels))}–${number(Math.max(...feels))}°C`, 'cool'],
+              ['Θερμοκρασία αέρα', `${number(Math.min(...airTemps))}–${number(Math.max(...airTemps))}°C`, 'cool'],
+              ...airHumidityItems
+            ], `Οι θερμοκρασίες δείχνουν το εύρος ${scope}. Η σχετική υγρασία και το σημείο δρόσου είναι μέσοι όροι των ίδιων ωρών. Το σημείο δρόσου είναι η θερμοκρασία στην οποία αρχίζει να σχηματίζεται δρόσος καθώς ο αέρας ψύχεται.`],
+            ['Βράχος · εκτίμηση του οδηγού', [rockItem], fieldEstimateHelp.rock + (climbWindow ? ' Εδώ φαίνεται η πιο υγρή κατάσταση μέσα στο παράθυρο.' : evaluation.wet ? ' Η εκτίμηση αφορά τις ώρες που επιτρέπει ο καιρός.' : ' Εδώ φαίνεται η καλύτερη κατάσταση της ημέρας.')],
+            ['Αίσθηση στα πιασίματα · εκτίμηση του οδηγού', [feelItem], fieldEstimateHelp.humidity],
+            ['Βροχή στο πεδίο · εκτίμηση του οδηγού', [
+              [`Συνολική βροχή ${scope}`, `${shortNumber(rain, 2)} mm`],
+              ['Μέγ. ωριαία πιθανότητα βροχής', `${number(rainChance)}%`],
+            ], fieldEstimateHelp.rain],
+            ['Άνεμος στο πεδίο · εκτίμηση του οδηγού', [
+              ['Μέγ. άνεμος', `${number(peak(wind.map(hour => hour.speed)))} km/h`],
+              ['Μέγ. ριπές', `${number(peak(wind.map(hour => hour.gust)))} km/h`]
+            ], fieldEstimateHelp.wind],
+            ['Ήλιος στην όψη και δροσιά', [], 'Ο ήλιος στην όψη μπορεί να κάνει μια ώρα υπερβολικά ζεστή για αναρρίχηση. Ο ελαφρύς άνεμος μετριάζει αυτή την επίδραση.']
+          ]);
+        }
+
+        drawChart(model.selectedHourlyIndexes(date), date, climbWindow);
+
+        const { high, low, feelsHigh } = model.daylightTemperatureRange(dayIndex);
+        const daylight = model.daylightHourlyIndexes(dayIndex);
+        const peakWind = model.peakWindForDay(dayIndex);
+        const maxGust = peak(daylight.map(index => model.fieldWindAt(index).gust));
+        const rainChance = daily.precipitation_probability_max[dayIndex];
+        const dailyGroups = [
+          ['Βροχή και νέφωση', [
+            ['Συνολικός υετός περιοχής / πεδίου', `${number(precipitation, 1)} / ${number(model.exposedRainAmount(precipitation), 1)} mm`],
+            ['Μέγ. πιθανότητα βροχής στην περιοχή', `${number(rainChance)}%`],
+            ['Μέση νέφωση στις ώρες φωτός', `${number(cloudCover)}%`, 'cool']
+          ]],
+          ['Θερμοκρασία και άνεμος στις ώρες φωτός', [
+            ['Ελάχιστη / μέγιστη θερμοκρασία', `${number(low)} / ${number(high)}°C`, 'cool'],
+            ['Μέγ. αισθητή', `${number(feelsHigh)}°C`, 'cool'],
+            ['Μέγ. άνεμος στο πεδίο', `${compassDirection(peakWind.direction)} · ${number(peakWind.speed)} km/h`],
+            ['Άνεμος στην περιοχή την ίδια ώρα', `${number(peakWind.regionalSpeed)} km/h`],
+            ['Μέγ. ριπές στο πεδίο', `${number(maxGust)} km/h`]
+          ]]
+        ];
+        const { rain24, rain48, rain72 } = evaluation.recentRain;
+        const rainReference = climbWindow ? 'πριν από το παράθυρο' : evaluation.wet ? 'πριν από το παράθυρο βάσει καιρού' : 'πριν από την πρώτη ώρα φωτός';
+        const rockContext = [
+          [`Υετός στο πεδίο ${rainReference} (24 / 48 / 72 ώρες)`, `${number(rain24, 1)} / ${number(rain48, 1)} / ${number(rain72, 1)} mm`]
+        ];
+        if (!climbWindow) {
+          rockContext.unshift([evaluation.wet ? 'Βράχος στο παράθυρο βάσει καιρού' : 'Βράχος στην καλύτερη στιγμή της ημέρας', rockItem[1], rockTone]);
+        }
+        dailyGroups.push(['Πρόσφατη βροχή και στέγνωμα', rockContext]);
+        renderSummaryGroups($('detail-day-summary'), dailyGroups);
+        return evaluation;
       }
 
 
@@ -1617,29 +2151,53 @@
       // Shows the active field's saved forecast at once, if there is one, then
       // a newer one if core.js (getForecast) downloads it. A load started for
       // another field in the meantime wins.
-      async function loadForecast() {
+      async function loadForecast({ retry = false } = {}) {
         const token = ++loadToken;
         const isCurrent = () => token === loadToken;
+        const retryButton = $('forecast-retry');
+        const errorMessage = $('forecast-error-message');
+        const retryHadFocus = retry && document.activeElement === retryButton;
+        retryButton.disabled = true;
+        if (retry) errorMessage.textContent = 'Γίνεται νέα προσπάθεια λήψης της πρόγνωσης…';
         const showError = text => {
           $('loading').hidden = true;
           $('error').hidden = false;
-          $('error').textContent = text;
+          errorMessage.textContent = text;
+          retryButton.hidden = false;
         };
         try {
+          let showedSavedForecast = false;
           const result = await getForecast(activeSite, {
+            retry,
             onSaved: saved => {
-              try { showForecast(saved.forecast, saved.fetchedAt, saved.stale ? 'stale' : 'cache'); } catch (_) { }
+              try {
+                showForecast(saved.forecast, saved.fetchedAt, saved.stale ? 'stale' : 'cache');
+                showedSavedForecast = true;
+              } catch (_) { }
             }
           });
           if (!isCurrent()) return;
-          if (result.downloaded) {
-            $('error').hidden = true;
-            showForecast(result.forecast, result.fetchedAt);
-          } else if (result.stale) {
-            showError(`Δεν έγινε ανανέωση της πρόγνωσης. Εμφανίζονται αποθηκευμένα δεδομένα. ${result.error.message}`);
+          if (result.stale) {
+            const description = showedSavedForecast
+              ? 'Δεν έγινε ανανέωση της πρόγνωσης. Εμφανίζονται αποθηκευμένα δεδομένα.'
+              : 'Δεν ήταν δυνατή η φόρτωση της πρόγνωσης.';
+            showError(`${description} ${result.error.message}`);
+            return;
+          }
+          if (result.downloaded || !showedSavedForecast) {
+            showForecast(result.forecast, result.fetchedAt, result.downloaded ? 'network' : 'cache');
+          }
+          $('error').hidden = true;
+          if (retryHadFocus && [document.body, retryButton].includes(document.activeElement)) {
+            $('forecast-heading').focus({ preventScroll: true });
           }
         } catch (error) {
-          if (isCurrent()) showError(`Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message} Δοκιμάστε ξανά με σύνδεση στο διαδίκτυο.`);
+          if (isCurrent()) showError(`Δεν ήταν δυνατή η φόρτωση της πρόγνωσης. ${error.message}`);
+        } finally {
+          if (isCurrent()) {
+            retryButton.disabled = false;
+            if (retryHadFocus && !$('error').hidden && document.activeElement === document.body) retryButton.focus({ preventScroll: true });
+          }
         }
       }
 
@@ -1649,21 +2207,38 @@
       // them: saveLocalFieldConditions) until "Επαναφορά", and its tolerances
       // replace the current ones. Loading reloads the page, so every part
       // starts from the new settings.
+      function updateFieldFileStatus() {
+        const local = readLocalFieldConditions();
+        const status = $('field-file-status');
+        status.classList.toggle('local', Boolean(local));
+        $('field-file-reset').hidden = !local;
+        if (local) {
+          const date = new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(local.savedAt));
+          const message = `Χρησιμοποιούνται οι ρυθμίσεις από αρχείο που φορτώσατε (${date}).`;
+          if (status.textContent !== message) status.textContent = message;
+          return;
+        }
+        const defaults = Object.entries(recommendationDefaults);
+        const personal = sites.some(site => {
+          const preferences = recommendationSettings.preferencesBySite[site.id];
+          return defaults.some(([key, value]) => (preferences?.[key] ?? value) !== value)
+            || hasOwnLocation(site) || hasOwnOrientation(site)
+            || fieldDryingSpeed(site, recommendationSettings) !== 100;
+        });
+        const message = personal
+          ? 'Χρησιμοποιείται το αρχείο πεδίων του οδηγού μαζί με τις προσωπικές ρυθμίσεις που έχετε αποθηκεύσει.'
+          : 'Δεν έχουν φορτωθεί προσωπικές ρυθμίσεις. Χρησιμοποιούνται οι προεπιλεγμένες ρυθμίσεις του οδηγού αυτού.';
+        if (status.textContent !== message) status.textContent = message;
+      }
+
       function initializeFieldFileEditor(fieldFile) {
         const say = (message, isError = false) => {
           $('field-file-message').textContent = message;
           $('field-file-message').classList.toggle('error', isError);
         };
-        const local = readLocalFieldConditions();
-        const status = $('field-file-status');
-        status.classList.toggle('local', Boolean(local));
-        status.textContent = local
-          ? `Χρησιμοποιούνται οι ρυθμίσεις από αρχείο που φορτώσατε (${new Intl.DateTimeFormat('el-GR', { dateStyle: 'medium', timeStyle: 'short', timeZone: timezone }).format(new Date(local.savedAt))}).`
-          : 'Χρησιμοποιούνται οι ρυθμίσεις του οδηγού.';
-        $('field-file-reset').hidden = !local;
+        updateFieldFileStatus();
 
-        // The file in use, with the user's own values for each field written in
-        // (as in a field settings file).
+        // The file in use, with the user's own values for each field written in.
         $('field-file-download').addEventListener('click', () => {
           const configuration = JSON.parse(fieldFile.text);
           const changed = configuration.sites
@@ -1688,8 +2263,10 @@
           const text = await file.text();
           let preferences;
           try {
+            const configuration = JSON.parse(text);
+            if (configuration?.kind === fieldSettingsKind) return loadLegacyFieldSettingsFile(configuration, file.name, say);
             parseFieldConditions(text);
-            preferences = withFilePreferences(recommendationSettings, JSON.parse(text));
+            preferences = withFilePreferences(recommendationSettings, configuration);
             saveLocalFieldConditions(text);
           } catch (error) {
             return say(`Το «${file.name}» δεν εφαρμόστηκε: ${error.message}`, true);
@@ -1724,7 +2301,7 @@
           $('loading').hidden = true;
           $('error').hidden = false;
           const openedFromDisk = location.protocol === 'file:';
-          $('error').textContent = `Δεν ήταν δυνατή η φόρτωση των πεδίων από το field-conditions.json. ${openedFromDisk ? 'Η σελίδα πρέπει να ανοιχτεί μέσω server (π.χ. python3 -m http.server), όχι απευθείας από τον δίσκο.' : error.message}`;
+          $('forecast-error-message').textContent = `Δεν ήταν δυνατή η φόρτωση των πεδίων από το field-conditions.json. ${openedFromDisk ? 'Η σελίδα πρέπει να ανοιχτεί μέσω server (π.χ. python3 -m http.server), όχι απευθείας από τον δίσκο.' : error.message}`;
           return;
         }
         applyFieldOverrides();
@@ -1738,8 +2315,18 @@
           detailsExpanded = true;
         }
         initializeRecommendationControls();
+        const chart = $('weather-chart');
+        new ResizeObserver(() => {
+          if (!chart.clientWidth || chart.clientWidth === chart.viewBox.baseVal.width || !forecast || !selectedDate) return;
+          const model = currentModel();
+          const dayIndex = forecast.daily.time.indexOf(selectedDate);
+          const evaluation = model.dayEvaluation(dayIndex);
+          drawChart(model.selectedHourlyIndexes(selectedDate), selectedDate, model.windowTimes(evaluation.windowRun, dayIndex));
+        }).observe(chart);
         attachCardTips($('forecast-strip'));
+        initializeDayNavigation();
         $('feedback-button').addEventListener('click', openFeedbackForm);
+        $('forecast-retry').addEventListener('click', () => loadForecast({ retry: true }));
         initializeFieldFileEditor(fieldFile);
         initializeLocationPanel();
         populateSitePicker();
