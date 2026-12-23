@@ -780,7 +780,10 @@
         // Directions to the field's saved position (not to an unsaved pin).
         $('location-map').href = `https://www.google.com/maps/dir/?api=1&destination=${latitude},${longitude}`;
         // The guide marks each field's forecast as #forecast-<id> (see guide.js).
-        $('guide-section').href = `../#forecast-${encodeURIComponent(activeSite.id)}`;
+        const section = new URLSearchParams(location.search).get('section');
+        const forecastId = `forecast-${activeSite.id}`;
+        const anchor = section?.startsWith(`${forecastId}-`) ? section : forecastId;
+        $('guide-section').href = `../#${encodeURIComponent(anchor)}`;
         document.title = `Συνθήκες: ${activeSite.area} · ${activeSite.name} — Πάτρα - Αναρριχητικός Οδηγός`;
         const localWind = activeSite.windScale;
         const windNote = localWind > 1 ? 'Στο πεδίο ο άνεμος εκτιμάται ισχυρότερος από την πρόγνωση.' : localWind < 1 ? 'Στο πεδίο ο άνεμος εκτιμάται ασθενέστερος από την πρόγνωση.' : 'Δεν εφαρμόζεται πρόσθετη τοπική μεταβολή στην ένταση του ανέμου.';

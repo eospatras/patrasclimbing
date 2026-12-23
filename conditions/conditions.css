@@ -197,7 +197,9 @@
 .cc .forecast-area a { color: inherit; text-decoration: none; }
 .cc .forecast-area a:hover { color: var(--accent-text); }
 .forecast-row-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .84rem; font-weight: 650; line-height: 1.25; }
-.forecast-row-name a, .forecast-row-name > span { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.forecast-row-name > :is(a, span, .forecast-row-destinations) { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.forecast-sector-links { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; }
+.forecast-sector-links a { color: var(--accent-text); text-underline-offset: .15em; }
 .forecast-unpin { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--accent-text); cursor: pointer; }
 .forecast-unpin svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .forecast-unpin svg path:first-child { fill: currentColor; }

@@ -233,12 +233,15 @@ $if(date)$
 <p class="date $if(toc)$before-toc$endif$"><time datetime="$date$">$date$</time></p>
 $endif$
 </blockquote>
+$if(toc)$
+<a class="guide-fields-link" href="#$idprefix$TOC">Πεδία και διαδρομές</a>
+$endif$
 </header>
 
 <p class="offline-status" id="offline-status" role="status" aria-live="polite" hidden></p>
 
 $if(toc)$
-<nav id="$idprefix$TOC" role="doc-toc">
+<nav id="$idprefix$TOC" role="doc-toc" tabindex="-1">
   <img class="toc-logo" src="logo.webp" width="144" height="144" alt="Αναρριχητικός οδηγός · ΕΟΣ Πατρών 1928">
   $if(return-url)$
   <a href="$return-url$">$if(return-text)$$return-text$$else$← Return$endif$</a><br>
