@@ -47,7 +47,7 @@
       // - maxWind/maxGust: km/h at the field; maxSunLoad: see sunLoadAt;
       // - extraHours: hours beyond the "Συνεχόμενες ώρες" setting.
       const levelLimits = {
-        3: { minFeels: 12, maxFeels: 24, maxRainChance: 10, maxRainChanceInclusive: true, maxRain: 0, maxWind: 20, maxGust: 30, maxSunLoad: 0.35, maxHoldHumidity: 65, extraHours: 1 },
+        3: { minFeels: 12, maxFeels: 24, maxRainChance: 2, maxRainChanceInclusive: true, maxRain: 0, maxWind: 20, maxGust: 30, maxSunLoad: 0.35, maxHoldHumidity: 65, extraHours: 1 },
         2: { minFeels: 8, maxFeels: 27, maxRainChance: 40, maxRainChanceInclusive: false, maxRain: 0.1, maxWind: 30, maxGust: 45, maxSunLoad: 0.65, maxHoldHumidity: 80, extraHours: 0 },
         1: { minFeels: 5, maxFeels: 30, maxRainChance: 60, maxRainChanceInclusive: false, maxRain: 0.4, maxWind: 40, maxGust: 55, maxSunLoad: Infinity, maxHoldHumidity: Infinity, extraHours: 0 }
       };
@@ -363,11 +363,17 @@
           return {
             rating: wet ? ratings.wet : ratingsByLevel[result.ratingLevel],
             weatherRating: ratingsByLevel[weather.ratingLevel],
+            weatherWindowRun: weather.windowRun,
+            weatherWindowRock: wet ? [weather.windowRun[0], weather.windowRun.at(-1)].map(index => ({
+              time: hourly.time[index].slice(11, 16), state: rockState(rockMoisture[index]).label
+            })) : null,
             wet,
             rockLimited,
             flags,
-          humidityFeel,
-          humidityIndexes,
+            humidityFeel,
+            humidityIndexes,
+            rainAfter,
+            levelResults: result.levelResults,
             windowRun: result.windowRun,
             windowMin: result.windowMin,
             windowMax: result.windowMax,
@@ -398,38 +404,43 @@
             return longest;
           };
           const limitsByLevel = effectiveLimits(date);
-          const usable = (index, limits) => {
+          const failedCriteria = (index, limits) => {
+            const failed = [];
+            const check = (key, group, value, operator, limit) => {
+              const passes = operator === '≥' ? value >= limit : operator === '<' ? value < limit : value <= limit;
+              if (!passes) failed.push({ key, group, value, operator, limit });
+            };
             const feels = hourly.apparent_temperature[index];
             const wind = fieldWindAt(index);
             const gust = Number.isFinite(wind.gust) ? wind.gust : 0;
             const chance = exposedRainProbability(hourly.precipitation_probability[index]);
-            const chanceOkay = limits.maxRainChanceInclusive ? chance <= limits.maxRainChance : chance < limits.maxRainChance;
-            const rockOkay = !rockMoisture || rockLevelLimit(rockMoisture[index]) >= limits.level;
-            return rockOkay && feels >= limits.minFeels && feels <= limits.maxFeels && chanceOkay &&
-              exposedRainAmount(hourly.precipitation[index] || 0) <= limits.maxRain &&
-              wind.speed <= limits.maxWind && gust <= limits.maxGust;
+            if (rockMoisture) check('rock', 'rock', rockLevelLimit(rockMoisture[index]), '≥', limits.level);
+            check('temperature', 'temperature', feels, '≥', limits.minFeels);
+            if (!Number.isNaN(Number(feels))) check('temperature', 'temperature', feels, '≤', limits.maxFeels);
+            check('rainChance', 'rain', chance, limits.maxRainChanceInclusive ? '≤' : '<', limits.maxRainChance);
+            check('rainAmount', 'rain', exposedRainAmount(hourly.precipitation[index] || 0), '≤', limits.maxRain);
+            check('windSpeed', 'wind', wind.speed, '≤', limits.maxWind);
+            check('gust', 'wind', gust, '≤', limits.maxGust);
+            check('sun', 'sun', sunLoadAt(index), '<', limits.maxSunLoad);
+            const humidity = holdHumidityAt(index);
+            if (Number.isFinite(humidity)) check('humidity', 'humidity', humidity, '<', limits.maxHoldHumidity);
+            return failed;
           };
-          // Sun is judged hour by hour, like temperature and wind: an hour with
-          // strong sun on the face in warm, still air is too hot for the higher levels.
-          const sunOkay = (index, limits) => sunLoadAt(index) < limits.maxSunLoad;
-          // Hold humidity likewise: a humid hour (sea air, shade near the dew
-          // point) does not count for the higher levels, even on dry rock.
-          const humidityOkay = (index, limits) => !(holdHumidityAt(index) >= limits.maxHoldHumidity);
-          const runsFor = (checkSun, checkHumidity) => [1, 2, 3].reduce((runs, level) => {
-            const limits = limitsByLevel[level];
-            return {
-              ...runs,
-              [level]: longestRunIndexes(index => usable(index, limits) &&
-                (!checkSun || sunOkay(index, limits)) && (!checkHumidity || humidityOkay(index, limits)))
-            };
-          }, {});
+          const levels = [3, 2, 1];
+          // Use the same hourly checks for rating, adjustments and the explanation.
+          const failures = Object.fromEntries(levels.map(level => [
+            level, new Map(indexes.map(index => [index, failedCriteria(index, limitsByLevel[level])]))
+          ]));
+          const runsFor = ignored => Object.fromEntries(levels.map(level => [
+            level, longestRunIndexes(index => failures[level].get(index).every(criterion => criterion.group === ignored))
+          ]));
           const month = Number(date.slice(5, 7));
           const coolSeason = month <= 3 || month >= 10;
-          const levelFromRuns = runs => [3, 2, 1].find(level => runs[level].length >= limitsByLevel[level].minHours) ?? 0;
-          const runs = runsFor(true, true);
+          const levelFromRuns = runs => levels.find(level => runs[level].length >= limitsByLevel[level].minHours) ?? 0;
+          const runs = runsFor();
           let ratingLevel = levelFromRuns(runs);
-          const sunLimited = levelFromRuns(runsFor(false, true)) > ratingLevel;
-          const humidityLimited = levelFromRuns(runsFor(true, false)) > ratingLevel;
+          const sunLimited = levelFromRuns(runsFor('sun')) > ratingLevel;
+          const humidityLimited = levelFromRuns(runsFor('humidity')) > ratingLevel;
           const runForLevel = level => runs[level] || [];
           const coolSeasonSouthernFace = coolSeason && site.aspect >= 135 && site.aspect <= 225;
           const directSunHoursInExcellentWindow = runs[3].filter(index => surfaceIrradiance(index) >= 120).length;
@@ -446,7 +457,37 @@
             sunLimited && 'sunHeat',
             humidityLimited && 'humidity'
           ].filter(Boolean);
-          return { ratingLevel, adjustments, windowMin, windowMax, windowRun };
+          const levelResults = levels.map(level => {
+            const run = runs[level];
+            const hourlyFailures = failures[level];
+            const rejectedHour = index => {
+              const criteria = hourlyFailures.get(index);
+              return criteria?.length ? { time: hourly.time[index].slice(11, 16), criteria } : null;
+            };
+            const lastPosition = indexes.indexOf(run[run.length - 1]);
+            const afterRun = run.length ? rejectedHour(indexes[lastPosition + 1]) : null;
+            const beforeRun = run.length ? rejectedHour(indexes[indexes.indexOf(run[0]) - 1]) : null;
+            // With no qualifying hour, illustrate the rejection inside the selected window if possible.
+            const example = run.length ? (afterRun ?? beforeRun) : rejectedHour(windowRun[0] ?? indexes[0]);
+            const excludedHours = {};
+            for (const criteria of hourlyFailures.values()) {
+              for (const group of new Set(criteria.map(criterion => criterion.group))) {
+                excludedHours[group] = (excludedHours[group] ?? 0) + 1;
+              }
+            }
+            return {
+              rating: ratingsByLevel[level],
+              run,
+              minHours: limitsByLevel[level].minHours,
+              failedWinterSunRule: level === 3 && directSunRequirementFailed,
+              endsWithDaylight: run.length > 0 && lastPosition === indexes.length - 1,
+              beforeRun,
+              afterRun,
+              example,
+              excludedHours
+            };
+          });
+          return { ratingLevel, adjustments, windowMin, windowMax, windowRun, levelResults };
         }
 
         // Rock state for the hours that matter: the wettest hour of the given
@@ -543,7 +584,14 @@
               ? sum + exposedRainAmount(hourly.precipitation[index] || 0)
               : sum;
           }, 0);
-          return { rain24: rainForHours(24), rain48: rainForHours(48), rain72: rainForHours(72) };
+          let lastRain = null;
+          for (let i = referenceIndex - 1; i >= Math.max(0, referenceIndex - 72); i--) {
+            if (exposedRainAmount(hourly.precipitation[i]) > 0) {
+              lastRain = hourly.time[i];
+              break;
+            }
+          }
+          return { rain24: rainForHours(24), rain48: rainForHours(48), rain72: rainForHours(72), lastRain };
         }
 
         // Climbing window in whole hours (the forecast is hourly): from the first

@@ -33,6 +33,9 @@
   --card-rock-nearly-dry: #005a50;
   --card-rock-drying: #644000;
   --card-rock-wet: #8f1d22;
+  --humidity-dry: #155c3b;
+  --humidity-moderate: #704900;
+  --humidity-humid: #174f78;
   --border: #dfdfd0;
   --accent: #0070e0;
   --accent-text: #0070e0;
@@ -46,13 +49,15 @@
 .day-card, .day-card * { box-sizing: border-box; }
 .day-card { font: inherit; }
 .day-card {
+  --card-padding: 12px;
+  --card-border-width: 1px;
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: flex-start;
   min-height: 150px;
-  padding: 12px;
-  border: 1px solid var(--border);
+  padding: var(--card-padding);
+  border: var(--card-border-width) solid var(--border);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
@@ -61,7 +66,7 @@
   scroll-snap-align: start;
   transition: border-color .15s;
 }
-.day-card[aria-pressed="true"] { border: 2px solid var(--accent); padding: 11px; box-shadow: var(--shadow); }
+.day-card[aria-pressed="true"] { --card-padding: 11px; --card-border-width: 2px; border-color: var(--accent); box-shadow: var(--shadow); }
 @media (hover: hover) { .day-card:hover { border-color: var(--accent); } }
 .card-tip { position: absolute; z-index: 20; max-width: 260px; padding: 7px 9px; border-radius: 8px; background: var(--slate-12); color: #fff; font-size: .74rem; font-weight: 500; line-height: 1.35; box-shadow: 0 4px 14px rgba(0,0,0,.18); pointer-events: none; }
 .card-tip[hidden] { display: none; }
@@ -77,6 +82,7 @@
 .day-date { color: var(--card-muted); font-size: .76rem; font-weight: 600; }
 .day-weather { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; min-height: 58px; margin: 11px 0 6px; }
 .day-icon { display: block; justify-self: start; margin-left: -4px; line-height: 0; }
+.day-wind { display: flex; justify-content: flex-end; }
 .wx-icon { display: block; width: 52px; height: 52px; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .wx-sun, .wx-bolt { stroke: var(--orange-9); }
 .wx-cloud { stroke: var(--slate-11); fill: var(--cloud-fill, #fff); }
@@ -85,7 +91,7 @@
 .wx-fog { stroke: var(--slate-9); }
 /* Keep the direction and speed on separate lines below the compass, aligned
    to its right edge so neither label crowds the card. */
-.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-self: end; justify-items: center; gap: 4px 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
+.wind-compass { display: grid; grid-template-columns: 52px; width: 52px; justify-items: center; gap: 4px 0; color: var(--card-muted); font-size: .62rem; font-weight: 750; line-height: 1; }
 .wind-compass svg { display: block; width: 52px; height: 52px; overflow: visible; }
 /* Card compass, readable on every card colour: a white outer band (wind
    arc), a dark inner disc (sheltered directions) with the exposure sector
@@ -117,7 +123,7 @@
 .day-card[data-rating="mixed"] .day-rating { color: var(--amber-12); }
 .day-card[data-rating="poor"] .day-rating { color: var(--red-12); }
 .day-card[data-rating="wet"] .day-rating { color: var(--orange-12); }
-.day-summary { display: block; min-height: 2.8em; overflow: visible; color: var(--card-muted); font-size: .7rem; text-overflow: clip; white-space: normal; }
+.day-summary { display: block; min-height: 3.4em; overflow: visible; color: var(--card-muted); font-size: .7rem; text-overflow: clip; white-space: normal; }
 .day-summary > span { display: block; }
 .day-summary-amount { font-variant-numeric: tabular-nums; }
 .day-temps { display: grid; gap: 2px; margin-top: 5px; font-weight: 700; }
@@ -129,10 +135,32 @@
 .day-temp-feels strong { font-size: .94rem; }
 .day-temp-low small { font-size: .72rem; }
 .day-temp-low strong { font-size: .8rem; font-weight: 400; }
-.day-rock { display: block; margin-top: 5px; color: var(--card-rock-dry); font-size: .72rem; font-weight: 750; }
+.day-rock { display: block; min-height: 2.4em; margin-top: 7px; color: var(--card-rock-dry); font-size: .72rem; font-weight: 750; line-height: 1.2; }
 .day-rock[data-rock="nearly-dry"] { color: var(--card-rock-nearly-dry); }
 .day-rock[data-rock="drying"] { color: var(--card-rock-drying); }
 .day-rock[data-rock="wet"] { color: var(--card-rock-wet); }
+.day-humidity { display: block; margin-top: 7px; color: var(--humidity-moderate); font-size: .72rem; font-weight: 750; line-height: 1.2; }
+.day-humidity[data-feel="Ξηρή"] { color: var(--humidity-dry); }
+.day-humidity[data-feel="Υγρή"] { color: var(--humidity-humid); }
+.day-dew-point { display: block; margin-top: 1px; color: var(--card-muted); font-size: .67rem; line-height: 1.3; }
+.day-dew-point + .day-dew-point { margin-bottom: 8px; }
+.day-card-action {
+  --footer-radius: calc(12px - var(--card-border-width));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: auto calc(-1 * var(--card-padding)) calc(-1 * var(--card-padding));
+  padding: 8px var(--card-padding) 9px;
+  border-top: 1px solid rgb(27 39 51 / 24%);
+  border-radius: 0 0 var(--footer-radius) var(--footer-radius);
+  background: rgb(27 39 51 / 9%);
+  color: var(--ink);
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.15;
+}
+.day-card-chevron { font-size: .9rem; line-height: 1; }
 
 /* ---------- The forecast inside the guide (conditions/guide.js) ---------- */
 .cc { font: 15px/1.45 var(--font-prose); color: var(--ink); }
@@ -169,7 +197,9 @@
 .cc .forecast-area a { color: inherit; text-decoration: none; }
 .cc .forecast-area a:hover { color: var(--accent-text); }
 .forecast-row-name { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: .84rem; font-weight: 650; line-height: 1.25; }
-.forecast-row-name a, .forecast-row-name > span { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.forecast-row-name > :is(a, span, .forecast-row-destinations) { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.forecast-sector-links { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; }
+.forecast-sector-links a { color: var(--accent-text); text-underline-offset: .15em; }
 .forecast-unpin { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid transparent; border-radius: 6px; background: none; color: var(--accent-text); cursor: pointer; }
 .forecast-unpin svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .forecast-unpin svg path:first-child { fill: currentColor; }

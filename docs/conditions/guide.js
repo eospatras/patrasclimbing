@@ -58,10 +58,11 @@
     sections.get(id)?.forEach(renderPinButton);
   }
 
-  function fullPageUrl(site, date) {
+  function fullPageUrl(site, date, section) {
     const url = new URL('index.html', base);
     url.searchParams.set('site', site.id);
     if (date) url.searchParams.set('date', date);
+    if (section && section.id !== `forecast-${site.id}`) url.searchParams.set('section', section.id);
     return url.href;
   }
 
@@ -140,8 +141,30 @@
       const name = document.createElement('div');
       name.className = 'forecast-row-name';
       name.setAttribute('role', 'rowheader');
-      const target = sections.get(site.id)?.[0];
-      name.innerHTML = `${target ? `<a href="#${target.id}">` : '<span>'}${site.name}${target ? '</a>' : '</span>'}`;
+      const targets = sections.get(site.id) || [];
+      if (targets.length > 1) {
+        const destinations = document.createElement('div');
+        destinations.className = 'forecast-row-destinations';
+        const title = document.createElement('span');
+        title.textContent = targets[0].dataset.overviewName || site.name;
+        const links = document.createElement('div');
+        links.className = 'forecast-sector-links';
+        targets.forEach(target => {
+          const link = document.createElement('a');
+          const heading = sectionHeading(target);
+          link.href = `#${target.id}`;
+          link.textContent = target.dataset.sectorLabel || heading?.textContent.trim() || site.name;
+          links.append(link);
+        });
+        destinations.append(title, links);
+        name.append(destinations);
+      } else {
+        const target = targets[0];
+        const title = document.createElement(target ? 'a' : 'span');
+        if (target) title.href = `#${target.id}`;
+        title.textContent = site.name;
+        name.append(title);
+      }
       const unpin = document.createElement('button');
       unpin.type = 'button';
       unpin.className = 'forecast-unpin';
@@ -267,13 +290,16 @@
   async function renderSection(container, site) {
     const head = document.createElement('div');
     head.className = 'forecast-head';
-    head.innerHTML = `<strong>Συνθήκες · ${site.name}</strong>`;
+    const title = document.createElement('strong');
+    const { overviewName, sectorLabel } = container.dataset;
+    title.textContent = `Συνθήκες · ${overviewName || site.name}${sectorLabel ? ` · ${sectorLabel}` : ''}`;
+    head.append(title);
     const pin = document.createElement('button');
     pin.type = 'button';
     pin.className = 'forecast-pin';
     pin.addEventListener('click', () => setPinned(site.id, !isPinned(site.id)));
     const more = document.createElement('a');
-    more.href = fullPageUrl(site);
+    more.href = fullPageUrl(site, null, container);
     more.textContent = 'Λεπτομέρειες και ρυθμίσεις →';
     head.append(pin, more);
     const strip = document.createElement('div');
@@ -281,7 +307,7 @@
     strip.append(message('Φόρτωση πρόγνωσης…'));
     const help = document.createElement('p');
     help.className = 'forecast-help-link';
-    help.innerHTML = `<a href="${fullPageUrl(site)}#card-help">Τι δείχνουν οι κάρτες;</a>`;
+    help.innerHTML = `<a href="${fullPageUrl(site, null, container)}#card-help">Τι δείχνουν οι κάρτες;</a>`;
     container.replaceChildren(head, strip, help);
     renderPinButton(container);
     Cards.attachCardTips(strip);
@@ -292,7 +318,7 @@
         const card = Cards.dayCardMarkup(forecast, model, shown, index);
         const link = document.createElement('a');
         link.className = 'day-card';
-        link.href = fullPageUrl(site, date);
+        link.href = fullPageUrl(site, date, container);
         link.dataset.rating = card.rating;
         link.setAttribute('aria-label', card.ariaLabel);
         link.innerHTML = card.html;
@@ -304,6 +330,12 @@
     }
   }
 
+  function sectionHeading(container) {
+    let heading = container.previousElementSibling;
+    while (heading && !/^H[1-6]$/.test(heading.tagName)) heading = heading.previousElementSibling;
+    return heading;
+  }
+
   // The conditions page links to a field's place in the guide as
   // #forecast-<id>. Those ids are only set by start(), after the browser has
   // looked for the anchor, so jump there now: to the field's heading, just
@@ -313,8 +345,7 @@
     const id = decodeURIComponent(location.hash.slice(1));
     const container = id.startsWith('forecast-') && document.getElementById(id);
     if (!container) return;
-    let heading = container.previousElementSibling;
-    while (heading && !/^H[1-6]$/.test(heading.tagName)) heading = heading.previousElementSibling;
+    const heading = sectionHeading(container);
     const go = () => (heading || container).scrollIntoView();
     go();
     if (document.readyState !== 'complete') window.addEventListener('load', go, { once: true });

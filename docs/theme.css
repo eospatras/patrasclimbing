@@ -1814,6 +1814,23 @@ tr:hover .route-feedback,
   display: none;
 }
 
+.guide-fields-link { display: none; }
+
+@media screen and (max-width: 1363px) {
+  .guide-fields-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .guide-fields-link:hover { text-decoration: underline; }
+}
+
 @media screen and (max-width: 800px) {
   nav#TOC > ul {
     display: block;
@@ -1906,7 +1923,7 @@ tr:hover .route-feedback,
   main h1,
   main h2,
   .overview-first h1 {
-    scroll-margin-top: 52px;
+    scroll-margin-top: 68px;
   }
 }
 

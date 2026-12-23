@@ -65,6 +65,24 @@
         sunSensitivity: 100, windTolerance: 100, windBreezeBenefit: 100, gustTolerance: 100, rainTolerance: 100,
         rockSensitivity: 100, minFeelsOK: 5, maxFeelsOK: 30, minWindowHours: 2, humiditySensitivity: 100
       };
+      const recommendationSliderBounds = {
+        rockSensitivity: { min: 25, max: 175 },
+        fieldDryingSpeed: { min: 25, max: 175 },
+        rainTolerance: { min: 25, max: 125 },
+        windTolerance: { min: 25, max: 125 },
+        gustTolerance: { min: 25, max: 125 }
+      };
+
+      function boundedSliderValue(key, value) {
+        const bounds = recommendationSliderBounds[key];
+        return bounds ? Math.max(bounds.min, Math.min(bounds.max, value)) : value;
+      }
+
+      function numericPreferences(source) {
+        return Object.fromEntries(Object.keys(recommendationDefaults)
+          .filter(key => Number.isFinite(source?.[key]))
+          .map(key => [key, boundedSliderValue(key, source[key])]));
+      }
       const recommendationProfiles = {
         // Profiles set personal tolerances only; per-field drying speed describes
         // the crag itself and is kept when switching profile.
@@ -77,7 +95,7 @@
       // the maps below hold the remaining per-field values:
       //   orientationBySite[id] = { aspect, exposureHalfAngle }  (dial, map arc)
       //   locationBySite[id] = { latitude, longitude }           (map)
-      //   fieldDryingSpeedBySite[id] = 50–150, in %              (drying slider)
+      //   fieldDryingSpeedBySite[id] = drying speed, in %
       // Only this file knows that shape: pages change it with the functions
       // below. A field's own value is dropped once it equals the field file's,
       // so a later change to the published file still reaches that field.
@@ -97,16 +115,17 @@
         let stored = null;
         try { stored = JSON.parse(localStorage.getItem(recommendationStorageKey)); } catch (_) {}
         const settings = defaultRecommendationSettings();
-        Object.keys(recommendationDefaults).forEach(key => { if (Number.isFinite(stored?.[key])) settings[key] = stored[key]; });
+        Object.assign(settings, numericPreferences(stored));
         const entries = name => Object.entries(stored?.[name] && typeof stored[name] === 'object' ? stored[name] : {});
         settings.orientationBySite = Object.fromEntries(entries('orientationBySite')
           .filter(([, value]) => Number.isFinite(value?.aspect) && Number.isFinite(value?.exposureHalfAngle)));
         settings.locationBySite = Object.fromEntries(entries('locationBySite')
           .filter(([, value]) => Number.isFinite(value?.latitude) && Number.isFinite(value?.longitude)));
-        settings.fieldDryingSpeedBySite = Object.fromEntries(entries('fieldDryingSpeedBySite').filter(([, value]) => Number.isFinite(value)));
+        settings.fieldDryingSpeedBySite = Object.fromEntries(entries('fieldDryingSpeedBySite')
+          .filter(([, value]) => Number.isFinite(value))
+          .map(([id, value]) => [id, boundedSliderValue('fieldDryingSpeed', value)]));
         settings.preferencesBySite = Object.fromEntries(entries('preferencesBySite').map(([id, value]) => {
-          const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
-            .filter(key => Number.isFinite(value?.[key])).map(key => [key, value[key]]));
+          const preferences = numericPreferences(value);
           const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(value?.profile)
             ? value.profile : matchingProfile({ ...recommendationDefaults, ...preferences });
           return [id, { ...preferences, profile }];
@@ -147,7 +166,7 @@
         if (!siteId) return;
         settings.preferencesBySite ||= {};
         settings.preferencesBySite[siteId] = {
-          ...Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, settings[key]])),
+          ...numericPreferences(settings),
           profile
         };
       }
@@ -177,8 +196,7 @@
         if (preferencesBySite && typeof preferencesBySite === 'object') {
           Object.entries(preferencesBySite).forEach(([id, value]) => {
             if (!id || !value || typeof value !== 'object') return;
-            const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
-              .filter(key => Number.isFinite(value[key])).map(key => [key, value[key]]));
+            const preferences = numericPreferences(value);
             updated.preferencesBySite[id] = {
               ...recommendationDefaults,
               ...preferences,
@@ -189,8 +207,7 @@
         } else {
           // Older field files held one shared preference set. Apply it to each
           // field when upgrading the format.
-          const preferences = Object.fromEntries(Object.keys(recommendationDefaults)
-            .filter(key => Number.isFinite(legacyPreferences[key])).map(key => [key, legacyPreferences[key]]));
+          const preferences = numericPreferences(legacyPreferences);
           const profile = ['strict', 'balanced', 'flexible', 'custom'].includes(legacyPreferences.profile)
             ? legacyPreferences.profile : matchingProfile({ ...recommendationDefaults, ...preferences });
           (configuration.sites || []).forEach(site => {
@@ -223,7 +240,7 @@
         if (Number.isFinite(latitude) && Number.isFinite(longitude)) {
           keep(settings.locationBySite, { latitude, longitude }, latitude === site.defaultLatitude && longitude === site.defaultLongitude);
         }
-        if (Number.isFinite(dryingSpeed)) keep(settings.fieldDryingSpeedBySite, dryingSpeed, dryingSpeed === 100);
+        if (Number.isFinite(dryingSpeed)) keep(settings.fieldDryingSpeedBySite, boundedSliderValue('fieldDryingSpeed', dryingSpeed), dryingSpeed === 100);
       }
 
       // The field as the user has set it: the field file's values (as
@@ -243,7 +260,7 @@
 
       function fieldDryingSpeed(site, settings) {
         const value = settings.fieldDryingSpeedBySite?.[site.id];
-        return Number.isFinite(value) ? Math.max(50, Math.min(150, value)) : 100;
+        return Number.isFinite(value) ? boundedSliderValue('fieldDryingSpeed', value) : 100;
       }
 
       // A field is located once the field file says so (no `located: false`)
@@ -287,9 +304,7 @@
         try { localStorage.setItem(cacheKey, JSON.stringify(value)); } catch (_) {}
       }
 
-      // After a failed download, no new one for this long (on either page, or on
-      // reloading), so someone retrying while offline or while Open-Meteo is
-      // refusing does not keep sending requests.
+      // Automatic requests on either page pause for this long after a failure.
       const failedDownloadPause = 60 * 1000;
 
       // Downloads in progress, by cache key, so that the overview and a
@@ -332,23 +347,23 @@
       // otherwise a new one is downloaded and saved, for the next visit to
       // either page. If the download fails, an older saved copy is returned
       // with stale: true and the download's error. Within a minute of a failed
-      // download there is no new attempt: the same applies, with an error
-      // saying so.
+      // download, automatic requests reuse that failure. An explicit retry
+      // may try again immediately, sharing any request already in progress.
       // `onSaved`, if given, first receives any saved copy, even an old one
       // ({ forecast, fetchedAt, stale }), so a page can show it while waiting.
       // Resolves to { forecast, fetchedAt, downloaded, stale, error };
       // rejects with a message for people when there is no forecast at all.
-      function getForecast(site, { onSaved } = {}) {
+      function getForecast(site, { onSaved, retry = false } = {}) {
         const cacheKey = cacheKeyForSite(site);
         const saved = readSavedForecast(cacheKey);
         const savedIsFresh = saved && Date.now() - saved.fetchedAt < cacheDuration;
         if (saved && onSaved) onSaved({ forecast: saved.forecast, fetchedAt: saved.fetchedAt, stale: !savedIsFresh });
-        if (savedIsFresh) return Promise.resolve({ forecast: saved.forecast, fetchedAt: saved.fetchedAt, downloaded: false, stale: false });
+        if (savedIsFresh && !retry) return Promise.resolve({ forecast: saved.forecast, fetchedAt: saved.fetchedAt, downloaded: false, stale: false });
         const withoutDownload = error => (saved
           ? Promise.resolve({ forecast: saved.forecast, fetchedAt: saved.fetchedAt, downloaded: false, stale: true, error })
           : Promise.reject(error));
         const failedAt = readSavedEntry(cacheKey).failedAt;
-        if (!forecastRequests.has(cacheKey) && Number.isFinite(failedAt) && Date.now() - failedAt < failedDownloadPause) {
+        if (!retry && !forecastRequests.has(cacheKey) && Number.isFinite(failedAt) && Date.now() - failedAt < failedDownloadPause) {
           return withoutDownload(new Error('Η προηγούμενη προσπάθεια λήψης απέτυχε πριν από λιγότερο από ένα λεπτό· θα γίνει νέα σε λίγο.'));
         }
         if (!forecastRequests.has(cacheKey)) {
@@ -375,11 +390,11 @@
         const fieldPreferences = settings.preferencesBySite?.[site.id];
         const hasFieldPreferences = Object.keys(settings.preferencesBySite || {}).length > 0;
         const source = fieldPreferences || (hasFieldPreferences ? recommendationDefaults : settings);
-        const sliders = Object.fromEntries(Object.keys(recommendationDefaults).map(key => [key, source[key] ?? recommendationDefaults[key]]));
+        const sliders = { ...recommendationDefaults, ...numericPreferences(source) };
         return window.ClimbModel.createConditionsModel(forecast, site, { ...sliders, fieldDryingSpeed: fieldDryingSpeed(site, settings) });
       }
 
       // What the full page and the guide use; everything else stays inside.
-      const api = { activateFieldPreferences, clearFieldSettings, clearLocalFieldConditions, clearOneFieldSettings, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldDryingSpeed, fieldConditionsText, getForecast, initializeFieldPreferences, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withFilePreferences, withProfile, writeActiveFieldPreferences, writeFieldSettings };
+      const api = { activateFieldPreferences, clearFieldSettings, clearLocalFieldConditions, clearOneFieldSettings, createConditionsModel, defaultRecommendationSettings, fieldAsSet, fieldDryingSpeed, fieldConditionsText, getForecast, initializeFieldPreferences, isLocated, loadFieldConditions, matchingProfile, parseFieldConditions, preferencesForFile, readLocalFieldConditions, readStoredRecommendationSettings, recommendationDefaults, recommendationSliderBounds, saveLocalFieldConditions, saveRecommendationSettings, setFieldSettings, timezone, withFilePreferences, withProfile, writeActiveFieldPreferences, writeFieldSettings };
       window.ClimbConditions = api;
 })();

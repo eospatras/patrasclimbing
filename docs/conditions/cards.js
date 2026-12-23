@@ -3,7 +3,7 @@
 // guide and the full page. Exported on window.ClimbCards.
 (function () {
       const { timezone } = window.ClimbForecastData;
-      const { rockLine } = window.ClimbModel;
+      const { rockStateText } = window.ClimbModel;
       const dayFormatter = new Intl.DateTimeFormat('el-GR', { weekday: 'short', timeZone: timezone });
       const dateFormatter = new Intl.DateTimeFormat('el-GR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: timezone });
       const shortDateFormatter = new Intl.DateTimeFormat('el-GR', { day: 'numeric', month: 'short', timeZone: timezone });
@@ -160,15 +160,23 @@
         if (!Number.isFinite(degrees)) return '—';
         return ['Β', 'ΒΒΑ', 'ΒΑ', 'ΑΒΑ', 'Α', 'ΑΝΑ', 'ΝΑ', 'ΝΝΑ', 'Ν', 'ΝΝΔ', 'ΝΔ', 'ΔΝΔ', 'Δ', 'ΔΒΔ', 'ΒΔ', 'ΒΒΔ'][Math.round(degrees / 22.5) % 16];
       }
+      // Plain text shared by the card tooltips and the selected day's window.
+      const fieldEstimateHelp = {
+        rock: 'Ο οδηγός εκτιμά πόση από την πρόσφατη βροχή έφτασε στον βράχο και πόσο πρόλαβε να στεγνώσει από τότε. Ο ήλιος και ο ξηρός αέρας βοηθούν στο στέγνωμα, ιδιαίτερα όταν φυσάει.',
+        humidity: 'Ο οδηγός εκτιμά πόσο υγρά θα νιώθεις τα πιασίματα ακόμη και στα στεγνά σημεία. Λαμβάνει υπόψη πόση υγρασία έχει ο αέρας, πόσο ζεσταίνει ο ήλιος τον βράχο και από πού και πόσο δυνατά φυσάει. Στην κλίμακα 0–100, κάτω από 35 η αίσθηση είναι ξηρή, από 35 έως 64 μέτρια και από 65 υγρή.',
+        wind: 'Ο οδηγός ξεκινά από τον άνεμο που προβλέπει το Open-Meteo για την περιοχή. Αν φυσά προς τον τοίχο, ο άνεμος και οι ριπές στο πεδίο συνήθως εκτιμώνται ισχυρότεροι από ό,τι αν φυσά πίσω του.',
+        rain: 'Ο οδηγός ξεκινά από τη βροχή που προβλέπει το Open-Meteo για την περιοχή. Όσο πιο προφυλαγμένος είναι ο βράχος, τόσο μικρότερη ποσότητα βροχής εκτιμά ότι θα τον φτάσει και τόσο μικρότερη πιθανότητα δίνει να βραχεί.'
+      };
+
       // Hover explanations for each part of a day card, as attribute-safe text.
-      function cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow }) {
+      function cardTips({ site, date, description, cloudCover, precipitation, evaluation, climbWindow, wind, windLabel, dayFeelsHigh, dayLow, dewPoint, relativeHumidity }) {
         const levelWord = evaluation.rating.label;
         const otherFlags = evaluation.flags.slice(evaluation.wet ? 0 : 1).map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' '));
         const feel = evaluation.humidityFeel;
         const tips = {
           name: `${dateFormatter.format(dateAtNoon(date))}. Πατήστε την κάρτα για τις λεπτομέρειες της ημέρας.`,
           weather: `Καιρός ημέρας στην περιοχή: ${description}. Μέση νεφοκάλυψη στις ώρες φωτός: ${Number.isFinite(cloudCover) ? number(cloudCover) + '%' : 'χωρίς διαθέσιμα στοιχεία'}. ${Number.isFinite(precipitation) ? 'Προβλεπόμενος ημερήσιος υετός: ' + number(precipitation, 1) + ' mm.' : ''}`,
-          compass: `Άνεμος στο πεδίο: έως ${number(wind.speed)} km/h από ${windLabel}. Ο πράσινος τομέας είναι η όψη (${compassDirection(site.aspect)}, ±${shortNumber(site.exposureHalfAngle)}°)· το τόξο δείχνει από πού φυσά, και το χρώμα του την ένταση. Αν το τόξο πέφτει πάνω στον τομέα, ο άνεμος φυσά προς την όψη.`,
+          compass: `Άνεμος στο πεδίο: έως ${number(wind.speed)} km/h από ${windLabel}. Ο πράσινος τομέας είναι η όψη (${compassDirection(site.aspect)}, ±${shortNumber(site.exposureHalfAngle)}°)· το τόξο δείχνει από πού φυσά, και το χρώμα του την ένταση. Αν το τόξο πέφτει πάνω στον τομέα, ο άνεμος φυσά προς την όψη. ${fieldEstimateHelp.wind}`,
           rating: evaluation.wet
             ? `Βρεγμένα: ο βράχος είναι υγρός. Μόνο με βάση τον καιρό η μέρα θα έβγαινε ${evaluation.weatherRating.label}.`
             : evaluation.rating.level === 0
@@ -182,8 +190,10 @@
             : `${evaluation.flags[0]?.hint || ''}${otherFlags.length ? ' Επίσης: ' + otherFlags.join(', ') + '.' : ''}`,
           feels: `Μέγιστη αισθητή θερμοκρασία στις ώρες ημέρας: ${number(dayFeelsHigh)}°C.`,
           low: `Ελάχιστη θερμοκρασία ημέρας: ${number(dayLow)}°C.`,
-          rock: `Βράχος στις ώρες αναρρίχησης: εκτίμηση από την πρόσφατη βροχή και το στέγνωμα (ήλιος, αέρας, υγρασία).`
-            + (Number.isFinite(feel?.score) ? ` Αίσθηση υγρασίας στα πιασίματα: ${feel.label} (δείκτης ${feel.score}).` : '')
+          rock: fieldEstimateHelp.rock,
+          humidity: `Αίσθηση υγρασίας στα πιασίματα: ${feel?.label || 'Ανεπαρκή δεδομένα'}${Number.isFinite(feel?.score) ? ` (δείκτης ${feel.score}/100)` : ''}. ${fieldEstimateHelp.humidity} Ο δείκτης είναι ο μέσος όρος των ωριαίων τιμών ${climbWindow ? `στο παράθυρο αναρρίχησης ${climbWindow.text}` : 'στις ώρες της ημέρας, επειδή δεν υπάρχει παράθυρο αναρρίχησης'}.`,
+          dewPoint: `Μέσο σημείο δρόσου ${number(dewPoint, 1)}°C για τις ίδιες ώρες με την αίσθηση: ${climbWindow ? `το παράθυρο αναρρίχησης ${climbWindow.text}` : 'τις ώρες της ημέρας, επειδή δεν υπάρχει παράθυρο αναρρίχησης'}.`,
+          relativeHumidity: `Μέση σχετική υγρασία αέρα ${number(relativeHumidity)}%${climbWindow ? ` στο παράθυρο αναρρίχησης ${climbWindow.text}` : ' στις ώρες της ημέρας, επειδή δεν υπάρχει παράθυρο αναρρίχησης'}. Είναι η πρόγνωση για τον αέρα σε ύψος 2 m, όχι μέτρηση στην επιφάνεια του βράχου.`,
         };
         const attr = text => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
         return Object.fromEntries(Object.entries(tips).map(([key, text]) => [key, attr(text)]));
@@ -237,7 +247,6 @@
         const precipitation = forecast.daily.precipitation_sum?.[index];
         const [icon, description] = weatherInfo(dayWeatherCode(forecast, index), cloudCover, precipitation);
         const evaluation = model.dayEvaluation(index);
-        const rock = rockLine(evaluation.climbingRock, evaluation.humidityFeel);
         const climbWindow = model.windowTimes(evaluation.windowRun, index);
         const wind = model.peakWindForDay(index);
         const { low: dayLow, feelsHigh: dayFeelsHigh } = model.daylightTemperatureRange(index);
@@ -248,19 +257,25 @@
           ? `Καιρός: ${evaluation.weatherRating.label}`
           : noteFlag?.label || '';
         const noteAmount = noteFlag?.key === 'rainAfterWindow' ? noteFlag.amountLabel : '';
-        const tips = cardTips({ site, date, description, cloudCover, precipitation, evaluation, rock, climbWindow, wind, windLabel, dayFeelsHigh, dayLow });
+        const dewPoint = model.meanOf(evaluation.humidityIndexes, 'dew_point_2m');
+        const relativeHumidity = model.meanOf(evaluation.humidityIndexes, 'relative_humidity_2m');
+        const tips = cardTips({ site, date, description, cloudCover, precipitation, evaluation, climbWindow, wind, windLabel, dayFeelsHigh, dayLow, dewPoint, relativeHumidity });
         const ariaFlags = evaluation.flags.map(flag => [flag.label, flag.amountLabel].filter(Boolean).join(' '));
-        const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${ariaFlags.length ? ', ' + ariaFlags.join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rock.text}, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
+        const ariaLabel = `${dateFormatter.format(dateAtNoon(date))}: ${evaluation.rating.label}${evaluation.wet ? ', σύσταση βάσει καιρού: ' + evaluation.weatherRating.label : ''}${ariaFlags.length ? ', ' + ariaFlags.join(', ') : ''}, ${climbWindow ? 'παράθυρο ' + climbWindow.text : 'χωρίς παράθυρο'}, βράχος: ${rockStateText(evaluation.climbingRock)}, αίσθηση υγρασίας: ${evaluation.humidityFeel.label}, σημείο δρόσου ${number(dewPoint, 1)} βαθμοί, σχετική υγρασία αέρα ${number(relativeHumidity)} τοις εκατό, ${description}, άνεμος ημέρας από ${windLabel}, μέγιστη ταχύτητα ${number(wind.speed)} km/h, μέγιστη αισθητή θερμοκρασία ${number(dayFeelsHigh)} και ελάχιστη θερμοκρασία ${number(dayLow)} βαθμοί Κελσίου`;
         const html = `
             <span class="day-name" data-tip="${tips.name}"><span class="day-weekday">${date === todayDateString() ? 'Σήμερα' : dayFormatter.format(dateAtNoon(date))}</span><span class="day-date">${shortDateFormatter.format(dateAtNoon(date))}</span></span>
-            <span class="day-weather"><span class="day-icon" aria-hidden="true" data-tip="${tips.weather}">${icon}</span><span data-tip="${tips.compass}">${compassMarkup(wind.direction, wind.speed, site)}</span></span>
+            <span class="day-weather"><span class="day-icon" aria-hidden="true" data-tip="${tips.weather}">${icon}</span><span class="day-wind" data-tip="${tips.compass}">${compassMarkup(wind.direction, wind.speed, site)}</span></span>
             <span class="day-rating" data-tip="${tips.rating}">${evaluation.rating.label}</span>
             <span class="day-window" data-tip="${tips.window}">${climbWindow ? climbWindow.text : 'Χωρίς παράθυρο'}</span>
             <span class="day-summary"${note ? ` data-tip="${tips.note}"` : ''}><span>${note}</span>${noteAmount ? `<span class="day-summary-amount">${noteAmount}</span>` : ''}</span>
             <span class="day-temps"><span class="day-temp day-temp-feels" data-tip="${tips.feels}"><small>Αισθητή</small><strong>${number(dayFeelsHigh)}°</strong></span><span class="day-temp day-temp-low" data-tip="${tips.low}"><small>Ελάχιστη</small><strong>${number(dayLow)}°</strong></span></span>
-            <span class="day-rock" data-rock="${rock.tone}" data-tip="${tips.rock}">Βράχος: ${rock.text}</span>`;
+            <span class="day-rock" data-rock="${evaluation.climbingRock.tone}" data-tip="${tips.rock}">Βράχος: ${rockStateText(evaluation.climbingRock)}</span>
+            <span class="day-humidity" data-feel="${evaluation.humidityFeel.label}" data-tip="${tips.humidity}">Αίσθηση: ${evaluation.humidityFeel.label}</span>
+            <span class="day-dew-point" data-tip="${tips.dewPoint}">Σημείο δρόσου: ${number(dewPoint, 1)}°C</span>
+            <span class="day-dew-point" data-tip="${tips.relativeHumidity}">Σχετική υγρασία: ${number(relativeHumidity)}%</span>
+            <span class="day-card-action" aria-hidden="true"><span>Λεπτομέρειες</span><span class="day-card-chevron">→</span></span>`;
         return { date, rating: evaluation.rating.key, climbWindow, evaluation, ariaLabel, html };
       }
 
-      window.ClimbCards = { attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayFormatter, daySummary, dayWeatherCode, hoursText, number, shortNumber, todayDateString, weatherInfo };
+      window.ClimbCards = { fieldEstimateHelp, attachCardTips, compassDirection, compassPoint, dateAtNoon, dateFormatter, dayCardMarkup, dayCloudCover, dayFormatter, daySummary, dayWeatherCode, hoursText, number, shortNumber, todayDateString, weatherInfo };
 })();
